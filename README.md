@@ -20,3 +20,5 @@ Prof. Carlos Eduardo Chica-Villacís. Mismo molde que `aula-filosofia` y `aula-i
 
 Las clases magistrales son del docente y no se modifican aquí.
 Diseño y decisiones: `DISENO.md`.
+
+| caso-harvard/ | Despacho por niveles del caso Harvard: 5 salas y acta PDF verificable (`#verificar` para la Mesa) |

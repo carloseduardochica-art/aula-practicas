@@ -1,0 +1,445 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Despacho jurídico · Caso «La receta, la sentencia y el sumario»</title>
+<style>
+:root{--decidir:#3f3d9e;--acierto:#1f7a4d;--error:#8b1e3f;--norma:#6b3fa0;--aviso:#b7791f;--pizarra:#2f3e46;--fondo:#f4f1ea;--papel:#fffdf8;--linea:#d9d2c3}
+*{box-sizing:border-box}
+body{margin:0;font-family:Calibri,"Segoe UI",Arial,sans-serif;background:var(--fondo);color:#1d1d1d;font-size:18px;line-height:1.5}
+header{background:var(--pizarra);color:#fff;padding:14px 20px}
+header h1{margin:0;font-size:22px}
+header p{margin:2px 0 0;opacity:.85;font-size:15px}
+main{max-width:980px;margin:0 auto;padding:18px}
+.mapa{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 16px}
+.mapa div{flex:1;min-width:120px;padding:8px 10px;border-radius:10px;background:#e6e0d3;font-size:14px;text-align:center;color:#555}
+.mapa div.hecha{background:var(--acierto);color:#fff}
+.mapa div.actual{background:var(--decidir);color:#fff;font-weight:bold}
+.tarjeta{background:var(--papel);border:1px solid var(--linea);border-radius:14px;padding:18px 20px;margin:0 0 16px;box-shadow:0 2px 6px rgba(0,0,0,.05)}
+h2{margin:0 0 8px;color:var(--decidir);font-size:22px}
+h3{margin:14px 0 6px;font-size:19px}
+.norma{border-left:5px solid var(--norma);background:#f3eefa;padding:8px 12px;border-radius:6px;margin:10px 0;font-size:16px}
+.aviso{border-left:5px solid var(--aviso);background:#fbf3e3;padding:8px 12px;border-radius:6px;margin:10px 0;font-size:16px}
+.ok{color:var(--acierto);font-weight:bold}.mal{color:var(--error);font-weight:bold}
+label{display:block;margin:10px 0 4px;font-weight:bold}
+input[type=text],textarea{width:100%;font:inherit;padding:8px 10px;border:1px solid #bbb;border-radius:8px;background:#fff}
+textarea{min-height:110px;resize:vertical}
+button{font:inherit;padding:10px 18px;border:0;border-radius:10px;background:var(--decidir);color:#fff;cursor:pointer;margin:8px 8px 0 0}
+button.sec{background:#7a7a7a}button:disabled{opacity:.45;cursor:not-allowed}
+.op{display:block;border:1px solid var(--linea);border-radius:10px;padding:8px 12px;margin:6px 0;cursor:pointer;background:#fff;font-weight:normal}
+.op input{margin-right:8px}
+.anexo{border:1px dashed #a99f8b;border-radius:10px;padding:10px 12px;margin:8px 0;background:#fffef9}
+.anexo b{color:var(--pizarra)}
+.cuenta{font-size:14px;color:#666}
+.reloj{font-size:22px;font-weight:bold;color:var(--aviso)}
+.oculto{display:none}
+.estado{position:sticky;top:0;background:#fff;border-bottom:1px solid var(--linea);padding:6px 20px;font-size:14px;color:#555;z-index:5}
+blockquote{margin:8px 0;padding:6px 12px;border-left:4px solid #999;background:#f7f7f7}
+</style>
+</head>
+<body>
+<header>
+  <h1>Despacho jurídico · Caso Harvard integrador</h1>
+  <p>«La receta, la sentencia y el sumario» · Prácticas Jurídicas en Materia Constitucional y Administrativa · UCACUE</p>
+</header>
+<div class="estado" id="estado">Sin identificar</div>
+<main>
+  <div class="mapa" id="mapa"></div>
+  <div id="vista"></div>
+</main>
+
+<!-- campos que lee la marca de agua de proteccion.js -->
+<input type="hidden" id="id-nom"><input type="hidden" id="id-ced">
+
+<script>
+'use strict';
+/* =====================================================================
+   DESPACHO POR NIVELES
+   Recepción → Archivo → Biblioteca → Redacción → Audiencia → Acta (PDF)
+   El rol sale de la cédula: último dígito par = defensa de Lucía Sarmiento;
+   impar = defensa del Q.F. Andrés Quizhpi.
+   Se registra: tiempo por sala, salidas de la página, intentos, pegados
+   bloqueados. Todo va al acta PDF con un código de verificación.
+   ===================================================================== */
+const CIERRE = '07/02/2027 23:59';
+const SAL = 'PJCA-2026C2-despacho';
+const SALAS = ['Recepción','Archivo','Biblioteca','Redacción','Audiencia','Acta'];
+
+const ROL = {
+  par:{ cliente:'Lucía Sarmiento', titulo:'Defensa de Lucía Sarmiento',
+    encargo:'Lucía te busca porque la sentencia se cumplió tarde y tuvo un brote. Quiere que la sentencia se cumpla de verdad y que se repare el daño nuevo. Tu escrito será una acción de incumplimiento de sentencia, con pedido de reparación integral y una posición clara sobre la repetición.'},
+  impar:{ cliente:'Andrés Quizhpi', titulo:'Defensa del Q.F. Andrés Quizhpi',
+    encargo:'Andrés te busca porque lo sumariaron solo a él y el informe recomienda destituirlo. Él cumplió una orden escrita del director y pidió tres veces la certificación. Tu escrito será la contestación al sumario, con la estrategia para impugnar en sede judicial si lo destituyen.'}
+};
+
+const HECHOS = `<p><b>Azogues, lunes 9 de noviembre de 2026.</b> El juez de la Unidad Judicial de Azogues acepta la acción de protección de <b>Lucía Sarmiento</b>, docente de 41 años con esclerosis múltiple. Declara vulnerado su derecho a la salud (arts. 32 y 50 CRE) y ordena al hospital público entregarle el fármaco recetado por su neuróloga <b>en 72 horas</b> y mientras lo necesite. El hospital debe informar el cumplimiento en 30 días a la Defensoría del Pueblo.</p>
+<p>El oficio llega al hospital el martes 10. Ese mismo día el director escribe al jefe de farmacia, el químico farmacéutico <b>Andrés Quizhpi</b>, servidor de carrera con nueve años en la institución:</p>
+<blockquote>«Previo a cualquier adquisición fuera del Cuadro Nacional, esperar certificación presupuestaria y autorización de la Coordinación Zonal. No proceder sin disposición escrita de esta Dirección.»</blockquote>
+<p>Quizhpi pide la certificación ese día y la reitera el 13 y el 17 de noviembre. La certificación llega el <b>3 de diciembre</b>, veinte días después de vencido el plazo. El <b>23 de noviembre</b> Lucía sufre un brote y pasa cinco días internada.</p>
+<p>El <b>7 de diciembre</b> la Coordinación Zonal abre un sumario administrativo <b>solo contra Quizhpi</b> por «incumplimiento de orden judicial que causó daño a una usuaria». El director no es sumariado. El informe del sumariante recomienda la destitución.</p>`;
+
+const PREG_RECEPCION = [
+  {p:'¿Cuántos días después de vencido el plazo de 72 horas llegó la certificación presupuestaria?', o:['3 días','20 días','30 días','72 días'], c:1},
+  {p:'¿Quién ordenó por escrito esperar la certificación antes de comprar el fármaco?', o:['El juez','La Coordinación Zonal','El director del hospital','Andrés Quizhpi'], c:2},
+  {p:'¿Contra quién se abrió el sumario administrativo?', o:['Contra el director y Quizhpi','Solo contra Quizhpi','Contra la Coordinación Zonal','Contra nadie todavía'], c:1}
+];
+
+const ANEXOS = [
+  {id:'A1', t:'Parte resolutiva de la sentencia (09/11/2026)', d:'«Se acepta la acción... se dispone que el hospital entregue el medicamento en el término de 72 horas y de forma continua mientras sea prescrito; se delega el seguimiento a la Defensoría del Pueblo».'},
+  {id:'A2', t:'Memorando del director a farmacia (10/11/2026)', d:'«Esperar certificación presupuestaria y autorización de la Coordinación Zonal. No proceder sin disposición escrita de esta Dirección».'},
+  {id:'A3', t:'Tres solicitudes de certificación firmadas por Quizhpi (10, 13 y 17/11)', d:'Cada una dice: «Se solicita con urgencia la certificación para dar cumplimiento a la sentencia de acción de protección cuyo plazo vence el 13/11». No cuestionan la orden del director.'},
+  {id:'A4', t:'Certificado médico del brote (23 al 27/11)', d:'«Paciente con esclerosis múltiple presenta brote con déficit motor; se relaciona con la suspensión del tratamiento modificador».'},
+  {id:'A5', t:'Providencia de apertura del sumario (07/12/2026)', d:'Sumariado: Q.F. Andrés Quizhpi. Cargo: «incumplimiento de orden judicial que causó daño a una usuaria». No se menciona al director.'},
+  {id:'A6', t:'Informe del sumariante', d:'Recomienda la destitución. Sostiene que «el servidor debió adquirir el medicamento con fondos de caja chica o por emergencia, sin esperar autorización».'}
+];
+const CLAVE_ARCHIVO = { par:['A1','A2','A4'], impar:['A2','A3','A5'] };
+
+const BIBLIO = [
+  {p:'¿Qué vía usa el abogado para que la Corte Constitucional haga cumplir una sentencia de acción de protección?', o:['Acción por incumplimiento (art. 93 CRE)','Acción de incumplimiento de sentencias (art. 436.9 CRE; arts. 162 a 165 LOGJCC)','Acción extraordinaria de protección (art. 94 CRE)','Una nueva acción de protección'], c:1},
+  {p:'¿La acción de incumplimiento de sentencias exige un reclamo previo a la autoridad obligada?', o:['Sí, como la acción por incumplimiento (art. 54 LOGJCC)','No: se pide al juez que remita el expediente en 5 días y, si no lo hace, se acude a la Corte en 10 días','Sí, ante la Defensoría del Pueblo','No, y no hay ningún paso previo'], c:1},
+  {p:'¿De dónde sale la destitución por incumplir una sentencia constitucional?', o:['Del art. 48 de la LOSEP, que la trae como causal expresa','Del art. 86.4 CRE y del art. 22.4 LOGJCC','Del COOTAD','Del art. 306 del COGEP'], c:1},
+  {p:'Una orden escrita del superior, ¿exime al servidor que la cumple?', o:['Sí, siempre','No exime (art. 233 CRE); la responsabilidad pasa al superior solo si el servidor objetó por escrito y el superior insistió por escrito (art. 185 COA)','Solo atenúa la sanción a la mitad','Sí, si el servidor es de carrera'], c:1},
+  {p:'¿En qué tiempo se impugna en sede judicial una destitución (recurso subjetivo)?', o:['Plazo de 90 días calendario','Término de 90 días desde el día siguiente a la notificación (art. 306 COGEP)','Término de 3 días','4 años'], c:1},
+  {p:'Acción de repetición contra el servidor responsable: ¿qué exige?', o:['Cualquier error del servidor','Dolo o culpa grave; la presenta la máxima autoridad ante la Sala de lo Contencioso Administrativo de la Corte Provincial; prescribe en 4 años (arts. 67 a 73 LOGJCC)','Solo una denuncia de la víctima','Sentencia penal previa'], c:1},
+  {p:'¿Cuándo prescribe la potestad para sancionar una falta disciplinaria?', o:['En 4 años','En 90 días término desde que la autoridad conoció la falta (art. 92 LOSEP)','Nunca prescribe','En 30 días'], c:1}
+];
+
+const REDACCION = {
+  par:[
+    {k:'hechos', t:'Hechos relevantes', min:80, ayuda:'Solo los hechos que sostienen tu pretensión, con fechas.'},
+    {k:'derecho', t:'Fundamentos de derecho', min:120, ayuda:'Cita al menos dos normas de la biblioteca y explica por qué aplican.'},
+    {k:'pretension', t:'Pretensión y reparación integral', min:40, ayuda:'Qué pides a la Corte y qué medidas de reparación por el brote.'},
+    {k:'prueba', t:'Prueba que anuncias', min:30, ayuda:'Qué anexos usas y qué prueba cada uno.'}
+  ],
+  impar:[
+    {k:'hechos', t:'Hechos relevantes', min:80, ayuda:'Solo los hechos que sostienen la defensa, con fechas.'},
+    {k:'derecho', t:'Fundamentos de derecho', min:120, ayuda:'Cita al menos dos normas de la biblioteca. Ojo con el art. 185 del COA y el art. 76 CRE.'},
+    {k:'pretension', t:'Pretensión', min:40, ayuda:'Qué pides en el sumario y qué harías si igual lo destituyen.'},
+    {k:'prueba', t:'Prueba que anuncias', min:30, ayuda:'Qué anexos usas y qué prueba cada uno.'}
+  ]
+};
+
+const AUDIENCIA = {
+  par:[
+    'Abogado: la sentencia se cumplió el 3 de diciembre. ¿Para qué viene usted a la Corte?',
+    '¿Contra quién pediría la repetición, y cómo probaría el dolo o la culpa grave?',
+    '¿Qué medida concreta de reparación integral pide por el brote del 23 de noviembre?'
+  ],
+  impar:[
+    'Su cliente pidió tres veces la certificación. ¿Eso es una objeción en los términos del art. 185 del COA?',
+    'La LOSEP no trae como causal expresa incumplir una sentencia. ¿Entonces su cliente no puede ser destituido?',
+    '¿Qué vicio tiene un sumario que deja fuera al director, y en qué término impugnaría la destitución?'
+  ]
+};
+const SEG_AUDIENCIA = 240;
+
+/* ---------------- estado ---------------- */
+let E = null;
+function nuevo(nom, ced){
+  return {v:1, nom, ced, rol: (+ced.slice(-1))%2===0?'par':'impar', sala:0,
+    inicio:Date.now(), fin:null, salidas:0, pegados:0,
+    t:[0,0,0,0,0], entrada:Date.now(),
+    recep:{intentos:0, ok:[false,false,false]},
+    archivo:{sel:[], razones:{}},
+    biblio:{resp:{}, intentos:{}, razones:{}},
+    red:{}, ia:{uso:'', detalle:''},
+    aud:{resp:['','',''], seg:[0,0,0]}};
+}
+function guardar(){ if(E) localStorage.setItem('despacho-'+E.ced, JSON.stringify(E)); }
+function acumular(){ if(!E||E.sala>4) return; const now=Date.now(); E.t[E.sala]+=Math.round((now-E.entrada)/1000); E.entrada=now; }
+setInterval(()=>{acumular();guardar();pintarEstado();},5000);
+document.addEventListener('visibilitychange',()=>{ if(E && document.hidden && E.sala<5){E.salidas++;guardar();pintarEstado();} });
+document.addEventListener('paste',e=>{ if(E){ e.preventDefault(); E.pegados++; guardar(); alert('En el despacho se escribe, no se pega. El intento quedó registrado en el acta.'); } });
+
+/* ---------------- utilidades ---------------- */
+const $ = s=>document.querySelector(s);
+const palabras = s=>(s||'').trim().split(/\s+/).filter(Boolean).length;
+const esc = s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const mmss = s=>Math.floor(s/60)+' min '+(s%60)+' s';
+function cedulaValida(c){
+  if(!/^\d{10}$/.test(c)) return false;
+  const prov=+c.slice(0,2); if(prov<1||(prov>24&&prov!==30)) return false;
+  if(+c[2]>5) return false;
+  let s=0; for(let i=0;i<9;i++){ let d=+c[i]*(i%2===0?2:1); if(d>9) d-=9; s+=d; }
+  return ((10-(s%10))%10)===+c[9];
+}
+function pintarMapa(){
+  $('#mapa').innerHTML = SALAS.map((n,i)=>`<div class="${E&&i<E.sala?'hecha':(E&&i===E.sala?'actual':'')}">${i+1}. ${n}</div>`).join('');
+}
+function pintarEstado(){
+  if(!E){ $('#estado').textContent='Sin identificar'; return; }
+  const tot=E.t.reduce((a,b)=>a+b,0);
+  $('#estado').textContent = `${E.nom} · ${ROL[E.rol].titulo} · tiempo en el despacho: ${mmss(tot)} · salidas de la página: ${E.salidas} · pegados bloqueados: ${E.pegados}`;
+}
+function ir(n){ acumular(); E.sala=n; E.entrada=Date.now(); guardar(); render(); window.scrollTo(0,0); }
+
+/* ---------------- vistas ---------------- */
+function vInicio(){
+  $('#vista').innerHTML = `<div class="tarjeta"><h2>Bienvenida al despacho</h2>
+  <p>Eres abogado o abogada en un despacho de Azogues. Recorrerás cinco salas: <b>recepción, archivo, biblioteca, redacción y audiencia</b>. Cada sala se abre cuando terminas la anterior. Al final descargas el <b>acta del despacho en PDF</b>: es lo que subes al aula y lo que traes a la exposición oral del 12/02.</p>
+  <div class="aviso">Tu rol depende del último dígito de tu cédula: <b>par</b> defiende a Lucía Sarmiento; <b>impar</b> defiende al farmacéutico Andrés Quizhpi. El acta registra el tiempo, las salidas de la página y los intentos. Se puede usar IA <b>declarándolo</b> en la sala de redacción; pegar texto está bloqueado. Cierre: ${CIERRE}.</div>
+  <label>Nombres y apellidos</label><input type="text" id="nom" autocomplete="off">
+  <label>Cédula (10 dígitos)</label><input type="text" id="ced" maxlength="10" inputmode="numeric" autocomplete="off">
+  <p id="msg" class="mal"></p>
+  <button id="entrar">Entrar al despacho</button></div>`;
+  $('#entrar').onclick=()=>{
+    const nom=$('#nom').value.trim().replace(/\s+/g,' '), ced=$('#ced').value.trim();
+    if(palabras(nom)<2){ $('#msg').textContent='Escribe nombres y apellidos.'; return; }
+    if(!cedulaValida(ced)){ $('#msg').textContent='La cédula no es válida.'; return; }
+    const prev=localStorage.getItem('despacho-'+ced);
+    E = prev? JSON.parse(prev) : nuevo(nom,ced);
+    E.entrada=Date.now();
+    $('#id-nom').value=E.nom; $('#id-ced').value=E.ced;
+    if(window.marcaAgua) try{ window.marcaAgua(); }catch(e){}
+    guardar(); render();
+  };
+}
+
+function vRecepcion(){
+  const r=ROL[E.rol];
+  $('#vista').innerHTML = `<div class="tarjeta"><h2>Sala 1 · Recepción</h2>
+  <p><b>Tu cliente: ${r.cliente}.</b> ${r.encargo}</p>${HECHOS}</div>
+  <div class="tarjeta"><h3>Antes de abrir el archivo, confirma que entendiste los hechos</h3>
+  ${PREG_RECEPCION.map((q,i)=>`<p><b>${i+1}. ${q.p}</b></p>`+q.o.map((o,j)=>`<label class="op"><input type="radio" name="r${i}" value="${j}">${o}</label>`).join('')).join('')}
+  <p id="msg"></p><button id="ok">Revisar</button></div>`;
+  $('#ok').onclick=()=>{
+    E.recep.intentos++;
+    let todo=true;
+    PREG_RECEPCION.forEach((q,i)=>{ const v=document.querySelector(`input[name=r${i}]:checked`); E.recep.ok[i]= !!v && +v.value===q.c; if(!E.recep.ok[i]) todo=false; });
+    guardar();
+    if(todo){ ir(1); }
+    else $('#msg').innerHTML=`<span class="mal">Hay respuestas que no coinciden con los hechos. Vuelve a leer y revisa (intento ${E.recep.intentos}).</span>`;
+  };
+}
+
+function vArchivo(){
+  $('#vista').innerHTML = `<div class="tarjeta"><h2>Sala 2 · Archivo</h2>
+  <p>Elige los <b>tres anexos</b> que más sirven a tu cliente y explica en cada uno <b>qué hecho prueba</b> (mínimo 15 palabras).</p>
+  ${ANEXOS.map(a=>`<div class="anexo"><label class="op" style="border:0;padding:0"><input type="checkbox" class="ax" value="${a.id}" ${E.archivo.sel.includes(a.id)?'checked':''}><b>${a.id} · ${a.t}</b></label><div>${a.d}</div>
+  <textarea class="rz ${E.archivo.sel.includes(a.id)?'':'oculto'}" data-id="${a.id}" placeholder="¿Qué prueba este anexo a favor de tu cliente?" style="min-height:70px">${esc(E.archivo.razones[a.id]||'')}</textarea></div>`).join('')}
+  <p id="msg"></p><button id="ok">Llevar los anexos a la biblioteca</button></div>`;
+  document.querySelectorAll('.ax').forEach(c=>c.onchange=()=>{
+    const sel=[...document.querySelectorAll('.ax:checked')].map(x=>x.value);
+    if(sel.length>3){ c.checked=false; return; }
+    document.querySelectorAll('.rz').forEach(t=>t.classList.toggle('oculto',!sel.includes(t.dataset.id)));
+  });
+  $('#ok').onclick=()=>{
+    const sel=[...document.querySelectorAll('.ax:checked')].map(x=>x.value);
+    document.querySelectorAll('.rz').forEach(t=>E.archivo.razones[t.dataset.id]=t.value);
+    E.archivo.sel=sel; guardar();
+    if(sel.length!==3){ $('#msg').innerHTML='<span class="mal">Elige exactamente tres anexos.</span>'; return; }
+    const corta=sel.find(id=>palabras(E.archivo.razones[id])<15);
+    if(corta){ $('#msg').innerHTML=`<span class="mal">Explica mejor el anexo ${corta} (mínimo 15 palabras).</span>`; return; }
+    ir(2);
+  };
+}
+
+function vBiblioteca(){
+  $('#vista').innerHTML = `<div class="tarjeta"><h2>Sala 3 · Biblioteca</h2>
+  <p>Antes de redactar, ubica la norma de cada pregunta y escribe <b>por qué</b> aplica a tu caso (mínimo 8 palabras). Si fallas, puedes corregir: cada intento queda en el acta.</p></div>
+  ${BIBLIO.map((q,i)=>`<div class="tarjeta"><b>${i+1}. ${q.p}</b>
+  ${q.o.map((o,j)=>`<label class="op"><input type="radio" name="b${i}" value="${j}" ${E.biblio.resp[i]===j?'checked':''}>${o}</label>`).join('')}
+  <textarea class="bz" data-i="${i}" style="min-height:60px" placeholder="¿Por qué esta norma importa para tu cliente?">${esc(E.biblio.razones[i]||'')}</textarea>
+  <div id="fb${i}"></div></div>`).join('')}
+  <div class="tarjeta"><p id="msg"></p><button id="ok">Revisar y pasar a redacción</button></div>`;
+  $('#ok').onclick=()=>{
+    let todo=true;
+    BIBLIO.forEach((q,i)=>{
+      const v=document.querySelector(`input[name=b${i}]:checked`);
+      E.biblio.razones[i]=document.querySelector(`.bz[data-i="${i}"]`).value;
+      const fb=$('#fb'+i);
+      if(!v){ todo=false; fb.innerHTML='<span class="mal">Falta elegir.</span>'; return; }
+      const j=+v.value;
+      if(E.biblio.resp[i]!==j || !(i in E.biblio.intentos)) E.biblio.intentos[i]=(E.biblio.intentos[i]||0)+ (E.biblio.resp[i]===q.c && j===q.c ? 0 : 1);
+      E.biblio.resp[i]=j;
+      if(j!==q.c){ todo=false; fb.innerHTML='<span class="mal">Esa no es la norma correcta. Revisa y vuelve a intentar.</span>'; }
+      else if(palabras(E.biblio.razones[i])<8){ todo=false; fb.innerHTML='<span class="mal">Norma correcta, pero falta tu razón (mínimo 8 palabras).</span>'; }
+      else fb.innerHTML='<span class="ok">Correcto.</span>';
+    });
+    guardar();
+    if(todo) ir(3); else $('#msg').innerHTML='<span class="mal">Todavía hay preguntas pendientes.</span>';
+  };
+}
+
+function vRedaccion(){
+  const campos=REDACCION[E.rol];
+  $('#vista').innerHTML = `<div class="tarjeta"><h2>Sala 4 · Redacción</h2>
+  <p>Escribe tu escrito por partes. Tu cliente: <b>${ROL[E.rol].cliente}</b>. No se puede pegar: si usas IA, declárala abajo.</p></div>
+  ${campos.map(c=>`<div class="tarjeta"><label>${c.t}</label><div class="cuenta">${c.ayuda} Mínimo ${c.min} palabras.</div>
+  <textarea class="rd" data-k="${c.k}" data-min="${c.min}">${esc(E.red[c.k]||'')}</textarea><div class="cuenta" id="n-${c.k}"></div></div>`).join('')}
+  <div class="tarjeta"><h3>Declaración de uso de IA</h3>
+  <label class="op"><input type="radio" name="ia" value="no" ${E.ia.uso==='no'?'checked':''}>No usé IA en este escrito.</label>
+  <label class="op"><input type="radio" name="ia" value="si" ${E.ia.uso==='si'?'checked':''}>Usé IA. Declaro qué le pregunté, qué me respondió y qué corregí.</label>
+  <textarea id="iadet" placeholder="Qué pregunté, qué herramienta, qué acepté, qué corregí y por qué (mínimo 30 palabras si usaste IA)">${esc(E.ia.detalle)}</textarea>
+  <div class="norma">Un escrito que cite normas o fallos inexistentes, o que no declare el uso de IA, pierde la mitad del puntaje.</div>
+  <p id="msg"></p><button id="ok">Pasar a la audiencia</button></div>`;
+  const contar=()=>document.querySelectorAll('.rd').forEach(t=>{ const n=palabras(t.value); $('#n-'+t.dataset.k).innerHTML = n>=+t.dataset.min?`<span class="ok">${n} palabras</span>`:`${n} de ${t.dataset.min} palabras`; E.red[t.dataset.k]=t.value; });
+  document.querySelectorAll('.rd').forEach(t=>t.oninput=()=>{contar();});
+  contar();
+  $('#ok').onclick=()=>{
+    contar();
+    E.ia.uso=(document.querySelector('input[name=ia]:checked')||{}).value||''; E.ia.detalle=$('#iadet').value; guardar();
+    const falta=campos.find(c=>palabras(E.red[c.k])<c.min);
+    if(falta){ $('#msg').innerHTML=`<span class="mal">Completa «${falta.t}».</span>`; return; }
+    const citas=(E.red.derecho.match(/art[íi]?c?u?l?o?s?\.?\s*\d+/gi)||[]).length;
+    if(citas<2){ $('#msg').innerHTML='<span class="mal">Los fundamentos deben citar al menos dos artículos.</span>'; return; }
+    if(!E.ia.uso){ $('#msg').innerHTML='<span class="mal">Marca tu declaración de uso de IA.</span>'; return; }
+    if(E.ia.uso==='si' && palabras(E.ia.detalle)<30){ $('#msg').innerHTML='<span class="mal">Describe tu uso de IA (mínimo 30 palabras).</span>'; return; }
+    if(!confirm('Al entrar a la audiencia ya no podrás volver a editar el escrito. ¿Continuar?')) return;
+    ir(4);
+  };
+}
+
+let relojAud=null;
+function vAudiencia(){
+  const qs=AUDIENCIA[E.rol];
+  let k=E.aud.resp.findIndex((r,i)=>E.aud.seg[i]===0 && !r);
+  if(k<0) k=E.aud.seg.findIndex(s=>s===0);
+  if(k<0){ ir(5); return; }
+  let rest=SEG_AUDIENCIA;
+  $('#vista').innerHTML = `<div class="tarjeta"><h2>Sala 5 · Audiencia</h2>
+  <p>El juez te hace tres preguntas, una por vez. Tienes <b>4 minutos</b> por pregunta. Responde con norma. Cuando el reloj llega a cero, la respuesta se guarda como esté.</p></div>
+  <div class="tarjeta"><h3>Pregunta ${k+1} de 3</h3><blockquote>${qs[k]}</blockquote>
+  <div class="reloj" id="rl"></div><textarea id="resp" placeholder="Su respuesta, abogado..."></textarea>
+  <div class="cuenta" id="cn"></div><button id="ok">Responder</button></div>`;
+  const fin=()=>{ clearInterval(relojAud); E.aud.resp[k]=$('#resp').value; E.aud.seg[k]=SEG_AUDIENCIA-rest||1; guardar(); vAudiencia(); };
+  $('#resp').oninput=()=>{ $('#cn').textContent=palabras($('#resp').value)+' palabras'; };
+  $('#ok').onclick=()=>{ if(palabras($('#resp').value)<25 && rest>0){ $('#cn').innerHTML='<span class="mal">Responda con al menos 25 palabras.</span>'; return; } fin(); };
+  clearInterval(relojAud);
+  const tick=()=>{ $('#rl').textContent='⏱ '+Math.floor(rest/60)+':'+String(rest%60).padStart(2,'0'); if(rest<=0){ fin(); return; } rest--; };
+  tick(); relojAud=setInterval(tick,1000);
+}
+
+/* ---------------- acta ---------------- */
+function indicadores(){
+  const archivoAciertos=E.archivo.sel.filter(a=>CLAVE_ARCHIVO[E.rol].includes(a)).length;
+  const biblioPrimera=BIBLIO.filter((q,i)=>(E.biblio.intentos[i]||0)<=1).length;
+  const palabrasEscrito=REDACCION[E.rol].reduce((a,c)=>a+palabras(E.red[c.k]),0);
+  const citas=(Object.values(E.red).join(' ').match(/art[íi]?c?u?l?o?s?\.?\s*\d+/gi)||[]).length;
+  const audPal=E.aud.resp.map(palabras);
+  return {archivoAciertos, biblioPrimera, palabrasEscrito, citas, audPal,
+    tiempoTotal:E.t.reduce((a,b)=>a+b,0)};
+}
+function fichaSustentacion(ind){
+  const q=[];
+  const ax=E.archivo.sel[0]; const a=ANEXOS.find(x=>x.id===ax);
+  q.push(`Elegiste el anexo ${ax} (${a?a.t:''}). ¿Qué hecho concreto prueba y qué le respondes a la contraparte si lo usa en tu contra?`);
+  let peor=0; BIBLIO.forEach((x,i)=>{ if((E.biblio.intentos[i]||0)>(E.biblio.intentos[peor]||0)) peor=i; });
+  q.push((E.biblio.intentos[peor]||0)>1 ? `En la biblioteca necesitaste ${E.biblio.intentos[peor]} intentos para: «${BIBLIO[peor].p}». Explica la regla correcta sin mirar tus notas.` : `Explica sin notas la diferencia entre la acción de incumplimiento de sentencias y la acción por incumplimiento, y cuál usarías en este caso.`);
+  let corta=0; ind.audPal.forEach((n,i)=>{ if(n<ind.audPal[corta]) corta=i; });
+  q.push(`Al juez le respondiste con ${ind.audPal[corta]} palabras: «${AUDIENCIA[E.rol][corta]}». Amplía la respuesta con la norma exacta.`);
+  return q;
+}
+async function sha256(t){ const b=await crypto.subtle.digest('SHA-256', new TextEncoder().encode(t)); return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join(''); }
+function cadena(ind){
+  return ['PJCA-HV',E.ced,E.nom,E.rol,new Date(E.fin).toISOString(),ind.tiempoTotal,E.salidas,E.pegados,E.recep.intentos,ind.archivoAciertos,ind.biblioPrimera,ind.palabrasEscrito,ind.citas,ind.audPal.join('/'),E.ia.uso].join('|');
+}
+
+async function vActa(){
+  if(!E.fin){ acumular(); E.fin=Date.now(); guardar(); }
+  const ind=indicadores(); const cad=cadena(ind); const h=(await sha256(cad+'|'+SAL)).slice(0,16).toUpperCase();
+  const ficha=fichaSustentacion(ind);
+  $('#vista').innerHTML = `<div class="tarjeta"><h2>Acta del despacho</h2>
+  <p>Terminaste las cinco salas. Descarga el acta en PDF, súbela a la tarea <b>«EF | Entrega de la resolución del caso»</b> y tráela a la exposición oral.</p>
+  <div class="norma">Código de verificación: <b>${h}</b></div>
+  <ul><li>Tiempo en el despacho: ${mmss(ind.tiempoTotal)}</li><li>Salidas de la página: ${E.salidas} · pegados bloqueados: ${E.pegados}</li>
+  <li>Recepción: ${E.recep.intentos} intento(s)</li><li>Archivo: ${ind.archivoAciertos} de 3 anexos clave</li>
+  <li>Biblioteca: ${ind.biblioPrimera} de ${BIBLIO.length} normas al primer intento</li><li>Escrito: ${ind.palabrasEscrito} palabras, ${ind.citas} citas de artículos</li></ul>
+  <h3>Tu ficha para la sustentación</h3><ol>${ficha.map(f=>`<li>${esc(f)}</li>`).join('')}</ol>
+  <button id="pdf">Descargar acta en PDF</button></div>`;
+  $('#pdf').onclick=()=>descargarPDF(ind,cad,h,ficha);
+}
+
+/* -------- PDF mínimo sin librerías (Helvetica, WinAnsi) -------- */
+function latin(s){
+  return String(s).replace(/[“”]/g,'"').replace(/[‘’]/g,"'").replace(/[–—]/g,'-').replace(/⏱/g,'').replace(/…/g,'...')
+    .split('').map(c=>c.charCodeAt(0)<256?c:'?').join('');
+}
+function envolver(t, max){
+  const out=[]; String(t).split('\n').forEach(par=>{ let l=''; par.split(/\s+/).forEach(w=>{ if((l+' '+w).trim().length>max){ if(l) out.push(l); l=w; } else l=(l+' '+w).trim(); }); out.push(l); }); return out;
+}
+function descargarPDF(ind,cad,h,ficha){
+  const L=[]; // [texto, tamaño, negrita]
+  const T=(t,s=10,b=false,max=100)=>envolver(latin(t),max).forEach(x=>L.push([x,s,b]));
+  const B=()=>L.push(['',6,false]);
+  T('ACTA DEL DESPACHO JURIDICO · CASO HARVARD INTEGRADOR',14,true,70);
+  T('«La receta, la sentencia y el sumario» · Practicas Juridicas en Materia Constitucional y Administrativa · UCACUE',10,false);
+  B();
+  T(`Estudiante: ${E.nom}   Cedula: ${E.ced}`,11,true);
+  T(`Rol: ${ROL[E.rol].titulo}`,11);
+  T(`Inicio: ${new Date(E.inicio).toLocaleString('es-EC')}   Fin: ${new Date(E.fin).toLocaleString('es-EC')}`);
+  T(`Codigo de verificacion: ${h}`,12,true);
+  B();
+  T('INDICADORES',12,true);
+  T(`Tiempo total: ${mmss(ind.tiempoTotal)} (recepcion ${mmss(E.t[0])}; archivo ${mmss(E.t[1])}; biblioteca ${mmss(E.t[2])}; redaccion ${mmss(E.t[3])}; audiencia ${mmss(E.t[4])})`);
+  T(`Salidas de la pagina: ${E.salidas}. Intentos de pegar texto: ${E.pegados}. Intentos en recepcion: ${E.recep.intentos}.`);
+  T(`Archivo: ${ind.archivoAciertos} de 3 anexos clave. Biblioteca: ${ind.biblioPrimera} de ${BIBLIO.length} al primer intento. Escrito: ${ind.palabrasEscrito} palabras y ${ind.citas} citas de articulos. Uso de IA declarado: ${E.ia.uso==='si'?'si':'no'}.`);
+  B();
+  T('ARCHIVO · anexos elegidos',12,true);
+  E.archivo.sel.forEach(id=>{ const a=ANEXOS.find(x=>x.id===id); T(`${id} · ${a.t}`,10,true); T(E.archivo.razones[id]); });
+  B();
+  T('BIBLIOTECA · razones del estudiante',12,true);
+  BIBLIO.forEach((q,i)=>{ T(`${i+1}. ${q.o[q.c]} (intentos: ${E.biblio.intentos[i]||1})`,10,true); T(E.biblio.razones[i]||''); });
+  B();
+  T('ESCRITO',12,true);
+  REDACCION[E.rol].forEach(c=>{ T(c.t,11,true); T(E.red[c.k]||''); B(); });
+  T('Declaracion de uso de IA',11,true); T(E.ia.uso==='si'?E.ia.detalle:'El estudiante declara que no uso IA en este escrito.');
+  B();
+  T('AUDIENCIA',12,true);
+  AUDIENCIA[E.rol].forEach((q,i)=>{ T(`Juez: ${q}`,10,true); T(`(${E.aud.seg[i]} s) ${E.aud.resp[i]||'[sin respuesta]'}`); });
+  B();
+  T('FICHA DE SUSTENTACION ORAL · 12/02/2027',12,true);
+  ficha.forEach((f,i)=>T(`${i+1}. ${f}`));
+  B();
+  T('Cadena verificable (la Mesa del docente recalcula el codigo con ella):',9,true);
+  T(cad,8,false,120);
+
+  // paginar
+  const pages=[]; let y=800, cur=[];
+  L.forEach(([t,s,b])=>{ const lh=s+4; if(y-lh<50){ pages.push(cur); cur=[]; y=800; } cur.push([t,s,b,y]); y-=lh; });
+  pages.push(cur);
+  const objs=[]; const add=o=>{ objs.push(o); return objs.length; };
+  const fR=add('<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>');
+  const fB=add('<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding >>');
+  const pagesId=objs.length+1; objs.push(null);
+  const kids=[];
+  pages.forEach((p,pi)=>{
+    let s='BT\n';
+    p.forEach(([t,sz,b,yy])=>{ const e=t.replace(/\\/g,'\\\\').replace(/\(/g,'\\(').replace(/\)/g,'\\)'); s+=`/${b?'F2':'F1'} ${sz} Tf 1 0 0 1 50 ${yy} Tm (${e}) Tj\n`; });
+    s+=`/F1 8 Tf 1 0 0 1 50 30 Tm (${latin(E.nom)} - ${E.ced} - codigo ${h} - pagina ${pi+1} de ${pages.length}) Tj\nET`;
+    const c=add(`<< /Length ${s.length} >>\nstream\n${s}\nendstream`);
+    kids.push(add(`<< /Type /Page /Parent ${pagesId} 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 ${fR} 0 R /F2 ${fB} 0 R >> >> /Contents ${c} 0 R >>`));
+  });
+  objs[pagesId-1]=`<< /Type /Pages /Kids [${kids.map(k=>k+' 0 R').join(' ')}] /Count ${kids.length} >>`;
+  const cat=add(`<< /Type /Catalog /Pages ${pagesId} 0 R >>`);
+  const info=add(`<< /Title (Acta del despacho - ${latin(E.nom)}) /Subject (${h}) /Producer (aula-practicas) >>`);
+  let pdf='%PDF-1.4\n'; const off=[];
+  objs.forEach((o,i)=>{ off.push(pdf.length); pdf+=`${i+1} 0 obj\n${o}\nendobj\n`; });
+  const x=pdf.length;
+  pdf+=`xref\n0 ${objs.length+1}\n0000000000 65535 f \n`+off.map(o=>String(o).padStart(10,'0')+' 00000 n \n').join('');
+  pdf+=`trailer\n<< /Size ${objs.length+1} /Root ${cat} 0 R /Info ${info} 0 R >>\nstartxref\n${x}\n%%EOF`;
+  const bytes=new Uint8Array(pdf.length); for(let i=0;i<pdf.length;i++) bytes[i]=pdf.charCodeAt(i)&255;
+  const a=document.createElement('a'); a.href=URL.createObjectURL(new Blob([bytes],{type:'application/pdf'}));
+  a.download=`Acta_despacho_${E.ced}.pdf`; document.body.appendChild(a); a.click(); a.remove();
+}
+
+/* ---------------- verificación (Mesa del docente) ---------------- */
+function vVerificar(){
+  $('#vista').innerHTML=`<div class="tarjeta"><h2>Verificar un acta</h2><p>Copia la cadena verificable del final del PDF y el código de la primera página.</p>
+  <label>Cadena</label><textarea id="vc" style="min-height:70px"></textarea><label>Código</label><input type="text" id="vh">
+  <button id="ok">Verificar</button><p id="msg"></p></div>`;
+  $('#ok').onclick=async()=>{ const h=(await sha256($('#vc').value.trim().replace(/\s+/g,' ')+'|'+SAL)).slice(0,16).toUpperCase(); $('#msg').innerHTML = h===$('#vh').value.trim().toUpperCase()?'<span class="ok">El acta es auténtica: la cadena coincide con el código.</span>':'<span class="mal">No coincide: el acta fue alterada o se copió mal.</span>'; };
+}
+
+function render(){
+  pintarMapa(); pintarEstado();
+  if(location.hash==='#verificar') return vVerificar();
+  if(!E) return vInicio();
+  [vRecepcion,vArchivo,vBiblioteca,vRedaccion,vAudiencia,vActa][E.sala]();
+}
+render();
+</script>
+<script src="../recursos/proteccion.js"></script>
+</body>
+</html>
