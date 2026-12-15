@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>La decisión de la vía</title>
+<style>
+:root{--dec:#2d3a8c;--decb:#eef1fb;--ok:#14603a;--okb:#e6f0ea;--err:#8a2b2b;--errb:#f7eaea;--norma:#5b2d82;--normab:#f2ebf8;--aviso:#7a5200;--avisob:#fdf6e3;--piz:#2f3e46;--pizb:#e9eeef}
+*{box-sizing:border-box}body{margin:0;font:20px/1.5 Calibri,"Segoe UI",Arial,sans-serif;color:#1b1b1b;background:#fafafa}
+header{background:var(--piz);color:#fff;padding:14px 22px}header h1{margin:0;font-size:26px}header p{margin:4px 0 0;font-size:16px;opacity:.9}
+main{max-width:900px;margin:0 auto;padding:18px}
+.caso{background:var(--pizb);border-left:8px solid var(--piz);padding:12px 16px;border-radius:6px;margin-bottom:14px}
+.card{background:#fff;border:2px solid #ccd;border-radius:10px;padding:18px;margin-bottom:14px}
+.prog{font-size:16px;color:var(--piz);font-weight:bold}
+.q{font-size:23px;font-weight:bold;margin:8px 0 14px}
+.op{display:block;width:100%;text-align:left;margin:8px 0;padding:12px 14px;font:inherit;border:2px solid var(--dec);background:var(--decb);color:var(--dec);border-radius:8px;cursor:pointer}
+.op:disabled{cursor:default;opacity:.85}.op.ok{background:var(--okb);border-color:var(--ok);color:var(--ok)}.op.err{background:var(--errb);border-color:var(--err);color:var(--err)}
+textarea{width:100%;font:inherit;padding:10px;border:2px solid var(--dec);border-radius:8px;min-height:70px}
+.lbl{font-size:16px;color:var(--dec);font-weight:bold}
+.fb{margin-top:12px;padding:12px 14px;border-radius:8px}.fb.ok{background:var(--okb);color:var(--ok)}.fb.err{background:var(--errb);color:var(--err)}
+.norma{margin-top:10px;padding:10px 14px;background:var(--normab);color:var(--norma);border-left:6px solid var(--norma);border-radius:6px}
+.aviso{margin-top:10px;padding:10px 14px;background:var(--avisob);color:var(--aviso);border-left:6px solid var(--aviso);border-radius:6px}
+.nav{display:flex;gap:10px;justify-content:flex-end}.btn{font:inherit;padding:10px 18px;border-radius:8px;border:0;background:var(--piz);color:#fff;cursor:pointer}.btn:disabled{opacity:.4}
+.res{background:var(--pizb);padding:16px;border-radius:10px}
+@media(max-width:600px){body{font-size:18px}.q{font-size:20px}}
+</style></head><body>
+<header><h1>La decisión de la vía</h1><p>Prácticas Jurídicas en Materia Constitucional y Administrativa · DER-08-3 · Bloque 1 · Clase 1</p></header>
+<main><div class="caso" id="caso"></div><div id="app"></div></main>
+<script>
+const D={"caso": "<b>EL EXPEDIENTE.</b> Lucía Sarmiento, 41 años, docente en Azogues, tiene esclerosis múltiple. El hospital público le niega por escrito el fármaco que le recetó su neuróloga: «no consta en el Cuadro Nacional de Medicamentos Básicos; así lo dispone el acuerdo ministerial vigente».<br><b>LA TAREA.</b> Elija la vía. La página no le deja elegir sin escribir antes su razón con una norma dentro.", "pideRazon": true, "cierre": "Cuatro casos, cuatro botones distintos. El que elige la vía equivocada pierde aunque tenga razón en el fondo.", "items": [{"rotulo": "El caso de Lucía, hoy", "q": "Lucía no tiene ningún juicio. Tiene una negativa escrita del hospital y necesita el fármaco este mes. ¿Qué presenta su abogado?", "ops": ["Acción extraordinaria de protección", "Acción pública de inconstitucionalidad contra el acuerdo", "Consulta de norma", "Acción de protección con medida cautelar"], "ok": 3, "exp": "Hay un acto concreto de autoridad pública no judicial que vulnera un derecho, y la vía ordinaria no es adecuada ni eficaz para una urgencia de salud. La cautelar protege mientras se resuelve.", "norma": "Art. 88 CRE; arts. 26 a 42 LOGJCC.", "trampa": "La acción pública es posible y puede ir en paralelo, pero tarda y no le da la medicina este mes. La consulta exige un juicio que Lucía no tiene."}, {"rotulo": "Variante 1", "q": "Lucía ya está en un juicio laboral contra el Ministerio y el juez debe aplicar el acuerdo para resolver. ¿Qué pide su abogado?", "ops": ["Que el juez inaplique el acuerdo", "Que el juez suspenda y consulte la norma a la Corte Constitucional", "Acción extraordinaria de protección", "Hábeas data"], "ok": 1, "exp": "Hay un proceso en curso y una norma cuya constitucionalidad se duda: el juez suspende y consulta.", "norma": "Art. 428 CRE; art. 142 LOGJCC.", "trampa": "Pedir la inaplicación directa choca con el control concentrado."}, {"rotulo": "Variante 2", "q": "Un juez negó la acción de protección de Lucía sin escucharla en audiencia, y la sentencia quedó firme. ¿Qué queda?", "ops": ["Nada, la sentencia está firme", "Otra acción de protección", "Acción extraordinaria de protección ante la Corte Constitucional", "Consulta de norma"], "ok": 2, "exp": "Contra sentencia firme que vulnera el debido proceso procede la acción extraordinaria de protección.", "norma": "Art. 94 CRE; arts. 58 a 64 LOGJCC."}, {"rotulo": "Variante 3", "q": "Lucía ya recibe el fármaco y solo reclama los 2.400 dólares que pagó de su bolsillo. ¿Qué vía?", "ops": ["Vía ordinaria: es un reclamo patrimonial", "Acción extraordinaria de protección", "Medida cautelar autónoma", "Acción de protección"], "ok": 0, "exp": "Ya no hay derecho en riesgo: es mera legalidad. Si hubiera ganado una acción de protección, el reembolso entraría como reparación integral.", "norma": "Art. 42 LOGJCC; art. 18 LOGJCC.", "trampa": "Disfrazar un cobro de garantía constitucional lleva al rechazo."}]};
+document.getElementById('caso').innerHTML=D.caso;
+let i=0,aciertos=0,registro=[];
+function pinta(){
+ const a=document.getElementById('app');
+ if(i>=D.items.length){
+  let h='<div class="res"><div class="q">Resultado: '+aciertos+' de '+D.items.length+'</div><p>'+D.cierre+'</p>';
+  if(D.pideRazon){h+='<p class="lbl">Razones escritas (cópielas al foro si el docente lo pide):</p><ol>'+registro.map(r=>'<li>'+r+'</li>').join('')+'</ol>';}
+  h+='<button class="btn" onclick="i=0;aciertos=0;registro=[];pinta()">Volver a empezar</button></div>';a.innerHTML=h;return;}
+ const it=D.items[i];
+ let h='<div class="card"><div class="prog">'+(it.rotulo||('Tarjeta '+(i+1)+' de '+D.items.length))+'</div><div class="q">'+it.q+'</div>';
+ if(D.pideRazon){h+='<p class="lbl">DECIDIR · Antes de elegir, escriba su razón con una norma dentro:</p><textarea id="raz" oninput="hab()"></textarea>';}
+ it.ops.forEach((o,k)=>{h+='<button class="op" data-k="'+k+'" onclick="elige('+k+')" '+(D.pideRazon?'disabled':'')+'>'+String.fromCharCode(65+k)+'. '+o+'</button>';});
+ h+='<div id="fb"></div><div class="nav"><button class="btn" id="sig" disabled onclick="i++;pinta()">Siguiente</button></div></div>';
+ a.innerHTML=h;}
+function hab(){const t=document.getElementById('raz').value.trim();document.querySelectorAll('.op').forEach(b=>b.disabled=t.length<15);}
+function elige(k){
+ const it=D.items[i],ok=k===it.ok;if(ok)aciertos++;
+ if(D.pideRazon)registro.push(it.q.replace(/<[^>]+>/g,'').slice(0,60)+'… → '+it.ops[k]+' · Razón: '+document.getElementById('raz').value.trim());
+ document.querySelectorAll('.op').forEach(b=>{b.disabled=true;const j=+b.dataset.k;if(j===it.ok)b.classList.add('ok');else if(j===k)b.classList.add('err');});
+ if(D.pideRazon)document.getElementById('raz').disabled=true;
+ let f='<div class="fb '+(ok?'ok':'err')+'"><b>'+(ok?'ACIERTO. ':'NO RESISTE EL TEXTO. ')+'</b>'+it.exp+'</div><div class="norma"><b>LA NORMA · </b>'+it.norma+'</div>';
+ if(it.trampa)f+='<div class="aviso"><b>LA TRAMPA · </b>'+it.trampa+'</div>';
+ document.getElementById('fb').innerHTML=f;document.getElementById('sig').disabled=false;}
+pinta();
+</script></body></html>

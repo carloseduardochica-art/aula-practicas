@@ -1,0 +1,36 @@
+{
+  "_nota": "Unica fuente de fechas del aula. Si cambia una fecha, cambiar aqui, en Moodle (entrega y limite) y en el ERP.",
+  "modulo": { "inicio": "2026-12-21", "fin": "2027-02-17" },
+  "bloques": [
+    { "n": 1, "titulo": "Práctica en el área del Derecho Constitucional", "inicio": "2026-12-21", "fin": "2027-01-17" },
+    { "n": 2, "titulo": "Práctica en el área de Derecho Administrativo", "inicio": "2027-01-18", "fin": "2027-02-07" }
+  ],
+  "tareas": [
+    { "id": "taller-1", "bloque": 1, "comp": "Contacto con el docente", "pts": 10, "nombre": "Taller: organizador gráfico de la clase magistral #1 «Audiencia de una Acción de Protección»", "abre": "2026-12-21", "cierra": "2027-01-05" },
+    { "id": "demanda-ap", "bloque": 1, "comp": "Autónomo", "pts": 10, "nombre": "Demanda de Acción de Protección", "abre": "2026-12-21", "cierra": "2027-01-10" },
+    { "id": "autocontrol-b1", "bloque": 1, "comp": "Autónomo", "pts": 5, "nombre": "Autocontrol: práctica en el área del Derecho Constitucional", "abre": "2026-12-21", "cierra": "2027-01-14" },
+    { "id": "audiencia-ap", "bloque": 1, "comp": "Práctico-experimental", "pts": 10, "nombre": "Simulación de audiencia de Acción de Protección", "abre": "2026-12-21", "cierra": "2027-01-17" },
+    { "id": "autocontrol-b2", "bloque": 2, "comp": "Autónomo", "pts": 5, "nombre": "Autocontrol: práctica en el área de Derecho Administrativo", "abre": "2027-01-18", "cierra": "2027-01-31" },
+    { "id": "taller-2", "bloque": 2, "comp": "Contacto con el docente", "pts": 10, "nombre": "Taller: el interrogatorio al funcionario virtual sobre la clase magistral #2", "abre": "2027-01-18", "cierra": "2027-02-01" },
+    { "id": "panel-legalidad", "bloque": 2, "comp": "Autónomo", "pts": 10, "nombre": "El Panel de Control de Legalidad (video-debate)", "abre": "2027-01-18", "cierra": "2027-02-01" },
+    { "id": "contestacion-sumario", "bloque": 2, "comp": "Autónomo", "pts": 10, "nombre": "Contestación a sumario administrativo", "abre": "2027-01-18", "cierra": "2027-02-05" },
+    { "id": "audiencia-sumario", "bloque": 2, "comp": "Práctico-experimental", "pts": 10, "nombre": "Simulación de audiencia de sumario administrativo", "abre": "2027-01-18", "cierra": "2027-02-07" },
+    { "id": "caso-harvard", "bloque": 0, "comp": "Evaluación final", "pts": 20, "nombre": "Caso integrador · método Harvard (entrega 07/02, evaluación 12/02)", "abre": "2026-12-22", "cierra": "2027-02-07" }
+  ],
+  "sesiones": [
+    { "fecha": "2026-12-21", "tipo": "Clase 1", "tema": "1.1 Supremacía, antinomias y decisión de la vía" },
+    { "fecha": "2026-12-22", "tipo": "Caso Harvard", "tema": "Presentación del caso integrador" },
+    { "fecha": "2027-01-05", "tipo": "Clase 2", "tema": "1.2 Derechos y protección · 1.3 Rol del juez" },
+    { "fecha": "2027-01-06", "tipo": "Tutoría", "tema": "Orientación de la demanda de Acción de Protección" },
+    { "fecha": "2027-01-12", "tipo": "Clase 3", "tema": "1.4 a 1.6 Procedencia, procedimiento, hábeas corpus y hábeas data" },
+    { "fecha": "2027-01-13", "tipo": "Tutoría", "tema": "Ensayo de la simulación de audiencia" },
+    { "fecha": "2027-01-19", "tipo": "Clase 4", "tema": "2.1 y 2.2 Derecho Administrativo y administración pública" },
+    { "fecha": "2027-01-20", "tipo": "Tutoría", "tema": "Retroalimentación del bloque 1" },
+    { "fecha": "2027-01-27", "tipo": "Clase 5", "tema": "2.3 Control de legalidad e impugnación" },
+    { "fecha": "2027-02-02", "tipo": "Clase 6", "tema": "2.4 y 2.5 Sumario y contencioso administrativo" },
+    { "fecha": "2027-02-03", "tipo": "Tutoría", "tema": "Preparación de la evaluación final" },
+    { "fecha": "2027-02-12", "tipo": "Evaluación final", "tema": "Acumulativa, bloques 1 y 2" },
+    { "fecha": "2027-02-16", "tipo": "Tutoría de recuperación", "tema": "" },
+    { "fecha": "2027-02-17", "tipo": "Evaluación de recuperación", "tema": "" }
+  ]
+}

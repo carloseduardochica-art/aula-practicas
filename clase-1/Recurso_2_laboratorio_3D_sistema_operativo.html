@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Laboratorio 3D · El sistema operativo constitucional</title>
+<style>
+:root{--dec:#2d3a8c;--decb:#eef1fb;--ok:#14603a;--okb:#e6f0ea;--err:#8a2b2b;--errb:#f7eaea;--norma:#5b2d82;--normab:#f2ebf8;--aviso:#7a5200;--avisob:#fdf6e3;--piz:#2f3e46;--pizb:#e9eeef}
+*{box-sizing:border-box}body{margin:0;font:19px/1.45 Calibri,"Segoe UI",Arial,sans-serif;color:#1b1b1b;background:#f4f5f6}
+header{background:var(--piz);color:#fff;padding:12px 20px}header h1{margin:0;font-size:25px}header p{margin:3px 0 0;font-size:15px;opacity:.9}
+nav{display:flex;gap:8px;flex-wrap:wrap;padding:10px 20px;background:#fff;border-bottom:1px solid #ccd}
+nav button{font:inherit;font-size:17px;padding:8px 14px;border-radius:8px;border:2px solid var(--dec);background:var(--decb);color:var(--dec);cursor:pointer}
+nav button.on{background:var(--dec);color:#fff}
+.wrap{display:grid;grid-template-columns:1.35fr 1fr;gap:14px;padding:14px 20px;max-width:1300px;margin:0 auto}
+canvas{width:100%;height:auto;background:radial-gradient(#ffffff,#dfe4ea);border-radius:12px;border:1px solid #ccd;cursor:grab;touch-action:none}
+.panel{background:#fff;border-radius:12px;border:1px solid #ccd;padding:14px 16px}
+.panel h2{margin:0 0 8px;font-size:22px;color:var(--piz)}
+.norma{padding:10px 12px;background:var(--normab);color:var(--norma);border-left:6px solid var(--norma);border-radius:6px;margin:8px 0}
+.aviso{padding:10px 12px;background:var(--avisob);color:var(--aviso);border-left:6px solid var(--aviso);border-radius:6px;margin:8px 0}
+.llevar{padding:10px 12px;background:var(--pizb);color:var(--piz);border-left:6px solid var(--piz);border-radius:6px;margin:8px 0}
+.act{font:inherit;padding:9px 14px;border-radius:8px;border:2px solid var(--dec);background:var(--decb);color:var(--dec);cursor:pointer;margin:4px 4px 4px 0}
+.paso{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 0;border-bottom:1px solid #e3e3e3}
+.paso b{color:var(--dec)}.paso .bt{display:flex;gap:6px}
+.si{border-color:var(--ok)!important;color:var(--ok)!important;background:var(--okb)!important}.no{border-color:var(--err)!important;color:var(--err)!important;background:var(--errb)!important}
+.sel.si{background:var(--ok)!important;color:#fff!important}.sel.no{background:var(--err)!important;color:#fff!important}
+#veredicto{margin-top:10px;font-weight:bold;padding:10px 12px;border-radius:6px}
+@media(max-width:860px){.wrap{grid-template-columns:1fr}}
+</style></head><body>
+<header><h1>Laboratorio 3D · El sistema operativo constitucional</h1>
+<p>Prácticas Jurídicas en Materia Constitucional y Administrativa · Bloque 1 · Clase 1 · Expediente de Lucía Sarmiento</p></header>
+<nav>
+ <button id="b1" class="on" onclick="estacion(1)">Estación 1 · La torre de normas</button>
+ <button id="b2" onclick="estacion(2)">Estación 2 · El virus</button>
+ <button id="b3" onclick="estacion(3)">Estación 3 · La balanza</button>
+</nav>
+<div class="wrap">
+ <canvas id="cv" width="900" height="680" aria-label="Torre de normas en tres dimensiones; arrastre para girar"></canvas>
+ <div class="panel" id="panel"></div>
+</div>
+<script>
+/* Sin librerías ni CDN: proyección 3D propia sobre canvas 2D. */
+const cv=document.getElementById('cv'),cx=cv.getContext('2d');
+const CAPAS=[
+ ['Constitución','y tratados de DD.HH. más favorables (art. 424)'],
+ ['Tratados y convenios internacionales',''],
+ ['Leyes orgánicas','LOGJCC, Ley Orgánica de Salud'],
+ ['Leyes ordinarias',''],
+ ['Normas regionales y ordenanzas distritales',''],
+ ['Decretos y reglamentos',''],
+ ['Ordenanzas',''],
+ ['Acuerdos y resoluciones','aquí: el acuerdo del cuadro básico'],
+ ['Demás actos del poder público','aquí: la negativa escrita a Lucía']];
+let ang=0.6,tilt=0.42,auto=true,est=1,infect=0,votos=[null,null,null,null],drag=null;
+function proj(x,y,z){const ca=Math.cos(ang),sa=Math.sin(ang);let X=x*ca-z*sa,Z=x*sa+z*ca;const ct=Math.cos(tilt),st=Math.sin(tilt);let Y=y*ct-Z*st;Z=y*st+Z*ct;const f=900/(900+Z);return [450+X*f,380-Y*f,Z];}
+function caja(cxp,cy,cz,w,h,d,col,borde){
+ const v=[];for(const sx of[-1,1])for(const sy of[-1,1])for(const sz of[-1,1])v.push(proj(cxp+sx*w/2,cy+sy*h/2,cz+sz*d/2));
+ const caras=[[0,1,3,2],[4,5,7,6],[0,1,5,4],[2,3,7,6],[0,2,6,4],[1,3,7,5]];
+ const shade=[.80,.80,.62,1,.70,.92];
+ caras.map((c,k)=>({c,k,z:c.reduce((s,i)=>s+v[i][2],0)/4})).sort((a,b)=>b.z-a.z).forEach(({c,k})=>{
+  cx.beginPath();c.forEach((i,j)=>{const p=v[i];j?cx.lineTo(p[0],p[1]):cx.moveTo(p[0],p[1]);});cx.closePath();
+  cx.fillStyle=tono(col,shade[k]);cx.fill();cx.strokeStyle=borde||'rgba(0,0,0,.35)';cx.lineWidth=borde?3:1;cx.stroke();});
+ return v;}
+function tono(hex,f){const n=parseInt(hex.slice(1),16);const r=Math.min(255,(n>>16)*f+255*(1-f)*.15),g=Math.min(255,((n>>8)&255)*f+255*(1-f)*.15),b=Math.min(255,(n&255)*f+255*(1-f)*.15);return `rgb(${r|0},${g|0},${b|0})`;}
+function torre(){
+ const N=CAPAS.length;
+ for(let k=N-1;k>=0;k--){
+  const y=170-k*38,w=180+k*34;let col='#5b6f7a';
+  if(k===0)col='#5b2d82';
+  if(est>=2&&k===7)col=infect?'#c98a00':'#5b6f7a';
+  if(est>=2&&k===8&&infect)col='#8a2b2b';
+  const v=caja(0,y,0,w,26,w*.62,col,(est>=2&&k===7&&infect)?'#7a5200':null);
+  const p=proj(w/2+14,y,0);
+  cx.font=(k===0?'bold ':'')+'17px Calibri,Arial';cx.fillStyle='#1b1b1b';cx.textAlign='left';
+  cx.fillText((k+1)+'. '+CAPAS[k][0],p[0]+6,p[1]+5);
+ }
+ if(est>=2&&infect){const p=proj(0,170-7*38,0);pulso(p[0],p[1]);}
+}
+let t0=0;function pulso(x,y){const r=18+8*Math.sin(t0/180);cx.beginPath();cx.arc(x,y,r,0,7);cx.strokeStyle='#7a5200';cx.lineWidth=3;cx.stroke();cx.font='bold 18px Calibri';cx.fillStyle='#7a5200';cx.textAlign='center';cx.fillText('VIRUS',x,y-r-6);}
+function balanza(){
+ const fallas=votos.filter(v=>v===false).length,pasa=votos.filter(v=>v===true).length;
+ const inc=Math.max(-0.38,Math.min(0.38,(fallas>0?-0.38:0)+(fallas===0?pasa*0.06:0)));
+ caja(0,-150,0,40,30,120,'#2f3e46');caja(0,-20,0,16,240,16,'#2f3e46');
+ const L=300;const yl=100+Math.sin(inc)*L/2*-1,yr=100+Math.sin(inc)*L/2;
+ const xl=-L*Math.cos(inc),xr=L*Math.cos(inc);
+ const pl=proj(xl,yl,0),pr=proj(xr,yr,0);
+ cx.beginPath();cx.moveTo(pl[0],pl[1]);cx.lineTo(pr[0],pr[1]);cx.strokeStyle='#5b6f7a';cx.lineWidth=10;cx.lineCap='round';cx.stroke();
+ for(const [x,y] of [[xl,yl],[xr,yr]]){const a=proj(x,y,0),b=proj(x,y-55,0);cx.beginPath();cx.moveTo(a[0],a[1]);cx.lineTo(b[0],b[1]);cx.strokeStyle='#2f3e46';cx.lineWidth=2;cx.stroke();}
+ caja(xl,yl-60,0,150,14,110,'#2d3a8c');caja(xr,yr-60,0,150,14,110,'#8a2b2b');
+ cx.font='bold 18px Calibri';cx.textAlign='center';cx.fillStyle='#2d3a8c';
+ const a=proj(xl,yl-100,0),b=proj(xr,yr-100,0);
+ cx.fillText('Ministerio: ordenar el gasto',a[0],a[1]);cx.fillStyle='#8a2b2b';cx.fillText('Lucía: salud y vida digna',b[0],b[1]);
+}
+function dibuja(t){t0=t||0;if(auto&&!drag)ang+=0.004;cx.clearRect(0,0,cv.width,cv.height);if(est<3)torre();else balanza();requestAnimationFrame(dibuja);}
+function pos(e){const r=cv.getBoundingClientRect();const p=e.touches?e.touches[0]:e;return [p.clientX-r.left,p.clientY-r.top];}
+cv.addEventListener('pointerdown',e=>{drag=pos(e);auto=false;cv.setPointerCapture(e.pointerId);});
+cv.addEventListener('pointermove',e=>{if(!drag)return;const p=pos(e);ang+=(p[0]-drag[0])*0.01;tilt=Math.max(0.05,Math.min(1.1,tilt+(p[1]-drag[1])*0.005));drag=p;});
+cv.addEventListener('pointerup',()=>{drag=null;});
+const P={
+1:`<h2>Estación 1 · La torre de normas</h2>
+<p>Arrastre para girar. Cada capa es un programa que corre sobre el sistema operativo. Arriba, la Constitución.</p>
+<div class="norma"><b>LA NORMA · </b>Art. 425 CRE: orden jerárquico de aplicación. Art. 424 CRE: la Constitución prevalece, y los tratados de derechos humanos que reconozcan derechos más favorables prevalecen sobre cualquier otra norma o acto.</div>
+<p><b>Pregunta.</b> ¿En qué capa está el acuerdo del cuadro básico? ¿Y la negativa escrita del hospital?</p>
+<div class="llevar"><b>LO QUE HAY QUE LLEVARSE · </b>Cuanto más abajo está una norma, más sitios tiene donde chocar con lo de arriba.</div>
+<button class="act" onclick="auto=!auto">Pausar o reanudar el giro</button>`,
+2:`<h2>Estación 2 · El virus</h2>
+<p>El acuerdo ordena el gasto: eso es legítimo. El virus está en una línea.</p>
+<button class="act" onclick="infect=1;document.getElementById('linea').style.display='block'">Inyectar el acuerdo ministerial</button>
+<div class="aviso" id="linea" style="display:none"><b>LA LÍNEA INFECTADA · </b>«No se dispensarán medicamentos que no consten en el Cuadro Nacional, sin excepción.»<br>No es la lista: es el <b>sin excepción</b>. Convierte un orden de gasto en un muro para el paciente que su médico dice que necesita otra cosa. Y contagia la capa 9: la negativa a Lucía.</div>
+<div class="norma"><b>LA NORMA · </b>Art. 11.3 y 426 CRE: aplicación directa de los derechos ante cualquier servidor. Arts. 32 y 50 CRE: salud y atención a enfermedades catastróficas.</div>
+<div class="llevar"><b>LO QUE HAY QUE LLEVARSE · </b>Encontrar el virus es trabajo del abogado. Borrarlo con efectos para todos es trabajo de la Corte (art. 428 y 436 CRE).</div>
+<p style="font-size:15px">Texto de la línea: ilustrativo para el caso de clase. Verifique el acuerdo vigente antes de citarlo en un escrito real.</p>`,
+3:`<h2>Estación 3 · La balanza de cuatro pasos</h2>
+<p>Test de proporcionalidad (art. 3.2 LOGJCC). Si falla un paso, la restricción no se sostiene.</p>
+<div id="pasos"></div><div id="veredicto"></div>
+<button class="act" onclick="votos=[null,null,null,null];pasos()">Reiniciar</button>`};
+const PASOS=[['¿Para qué?','Fin constitucionalmente válido'],['¿Sirve?','Idoneidad'],['¿Había otra menos dañina?','Necesidad'],['¿Compensa?','Proporcionalidad estricta']];
+function pasos(){const el=document.getElementById('pasos');if(!el)return;
+ el.innerHTML=PASOS.map((p,k)=>`<div class="paso"><span><b>${k+1}. ${p[0]}</b><br>${p[1]}</span><span class="bt"><button class="act si ${votos[k]===true?'sel':''}" onclick="vota(${k},true)">Pasa</button><button class="act no ${votos[k]===false?'sel':''}" onclick="vota(${k},false)">Falla</button></span></div>`).join('');
+ const v=document.getElementById('veredicto');const f=votos.indexOf(false);
+ if(f>=0){v.style.background='var(--errb)';v.style.color='var(--err)';v.innerHTML='La restricción NO se sostiene: falla en «'+PASOS[f][1]+'».'+(f===2?' Era la respuesta esperada: existía la excepción por informe médico.':' Revise: ¿falla de verdad aquí, o antes en la necesidad?');}
+ else if(votos.every(x=>x===true)){v.style.background='var(--okb)';v.style.color='var(--ok)';v.innerHTML='La restricción se sostiene. ¿Seguro? Vuelva a la pregunta 3.';}
+ else{v.style.background='var(--decb)';v.style.color='var(--dec)';v.innerHTML='DECIDIR · Voten paso por paso.';}}
+function vota(k,b){votos[k]=b;pasos();}
+function estacion(n){est=n;[1,2,3].forEach(k=>document.getElementById('b'+k).classList.toggle('on',k===n));document.getElementById('panel').innerHTML=P[n];if(n===3){tilt=0.25;ang=0.35;auto=false;pasos();}else{tilt=0.42;}}
+estacion(1);requestAnimationFrame(dibuja);
+</script></body></html>
