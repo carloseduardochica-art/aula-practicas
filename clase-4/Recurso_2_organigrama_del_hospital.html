@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>El organigrama del hospital</title>
+<style>
+:root{--dec:#2d3a8c;--decb:#eef1fb;--ok:#14603a;--okb:#e6f0ea;--err:#8a2b2b;--errb:#f7eaea;--norma:#5b2d82;--normab:#f2ebf8;--aviso:#7a5200;--avisob:#fdf6e3;--piz:#2f3e46;--pizb:#e9eeef}
+*{box-sizing:border-box}body{margin:0;font:20px/1.5 Calibri,"Segoe UI",Arial,sans-serif;color:#1b1b1b;background:#fafafa}
+header{background:var(--piz);color:#fff;padding:14px 22px}header h1{margin:0;font-size:26px}header p{margin:4px 0 0;font-size:16px;opacity:.9}
+main{max-width:900px;margin:0 auto;padding:18px}
+.caso{background:var(--pizb);border-left:8px solid var(--piz);padding:12px 16px;border-radius:6px;margin-bottom:14px}
+.card{background:#fff;border:2px solid #ccd;border-radius:10px;padding:18px;margin-bottom:14px}
+.prog{font-size:16px;color:var(--piz);font-weight:bold}
+.q{font-size:23px;font-weight:bold;margin:8px 0 14px}
+.op{display:block;width:100%;text-align:left;margin:8px 0;padding:12px 14px;font:inherit;border:2px solid var(--dec);background:var(--decb);color:var(--dec);border-radius:8px;cursor:pointer}
+.op:disabled{cursor:default;opacity:.85}.op.ok{background:var(--okb);border-color:var(--ok);color:var(--ok)}.op.err{background:var(--errb);border-color:var(--err);color:var(--err)}
+textarea{width:100%;font:inherit;padding:10px;border:2px solid var(--dec);border-radius:8px;min-height:70px}
+.lbl{font-size:16px;color:var(--dec);font-weight:bold}
+.fb{margin-top:12px;padding:12px 14px;border-radius:8px}.fb.ok{background:var(--okb);color:var(--ok)}.fb.err{background:var(--errb);color:var(--err)}
+.norma{margin-top:10px;padding:10px 14px;background:var(--normab);color:var(--norma);border-left:6px solid var(--norma);border-radius:6px}
+.aviso{margin-top:10px;padding:10px 14px;background:var(--avisob);color:var(--aviso);border-left:6px solid var(--aviso);border-radius:6px}
+.nav{display:flex;gap:10px;justify-content:flex-end}.btn{font:inherit;padding:10px 18px;border-radius:8px;border:0;background:var(--piz);color:#fff;cursor:pointer}.btn:disabled{opacity:.4}
+.res{background:var(--pizb);padding:16px;border-radius:10px}
+@media(max-width:600px){body{font-size:18px}.q{font-size:20px}}
+</style></head><body>
+<header><h1>El organigrama del hospital</h1><p>Prácticas Jurídicas en Materia Constitucional y Administrativa · DER-08-3 · Bloque 2 · Clase 4</p></header>
+<main><div class="caso" id="caso"></div><div id="app"></div></main>
+<script>
+const D={"caso": "<b>EL HOSPITAL POR DENTRO.</b> El hospital de Lucía es un hospital del Ministerio de Salud Pública en Azogues. Depende de la Coordinación Zonal, que depende del Ministerio. Su Unidad de Talento Humano lleva los sumarios del personal.<br><b>LA TAREA.</b> Cinco actos. ¿A quién se demanda y a quién se cita? Escriba su razón con una norma dentro.", "pideRazon": true, "cierre": "Antes de escribir una línea, dibuje el organigrama: quién firmó, de quién depende, quién tiene personería.", "items": [{"rotulo": "Acto 1", "q": "La Coordinación Zonal de Salud multa a FarmaSur. FarmaSur demanda en lo contencioso. ¿A quién?", "ops": ["Al director del hospital", "Al Coordinador Zonal, que firmó", "Al Ministro de Salud como representante legal, con citación a la Procuraduría, mencionando al Coordinador como autor del acto"], "ok": 2, "exp": "La Coordinación es órgano desconcentrado: ejerce competencia sin personería propia.", "norma": "Art. 3 LOPGE; arts. 153.3 y 303 COGEP.", "trampa": "Demandar solo al Coordinador abre la excepción de falta de legitimación pasiva."}, {"rotulo": "Acto 2", "q": "El municipio de Azogues clausura la farmacia de un particular. ¿A quién se demanda?", "ops": ["Al Ministro de Gobierno", "Al alcalde como representante legal del GAD, citando al procurador síndico", "Al Procurador General del Estado"], "ok": 1, "exp": "El GAD tiene personería jurídica propia y su propia representación.", "norma": "Art. 238 CRE; COOTAD, arts. 3 y 305 (VERIFIQUE)."}, {"rotulo": "Acto 3", "q": "El IESS niega una prestación de salud a un afiliado. ¿Quién es el demandado?", "ops": ["El Ministerio de Salud", "El IESS, por medio de su representante legal", "El Presidente de la República"], "ok": 1, "exp": "El IESS es un organismo autónomo con personería y patrimonio propios.", "norma": "Art. 225 CRE; Ley de Seguridad Social (VERIFIQUE el representante)."}, {"rotulo": "Acto 4", "q": "El hospital, por medio de su director, destituye a una servidora. ¿A quién demanda ella?", "ops": ["Al Ministerio de Salud por medio del Ministro, con la Procuraduría, y se menciona al director como autor", "A la Unidad de Talento Humano", "Al director como persona natural"], "ok": 0, "exp": "El hospital es parte de la administración central desconcentrada.", "norma": "Art. 3 LOPGE; art. 303 COGEP."}, {"rotulo": "Acto 5", "q": "Una empresa pública de agua potable municipal sanciona a un usuario. ¿Qué norma rige y a quién se demanda?", "ops": ["A la Procuraduría General del Estado", "A la empresa pública, que tiene personería propia; rige la LOEP y el COA", "Al alcalde, porque la empresa es municipal"], "ok": 1, "exp": "La empresa pública es persona jurídica de derecho público distinta del GAD que la creó.", "norma": "Ley Orgánica de Empresas Públicas (VERIFIQUE el artículo de personería)."}]};
+document.getElementById('caso').innerHTML=D.caso;
+let i=0,aciertos=0,registro=[];
+function pinta(){
+ const a=document.getElementById('app');
+ if(i>=D.items.length){
+  let h='<div class="res"><div class="q">Resultado: '+aciertos+' de '+D.items.length+'</div><p>'+D.cierre+'</p>';
+  if(D.pideRazon){h+='<p class="lbl">Razones escritas (cópielas al foro si el docente lo pide):</p><ol>'+registro.map(r=>'<li>'+r+'</li>').join('')+'</ol>';}
+  h+='<button class="btn" onclick="i=0;aciertos=0;registro=[];pinta()">Volver a empezar</button></div>';a.innerHTML=h;return;}
+ const it=D.items[i];
+ let h='<div class="card"><div class="prog">'+(it.rotulo||('Tarjeta '+(i+1)+' de '+D.items.length))+'</div><div class="q">'+it.q+'</div>';
+ if(D.pideRazon){h+='<p class="lbl">DECIDIR · Antes de elegir, escriba su razón con una norma dentro:</p><textarea id="raz" oninput="hab()"></textarea>';}
+ it.ops.forEach((o,k)=>{h+='<button class="op" data-k="'+k+'" onclick="elige('+k+')" '+(D.pideRazon?'disabled':'')+'>'+String.fromCharCode(65+k)+'. '+o+'</button>';});
+ h+='<div id="fb"></div><div class="nav"><button class="btn" id="sig" disabled onclick="i++;pinta()">Siguiente</button></div></div>';
+ a.innerHTML=h;}
+function hab(){const t=document.getElementById('raz').value.trim();document.querySelectorAll('.op').forEach(b=>b.disabled=t.length<15);}
+function elige(k){
+ const it=D.items[i],ok=k===it.ok;if(ok)aciertos++;
+ if(D.pideRazon)registro.push(it.q.replace(/<[^>]+>/g,'').slice(0,60)+'… → '+it.ops[k]+' · Razón: '+document.getElementById('raz').value.trim());
+ document.querySelectorAll('.op').forEach(b=>{b.disabled=true;const j=+b.dataset.k;if(j===it.ok)b.classList.add('ok');else if(j===k)b.classList.add('err');});
+ if(D.pideRazon)document.getElementById('raz').disabled=true;
+ let f='<div class="fb '+(ok?'ok':'err')+'"><b>'+(ok?'ACIERTO. ':'NO RESISTE EL TEXTO. ')+'</b>'+it.exp+'</div><div class="norma"><b>LA NORMA · </b>'+it.norma+'</div>';
+ if(it.trampa)f+='<div class="aviso"><b>LA TRAMPA · </b>'+it.trampa+'</div>';
+ document.getElementById('fb').innerHTML=f;document.getElementById('sig').disabled=false;}
+pinta();
+</script></body></html>
