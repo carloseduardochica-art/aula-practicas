@@ -61,6 +61,51 @@ th{background:var(--papel-alt);font-size:.7rem;text-transform:uppercase;letter-s
 .pie p{margin:0 0 .7rem}
 @media (max-width:620px){body{font-size:17px}.rejilla{grid-template-columns:1fr}}
 </style>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Bangers&family=Comic+Neue:wght@400;700&family=IBM+Plex+Mono:wght@400;600&family=IBM+Plex+Sans+Condensed:wght@400;600;700&family=Source+Serif+4:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
+<style>
+/* Identidad de la materia: el Bloque 1 es una revista de cómic y el Bloque 2 un expediente administrativo. */
+:root{--amarillo:#ffd23f;--negro:#111;--kraft:#c8a46a;--kraft-2:#b28c50;--hoja:#fffefa;--rojo:#a3262a;
+  --comic:'Bangers',Impact,sans-serif;--comic-txt:'Comic Neue','Trebuchet MS',sans-serif;
+  --mono:'IBM Plex Mono','Courier New',monospace;--sans:'IBM Plex Sans Condensed','Arial Narrow',sans-serif;--serif2:'Source Serif 4',Georgia,serif}
+body{background:#ece7dc}
+.banda{background:none;padding:1.6rem 0 0;color:var(--tinta)}
+.portadas{display:grid;grid-template-columns:1.05fr 1fr;gap:1.4rem;margin-top:1.2rem}
+.tapa{position:relative;min-height:250px;padding:0;text-decoration:none;display:block;transition:transform .15s}
+.tapa:hover{transform:translateY(-4px) rotate(-.4deg)}
+.tapa.comic{background:var(--acento);border:4px solid var(--negro);box-shadow:8px 8px 0 var(--negro);color:#fff;overflow:hidden}
+.tapa.comic::before{content:"";position:absolute;inset:0;background:repeating-conic-gradient(from 0deg at 80% 60%,rgba(255,255,255,.1) 0 9deg,transparent 9deg 18deg)}
+.tapa.comic .cab{position:relative;background:var(--amarillo);color:var(--negro);border-bottom:3px solid var(--negro);padding:4px 12px;font:700 12px var(--comic-txt);letter-spacing:.08em;text-transform:uppercase;display:flex;justify-content:space-between}
+.tapa.comic .t{position:relative;display:block;font:clamp(34px,4.6vw,54px)/.9 var(--comic);color:var(--amarillo);-webkit-text-stroke:2px var(--negro);text-shadow:4px 4px 0 var(--negro);margin:16px 16px 6px;transform:rotate(-2deg)}
+.tapa.comic .s{position:relative;display:inline-block;margin:6px 120px 16px 16px;background:#fff;color:var(--negro);border:3px solid var(--negro);padding:3px 10px;font:700 15px var(--comic-txt)}
+.tapa.comic .boom{position:absolute;right:12px;bottom:14px;width:96px;height:96px;display:grid;place-items:center;text-align:center;background:var(--amarillo);color:var(--negro);font:17px/1 var(--comic);transform:rotate(10deg);
+  clip-path:polygon(50% 0,61% 18%,82% 7%,79% 30%,100% 32%,85% 50%,100% 68%,79% 70%,82% 93%,61% 82%,50% 100%,39% 82%,18% 93%,21% 70%,0 68%,15% 50%,0 32%,21% 30%,18% 7%,39% 18%)}
+.tapa.exp{background:#e9d4a8;border:1px solid var(--kraft-2);border-radius:3px 18px 3px 3px;box-shadow:0 12px 26px rgba(60,40,10,.3);padding:16px;color:var(--tinta)}
+.tapa.exp .folio{display:block;background:var(--hoja);border:2px solid var(--negro);min-height:218px;position:relative}
+.tapa.exp .m{display:block;padding:8px 12px;border-bottom:7px solid;border-image:linear-gradient(90deg,var(--adm) 0 60%,#f2c200 60% 80%,var(--rojo) 80%) 1;font:600 11px var(--sans);letter-spacing:.1em;text-transform:uppercase}
+.tapa.exp .t{display:block;padding:14px 12px 2px;font:700 clamp(24px,3.2vw,36px)/1.05 var(--sans);text-transform:uppercase;color:var(--adm)}
+.tapa.exp .s{display:block;padding:0 130px 10px 12px;font:14px var(--mono);color:var(--nota)}
+.tapa.exp .timbre{position:absolute;right:14px;bottom:12px;width:96px;height:96px;border:4px double var(--adm);border-radius:50%;color:var(--adm);display:grid;place-items:center;text-align:center;font:700 11px/1.1 var(--sans);letter-spacing:.08em;transform:rotate(-14deg);opacity:.85}
+.banda .emisor{color:var(--nota)} .banda .rotulo{color:var(--tinta);font-family:var(--sans);text-transform:uppercase;letter-spacing:.01em}
+.banda .datos{color:var(--nota)} .banda .datos b{color:var(--tinta)} .banda .lema{color:var(--tinta-suave)}
+/* bloques */
+.bloque.b1 .bloque-cab{border:0;background:var(--acento);padding:.6rem 1rem;border:3px solid var(--negro);box-shadow:5px 5px 0 var(--negro)}
+.bloque.b1 .bloque-cab h2{font:clamp(26px,3.4vw,36px) var(--comic);letter-spacing:.03em;color:var(--amarillo);-webkit-text-stroke:1px var(--negro);text-shadow:3px 3px 0 var(--negro)}
+.bloque.b1 .bloque-cab .rango{color:#fff;font-family:var(--comic-txt);font-weight:700}
+.bloque.b1 .bloque-sub{font-family:var(--comic-txt);font-weight:700}
+.bloque.b1 .pieza{font-family:var(--comic-txt);border:3px solid var(--negro);border-radius:0;box-shadow:5px 5px 0 var(--negro)}
+.bloque.b1 .pieza h3{font:22px var(--comic);letter-spacing:.03em;color:var(--acento)}
+.bloque.b1 .btn{font:18px var(--comic);letter-spacing:.05em;border:3px solid var(--negro);border-radius:0;box-shadow:3px 3px 0 var(--negro)}
+.bloque.b1 .etq .pts{background:var(--amarillo);color:var(--negro);border:2px solid var(--negro)}
+.bloque.b2 .bloque-cab{background:var(--hoja);border:2px solid var(--negro);padding:.6rem 1rem;border-bottom-width:6px;border-bottom-color:var(--adm)}
+.bloque.b2 .bloque-cab h2{font:700 clamp(20px,2.6vw,28px) var(--sans);text-transform:uppercase;color:var(--adm)}
+.bloque.b2 .bloque-cab .rango{font-family:var(--mono)}
+.bloque.b2 .bloque-sub{font-family:var(--serif2)}
+.bloque.b2 .pieza{font-family:var(--serif2);border:1px solid var(--negro);border-top:6px solid var(--adm);border-radius:0;background:var(--hoja);box-shadow:0 6px 14px rgba(60,40,10,.15)}
+.bloque.b2 .pieza h3{font:700 17px/1.25 var(--sans);text-transform:uppercase}
+.bloque.b2 .etq,.bloque.b2 .fechas{font-family:var(--mono)}
+.bloque.b2 .btn{font:600 14px var(--sans);text-transform:uppercase;letter-spacing:.06em;border-radius:0}
+@media (max-width:760px){.portadas{grid-template-columns:1fr}}
+</style>
 </head>
 <body>
 <header class="banda"><div class="banda-int">
@@ -72,6 +117,14 @@ th{background:var(--papel-alt);font-size:.7rem;text-transform:uppercase;letter-s
     <span><b>Módulo:</b> 21 de diciembre de 2026 – 17 de febrero de 2027</span>
   </div>
   <p class="lema">La Constitución es el sistema operativo; la norma que la contradice, un virus. Aquí se aprende a detectarlo, a elegir la vía y a defender a quien lo sufre.</p>
+  <div class="portadas">
+    <a class="tapa comic" href="contenido-b1/"><span class="cab"><span>Número 1</span><span>Bloque I · Constitucional</span></span>
+      <span class="t">Expediente<br>Antivirus</span><span class="s">Garantías, acción de protección, hábeas corpus y hábeas data</span>
+      <span class="boom">¡LEER<br>EL CÓMIC!</span></a>
+    <a class="tapa exp" href="contenido-b2/"><span class="folio"><span class="m">UCACUE · Expediente administrativo</span>
+      <span class="t">Expediente<br>N.º PJCA-B2-2027</span><span class="s">Bloque II · Control de legalidad, sumario y contencioso</span>
+      <span class="timbre">RECIBIDO<br>18 ENE<br>PJCA</span></span></a>
+  </div>
 </div></header>
 <div class="hoja">
   <div class="intro">
