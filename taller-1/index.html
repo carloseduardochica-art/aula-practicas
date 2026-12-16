@@ -272,11 +272,20 @@ function indicadores(){
   const corregidos=E.rondas.reduce((a,r)=>a+r.nodos.length,0);
   return {pal:pal.reduce((a,b)=>a+b,0),pal1:pal1.reduce((a,b)=>a+b,0),normas,minutos,debiles,corregidos,rondas:E.rondas.length};
 }
+function q4(x){ return Math.round(Math.max(0,x)*4)/4; }
+function sugerida(ind){
+  const completos=E.mapa.filter(m=>palabras(m.texto)>=20).length;
+  const c=[ ['Estructura del proceso',3,q4(3*completos/8)],
+            ['Fundamento normativo',3,q4(3*ind.normas/8)],
+            ['Anclaje en la clase magistral',2,q4(2*ind.minutos/8)],
+            ['Mejora con el crítico',2,q4((ind.rondas?1:1)+(1-ind.debiles/8))] ];
+  return {c,total:q4(c.reduce((a,x)=>a+x[2],0))};
+}
 async function sha256(t){ const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(t)); return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join(''); }
 function cadena(ind){ return ['PJCA-T1',E.ced,E.nom,new Date(E.fin).toISOString(),E.seg,E.salidas,E.pegados,ind.pal1,ind.pal,ind.normas,ind.minutos,ind.rondas,ind.corregidos,ind.debiles,E.ia.uso].join('|'); }
 async function vActa(){
   if(!E.fin){ acumular(); E.fin=Date.now(); guardar(); }
-  const ind=indicadores(), cad=cadena(ind), h=(await sha256(cad+'|'+SAL)).slice(0,16).toUpperCase();
+  const ind=indicadores(), cad=cadena(ind), h=(await sha256(cad+'|'+SAL)).slice(0,16).toUpperCase(), sg=sugerida(ind);
   $('#vista').innerHTML=`<div class="panel"><h2>¡Mapa cerrado!</h2>
   <p>Descarga el acta en PDF y súbela a la tarea <b>«Taller 1»</b> del aula virtual. El acta guarda tu primera versión, la final, las preguntas del crítico y tus respuestas.</p>
   <p>Código de verificación: <span class="cod">${h}</span></p>
@@ -284,12 +293,10 @@ async function vActa(){
   <div><b>${ind.normas}/8</b>nodos con norma</div><div><b>${ind.minutos}/8</b>nodos anclados a la clase</div><div><b>${mmss(E.seg)}</b>de trabajo</div></div>
   <p>Salidas de la página: ${E.salidas} · intentos de pegar: ${E.pegados} · IA declarada: ${E.ia.uso==='si'?esc(E.ia.cual):'no'}</p>
   <button id="pdf">Descargar acta en PDF</button>
-  <h2 style="margin-top:26px">Así te calificará el docente (10 puntos)</h2>
-  <div class="cuadro"><table class="rubrica"><tr><th>Criterio</th><th>Puntos</th><th>Qué se mira</th></tr>
-  <tr><td>Estructura del proceso</td><td>3</td><td>Los ocho nodos completos, en orden y conectados con el caso.</td></tr>
-  <tr><td>Fundamento normativo</td><td>3</td><td>Cada nodo cita la norma correcta de la CRE o la LOGJCC y la usa bien.</td></tr>
-  <tr><td>Anclaje en la clase magistral</td><td>2</td><td>Los minutos citados corresponden a la idea del nodo.</td></tr>
-  <tr><td>Mejora con el crítico</td><td>2</td><td>La versión final responde de verdad a las preguntas; la declaración de IA es honesta.</td></tr></table></div></div>`;
+  <h2 style="margin-top:26px">Precalificación del agente: ${sg.total} / 10</h2>
+  <p>Es una nota <b>referencial</b>, calculada con tu mapa. La calificación definitiva la pone el docente al leer tu acta.</p>
+  <div class="cuadro"><table class="rubrica"><tr><th>Criterio</th><th>Máximo</th><th>Sugerido</th></tr>
+  ${sg.c.map(x=>`<tr><td>${x[0]}</td><td>${x[1]}</td><td>${x[2]}</td></tr>`).join('')}</table></div></div>`;
   $('#pdf').onclick=()=>descargarPDF(ind,cad,h);
 }
 function latin(s){ return String(s).replace(/[“”«»]/g,'"').replace(/[‘’]/g,"'").replace(/[–—]/g,'-').replace(/…/g,'...').replace(/→/g,'->').split('').map(c=>c.charCodeAt(0)<256?c:'?').join(''); }
@@ -303,6 +310,7 @@ function descargarPDF(ind,cad,h){
   T(`Codigo de verificacion: ${h}`,12,true); B();
   T('INDICADORES',12,true);
   T(`Tiempo de trabajo: ${mmss(E.seg)}. Salidas de la pagina: ${E.salidas}. Intentos de pegar: ${E.pegados}.`);
+  { const sg=sugerida(ind); T(`Precalificacion del agente (referencial): ${sg.total}/10 · `+sg.c.map(x=>`${x[0]} ${x[2]}/${x[1]}`).join(' · ')+'. La nota definitiva la pone el docente.',10,true); }
   T(`Crítico socrático: preguntas de la IA del aula en ${E.iaOk||0} nodos; reglas en ${E.iaFallo||0}. La IA no califica.`);
   T(`Palabras: ${ind.pal1} en la primera version y ${ind.pal} en la final. Nodos con norma: ${ind.normas}/8. Nodos anclados a la clase: ${ind.minutos}/8. Rondas del critico: ${ind.rondas}. Nodos corregidos: ${ind.corregidos}. Nodos que siguen debiles: ${ind.debiles}.`);
   B(); T('MAPA FINAL',12,true);

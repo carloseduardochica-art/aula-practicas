@@ -64,7 +64,9 @@ def tarea(t):
     cuerpo += bloque('Orientaciones metodológicas', lista(t['orientaciones']), c)
     cuerpo += bloque('Instrucciones', lista(t['instrucciones'], True), c)
     cuerpo += bloque('Recursos', lista(t['recursos']), c)
-    cuerpo += bloque('Rúbrica · ' + t['puntos'], rubrica(t['rubrica'], t['niveles'], c, claro), c)
+    tit = 'Rúbrica · ' + t['puntos'] + (' · precalificada por el agente' if t.get('precal') else '')
+    nota = (f'<p style="margin:8px 0 0;font-size:.88rem">{t["precal"]}</p>' if t.get('precal') else '')
+    cuerpo += bloque(tit, rubrica(t['rubrica'], t['niveles'], c, claro) + nota, c)
     pie = (f'<div style="background:{claro};padding:10px 18px;font-size:.9rem;border-top:1px solid #e5e5e5">'
            f'<p style="margin:0 0 4px"><span style="font-weight:700">Uso de IA:</span> {t["ia"]}</p>'
            f'<p style="margin:0"><span style="font-weight:700">Entrega:</span> {t["entrega"]}</p></div>')
@@ -92,10 +94,11 @@ TAREAS = {
    recursos=['Clase magistral #1 (en este bloque).', 'Instrumento de estudio del Bloque 1, revista «Expediente Antivirus».',
      'Constitución de la República del Ecuador y LOGJCC.'],
    puntos='10 puntos', niveles=NIV3,
-   rubrica=[('Mapa completo con norma y minuto', '3 pts', ['Los 8 nodos tienen texto propio, artículo exacto y minuto de la clase. (3)', 'Faltan normas o minutos en algunos nodos. (1,5)', 'Mapa incompleto o sin normas. (0)']),
-            ('Calidad jurídica de los nodos', '3 pts', ['Cada nodo explica la figura con precisión y sin contradicciones con otros nodos. (3)', 'Hay imprecisiones o nodos genéricos. (1,5)', 'Errores conceptuales graves. (0)']),
-            ('Respuesta al crítico y correcciones', '2 pts', ['Responde con argumento y la versión final mejora de verdad. (2)', 'Responde, pero corrige poco. (1)', 'No responde o solo maquilla el texto. (0)']),
-            ('Declaración de IA y reflexión', '2 pts', ['Declaración honesta y reflexión que muestra lo aprendido. (2)', 'Declaración o reflexión superficial. (1)', 'Sin declaración o reflexión. (0)'])],
+   rubrica=[('Estructura del proceso', '3 pts', ['Los 8 nodos completos (20 palabras propias o más), en orden y conectados con el caso.', 'Algunos nodos quedan cortos o genéricos.', 'Mapa incompleto.']),
+            ('Fundamento normativo', '3 pts', ['Cada nodo cita el artículo correcto de la CRE o la LOGJCC y lo usa bien.', 'Faltan normas o hay citas imprecisas.', 'Sin normas.']),
+            ('Anclaje en la clase magistral', '2 pts', ['Cada nodo trae el minuto de la clase que lo sostiene.', 'Faltan minutos en varios nodos.', 'Sin anclaje en la clase.']),
+            ('Mejora con el crítico', '2 pts', ['Responde al crítico, corrige de verdad y la versión final queda sin nodos débiles.', 'Corrige poco o quedan nodos débiles.', 'No responde o solo maquilla el texto.'])],
+   precal='El instrumento calcula una nota sugerida con estos criterios (nodos completos, nodos con norma, nodos con minuto y nodos que siguen débiles) y la imprime en el acta. Esa nota es <span style="font-weight:700">referencial</span>: la calificación definitiva la pone el docente al leer el acta.',
    ia='requerida dentro del instrumento: el crítico socrático usa la IA del aula para preguntar, nunca para escribir ni para calificar. Otra IA externa solo con declaración. El instrumento no permite pegar texto y registra las salidas de la página.',
    entrega='suba el acta en PDF que descarga al terminar. El docente verifica su código.'),
 
@@ -174,10 +177,11 @@ TAREAS = {
      'Descargue el acta en PDF y súbala en esta tarea.'],
    recursos=['Clase magistral #2 (en este bloque).', 'Instrumento de estudio del Bloque 2, expediente administrativo.', 'LOSEP y su Reglamento, COA y CRE.'],
    puntos='10 puntos', niveles=NIV3,
-   rubrica=[('Estrategia del interrogatorio', '3 pts', ['Preguntas precisas, pocas vagas, sin repetir. (3)', 'Muchas preguntas vagas o repetidas. (1,5)', 'Interrogatorio sin estrategia. (0)']),
-            ('Vicios descubiertos', '3 pts', ['Descubre 4 o 5 vicios. (3)', 'Descubre 2 o 3. (1,5)', 'Descubre 1 o ninguno. (0)']),
-            ('Alegato con norma', '3 pts', ['Cada vicio tiene hecho, artículo y consecuencia. (3)', 'Alegatos sin artículo o sin consecuencia. (1,5)', 'Alegato genérico. (0)']),
-            ('Pretensión y vía', '1 pt', ['Pide lo correcto, ante quién y en qué término. (1)', 'Pretensión incompleta. (0,5)', 'Sin pretensión. (0)'])],
+   rubrica=[('Estrategia del interrogatorio', '3 pts', ['Preguntas precisas, una cosa por pregunta, sin repetir.', 'Muchas preguntas vagas o repetidas.', 'Interrogatorio sin estrategia.']),
+            ('Vicios descubiertos', '3 pts', ['Descubre 4 o 5 de los cinco vicios.', 'Descubre 2 o 3.', 'Descubre 1 o ninguno.']),
+            ('Alegato con norma', '3 pts', ['Cada vicio tiene hecho, artículo y consecuencia.', 'Alegatos sin artículo o sin consecuencia.', 'Alegato genérico.']),
+            ('Pretensión y vía', '1 pt', ['Pide lo correcto, ante quién y en qué término.', 'Pretensión incompleta.', 'Sin pretensión.'])],
+   precal='El instrumento calcula una nota sugerida con estos criterios (precisión de las preguntas, vicios descubiertos, artículos citados por vicio y pretensión) y la imprime en el acta. Esa nota es <span style="font-weight:700">referencial</span>: la calificación definitiva la pone el docente al leer el acta.',
    ia='integrada: la funcionaria responde con la IA del aula, pero los hallazgos y la nota los deciden reglas fijas. Puede usar otra IA para preparar sus preguntas, no para hacerlas. El instrumento no permite pegar texto y registra las salidas.',
    entrega='suba el acta en PDF con la transcripción de su entrevista. El docente verifica su código.'),
 

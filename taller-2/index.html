@@ -226,21 +226,28 @@ function vAlegato(){
 async function sha256(t){ const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(t)); return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join(''); }
 function indicadores(){ const v=vicios(); const pal=v.reduce((a,k)=>a+palabras(E.alegato[k]),0)+palabras(E.pretension); const citas=(Object.values(E.alegato).join(' ')+' '+E.pretension).match(/art(?:[íi]culo|\.)?\s*\d+/gi)||[]; return {v,pal,citas:citas.length,preg:E.dialogo.length,precision:E.dialogo.length?Math.round(100*(E.dialogo.length-E.vagas)/E.dialogo.length):0}; }
 function cadena(ind){ return ['PJCA-T2',E.ced,E.nom,new Date(E.fin).toISOString(),E.seg,E.salidas,E.pegados,ind.preg,E.vagas,E.repetidas,ind.v.join(','),ind.pal,ind.citas].join('|'); }
+function q4(x){ return Math.round(Math.max(0,x)*4)/4; }
+function sugerida(ind){
+  const nv=ind.v.length;
+  const c=[ ['Estrategia del interrogatorio',3,q4(3*ind.precision/100-0.25*E.repetidas)],
+            ['Vicios descubiertos',3,q4(3*nv/5)],
+            ['Alegato con norma',3,nv?q4(3*Math.min(1,ind.citas/nv)):0],
+            ['Pretensión y vía',1,palabras(E.pretension)>=40?1:0] ];
+  return {c,total:q4(c.reduce((a,x)=>a+x[2],0))};
+}
 async function vActa(){
   if(!E.fin){ acumular(); E.fin=Date.now(); guardar(); }
-  const ind=indicadores(), cad=cadena(ind), h=(await sha256(cad+'|'+SAL)).slice(0,16).toUpperCase();
+  const ind=indicadores(), cad=cadena(ind), h=(await sha256(cad+'|'+SAL)).slice(0,16).toUpperCase(), sg=sugerida(ind);
   $('#vista').innerHTML=hoja('Foja 4 · Razón de cierre','Acta del interrogatorio',`
   <p>Descarga el acta en PDF y súbela a la tarea <b>«Taller 2»</b> del aula virtual. El acta trae la transcripción completa de tu entrevista y tu alegato.</p>
   <p>Código de verificación: <span class="cod">${h}</span></p>
   <div class="metricas"><div><b>${ind.v.length}/5</b>vicios descubiertos</div><div><b>${ind.preg}</b>preguntas usadas</div><div><b>${ind.precision}%</b>preguntas precisas</div><div><b>${ind.citas}</b>artículos citados</div><div><b>${mmss(E.seg)}</b>de trabajo</div></div>
   <p>Salidas de la página: ${E.salidas} · intentos de pegar: ${E.pegados}</p>
   <button id="pdf">Descargar acta en PDF</button>
-  <h3 style="margin-top:24px">Así te calificará el docente (10 puntos)</h3>
-  <div class="cuadro"><table><tr><th>Criterio</th><th>Puntos</th><th>Qué se mira</th></tr>
-  <tr><td>Estrategia del interrogatorio</td><td>3</td><td>Preguntas precisas, una cosa por pregunta, en un orden que construye el caso.</td></tr>
-  <tr><td>Vicios descubiertos</td><td>3</td><td>Cuántos de los cinco vicios encontró y con qué hechos.</td></tr>
-  <tr><td>Alegato con norma</td><td>3</td><td>Hecho, norma y consecuencia de cada vicio, con artículos correctos.</td></tr>
-  <tr><td>Pretensión y vía</td><td>1</td><td>Pide lo correcto, ante el órgano correcto y en término.</td></tr></table></div>`);
+  <h3 style="margin-top:24px">Precalificación del agente: ${sg.total} / 10</h3>
+  <p>Es una nota <b>referencial</b>, calculada con tu entrevista y tu alegato. La calificación definitiva la pone el docente al leer tu acta.</p>
+  <div class="cuadro"><table><tr><th>Criterio</th><th>Máximo</th><th>Sugerido</th></tr>
+  ${sg.c.map(x=>`<tr><td>${x[0]}</td><td>${x[1]}</td><td>${x[2]}</td></tr>`).join('')}</table></div>`);
   $('#pdf').onclick=()=>{
     const A=ActaPDF(), T=A.T, B=A.B;
     T('ACTA DEL TALLER 2 · EL INTERROGATORIO AL FUNCIONARIO VIRTUAL',13,true,75);
@@ -250,6 +257,7 @@ async function vActa(){
     T(`Codigo de verificacion: ${h}`,12,true); B();
     T('INDICADORES',12,true);
     T(`Tiempo: ${mmss(E.seg)}. Salidas: ${E.salidas}. Intentos de pegar: ${E.pegados}. Preguntas: ${ind.preg} de ${TOPE}; vagas: ${E.vagas}; repetidas: ${E.repetidas}; precision: ${ind.precision}%.`);
+    T(`Precalificacion del agente (referencial): ${sg.total}/10 · `+sg.c.map(x=>`${x[0]} ${x[2]}/${x[1]}`).join(' · ')+'. La nota definitiva la pone el docente.',10,true);
     T(`Voz de la funcionaria: IA del aula en ${E.iaOk||0} respuestas; reglas en ${(E.iaFallo||0)}. Los hallazgos los deciden siempre las reglas.`);
     T(`Vicios descubiertos (${ind.v.length}/5): ${ind.v.map(k=>VICIOS[k].t).join('; ')||'ninguno'}. Palabras del alegato: ${ind.pal}. Articulos citados: ${ind.citas}.`);
     B(); T('TRANSCRIPCION DE LA ENTREVISTA',12,true);
