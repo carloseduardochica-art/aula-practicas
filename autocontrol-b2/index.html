@@ -1,0 +1,1475 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Prácticas Jurídicas · Autocontrol de lectura · Bloque 2</title>
+<!-- Genera la constancia como archivo PDF de verdad, sin pasar por el dialogo
+     de impresion. Es la misma biblioteca que usan los foros y el Caso Harvard. -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Cormorant+SC:wght@500;600&family=EB+Garamond:ital,wght@0,400;0,600;1,400;1,600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --papel:#fcf9f4;
+  --papel-alt:#f3ecdf;
+  --tinta:#1f1810;
+  --tinta-suave:#3f3323;
+  --sepia:#65441c;
+  --sepia-claro:#7d5c2e;
+  --linea:#cbbda3;
+  --nota:#5b4a34;
+  --serif:"Iowan Old Style","Palatino Linotype",Palatino,"Book Antiqua",Georgia,"Times New Roman",serif;
+  --escala:1;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{
+  margin:0;
+  padding:0 1.1rem 4rem;
+  background:var(--papel);
+  color:var(--tinta);
+  font-family:var(--serif);
+  font-size:calc(19.5px * var(--escala));
+  line-height:1.72;
+}
+.hoja{max-width:1180px;margin:0 auto}
+.lectura{
+  position:sticky;top:0;z-index:20;
+  display:flex;flex-wrap:wrap;gap:.5rem;align-items:center;justify-content:center;
+  background:var(--papel);border-bottom:1px solid var(--linea);
+  padding:.5rem;margin:0 -1.1rem 0;font-size:.8rem;
+}
+.lectura span{color:var(--nota);letter-spacing:.1em;text-transform:uppercase;font-size:.7rem}
+.lectura button{
+  font-family:var(--serif);font-size:.88rem;
+  background:var(--papel-alt);color:var(--tinta);
+  border:1px solid var(--linea);border-radius:2px;
+  padding:.34rem .72rem;cursor:pointer;min-height:34px;
+}
+.lectura button:hover{background:#e8dcc7}
+.lectura button:focus-visible{outline:2px solid var(--sepia);outline-offset:2px}
+body.contraste{--papel:#fffdf9;--papel-alt:#f2ece1;--tinta:#000;--tinta-suave:#1a1a1a;
+  --sepia:#4a3110;--sepia-claro:#4a3110;--linea:#8d7f68;--nota:#3a3025}
+.cabecera{padding:2.2rem 0 .4rem;text-align:center}
+.filete{border:0;border-top:2px solid var(--tinta);margin:0}
+.filete--fino{border-top:1px solid var(--linea);margin:.28rem 0 0}
+.rotulo{
+  font-size:clamp(1.5rem,4.8vw,2.7rem);
+  letter-spacing:.28em;text-transform:uppercase;
+  margin:.85rem 0 .6rem;font-weight:400;text-indent:.28em;
+}
+.membrete{
+  display:flex;flex-wrap:wrap;gap:.4rem 1.5rem;justify-content:center;
+  font-size:.74rem;letter-spacing:.14em;text-transform:uppercase;
+  color:var(--nota);padding:.5rem 0 .7rem;
+}
+.antetitulo{
+  text-align:center;font-size:.8rem;letter-spacing:.22em;text-transform:uppercase;
+  color:var(--sepia);margin:2.2rem 0 .7rem;
+}
+.titular{
+  font-size:clamp(1.9rem,5.6vw,3.2rem);
+  line-height:1.14;text-align:center;font-weight:400;
+  margin:0 auto .9rem;max-width:21ch;letter-spacing:-.01em;
+}
+.entradilla{
+  text-align:center;max-width:58ch;margin:0 auto 1.3rem;
+  font-size:1.06rem;font-style:italic;color:var(--tinta-suave);line-height:1.6;
+}
+.firma{
+  text-align:center;font-size:.82rem;color:var(--nota);
+  margin-bottom:1.9rem;line-height:1.7;
+}
+.firma b{color:var(--tinta);font-weight:400;letter-spacing:.04em}
+.firma .rol{
+  display:block;font-size:.7rem;letter-spacing:.18em;text-transform:uppercase;
+  margin-top:.3rem;
+}
+.cuerpo{
+  column-count:2;column-gap:3rem;
+  column-rule:1px solid var(--linea);
+  text-align:justify;hyphens:auto;-webkit-hyphens:auto;
+  padding-top:1.6rem;border-top:1px solid var(--linea);
+}
+.cuerpo > *{break-inside:avoid-column}
+.cuerpo p{margin:0 0 1.05em;break-inside:auto}
+.cuerpo p + p{text-indent:1.25em}
+h2{
+  font-size:.86rem;letter-spacing:.18em;text-transform:uppercase;
+  color:var(--sepia);font-weight:400;
+  margin:2em 0 .75em;padding-bottom:.45em;border-bottom:1px solid var(--linea);
+  break-after:avoid;
+}
+h3{
+  font-size:1.04rem;font-weight:400;font-style:italic;
+  margin:1.55em 0 .4em;color:var(--tinta);break-after:avoid;
+}
+.capitular::first-letter{
+  float:left;font-size:4em;line-height:.8;
+  padding:.06em .1em 0 0;margin:.02em .05em 0 0;
+  color:var(--sepia);font-weight:400;
+}
+.destacado{
+  margin:1.6em 0;padding:1.1em 0;
+  border-top:2px solid var(--tinta);border-bottom:1px solid var(--linea);
+  font-size:1.24rem;line-height:1.4;font-style:italic;text-align:left;
+  color:var(--sepia);text-indent:0;hyphens:none;
+}
+.destacado cite{display:block;margin-top:.6em;font-size:.7rem;font-style:normal;
+  letter-spacing:.16em;text-transform:uppercase;color:var(--nota)}
+.caso{
+  background:var(--papel-alt);border-left:4px solid var(--sepia-claro);
+  padding:1em 1.1em;margin:1.35em 0;font-size:.97rem;text-indent:0;
+}
+.caso .etiqueta,.aviso .etiqueta{
+  display:block;font-size:.7rem;letter-spacing:.18em;text-transform:uppercase;
+  color:var(--sepia);margin-bottom:.5em;
+}
+.aviso{
+  border:1px solid var(--sepia-claro);padding:1.05em 1.15em;margin:1.6em 0;
+  font-size:.96rem;text-indent:0;background:var(--papel-alt);
+}
+.procede{
+  display:block;margin:.2em 0 1.4em;padding-left:.9em;
+  border-left:2px solid var(--linea);
+  font-size:.82rem;font-style:italic;color:var(--nota);
+  text-indent:0;text-align:left;hyphens:none;
+}
+.grabado{margin:1.6em 0;padding:0;text-indent:0;break-inside:avoid}
+.grabado .marco{
+  border:1px solid var(--linea);
+  background:repeating-linear-gradient(45deg,rgba(101,68,28,.06) 0 7px,transparent 7px 14px);
+  aspect-ratio:4/3;display:flex;align-items:center;justify-content:center;
+  color:var(--nota);font-size:.78rem;letter-spacing:.14em;text-transform:uppercase;
+  text-align:center;padding:1rem;
+}
+.grabado figcaption{
+  font-size:.82rem;color:var(--nota);line-height:1.55;
+  padding-top:.55em;border-top:1px solid var(--linea);margin-top:.55em;
+  text-align:left;hyphens:none;
+}
+.grabado figcaption b{color:var(--sepia);font-weight:400}
+.cierre{
+  column-span:all;margin:2.8rem 0 0;padding:1.8rem 1.5rem;
+  border-top:2px solid var(--tinta);border-bottom:2px solid var(--tinta);
+  text-align:center;
+}
+.cierre .etiqueta{
+  display:block;font-size:.72rem;letter-spacing:.2em;text-transform:uppercase;
+  color:var(--sepia);margin-bottom:.85em;
+}
+.cierre p{
+  font-size:1.2rem;font-style:italic;line-height:1.55;max-width:56ch;
+  margin:0 auto;text-indent:0;text-align:center;hyphens:none;
+}
+.cierre .apunte{font-size:.86rem;font-style:normal;color:var(--nota);margin-top:1.15em}
+.aporte{
+  column-span:all;margin:1.7rem 0 0;padding:1.3rem 1.4rem;
+  border:1px dashed var(--sepia-claro);background:var(--papel-alt);
+  font-size:.95rem;color:var(--tinta);text-align:left;hyphens:none;
+}
+.aporte .etiqueta{
+  display:block;font-size:.72rem;letter-spacing:.18em;text-transform:uppercase;
+  color:var(--sepia);margin-bottom:.9em;text-align:center;
+}
+.aporte p{margin:0 0 .85em;text-indent:0;line-height:1.65}
+.aporte b{color:var(--sepia);font-weight:400}
+.aporte u{
+  text-decoration:none;border-bottom:1px solid var(--sepia-claro);
+  background:rgba(101,68,28,.07);font-style:italic;color:var(--nota);
+}
+.aporte .cautela{
+  margin:1.1em 0 0;padding-top:.8em;border-top:1px solid var(--linea);
+  font-size:.83rem;font-style:italic;color:var(--nota);
+}
+.aporte .sugerida{
+  font-size:.74rem;letter-spacing:.12em;text-transform:uppercase;
+  color:var(--nota);font-style:normal;
+}
+.grabado svg,.grabado img{display:block;width:100%;height:auto;border:1px solid var(--linea)}
+.grabado[hidden]{display:none}
+.pendiente{
+  column-span:all;margin:1.6rem 0;padding:1.1rem 1.2rem;
+  border:1px solid var(--sepia-claro);background:var(--papel-alt);
+  font-size:.9rem;text-indent:0;hyphens:none;
+}
+.pendiente .etiqueta{
+  display:block;font-size:.72rem;letter-spacing:.18em;text-transform:uppercase;
+  color:var(--sepia);margin-bottom:.6em;
+}
+.pendiente table{border-collapse:collapse;width:100%;margin:.7em 0;font-size:.86rem}
+.pendiente th,.pendiente td{
+  border-bottom:1px solid var(--linea);padding:.34em .5em;text-align:left;vertical-align:top;
+}
+.pendiente th{color:var(--sepia);font-weight:400;font-size:.74rem;
+  letter-spacing:.12em;text-transform:uppercase}
+.pendiente .mal{color:#8a2f14}
+.pendiente .bien{color:#3d5c2a}
+.pie{
+  column-span:all;margin-top:2.5rem;padding-top:1.1rem;
+  border-top:1px solid var(--linea);
+  font-size:.85rem;color:var(--nota);line-height:1.7;
+  text-align:left;hyphens:none;
+}
+.pie h4{
+  font-size:.72rem;letter-spacing:.18em;text-transform:uppercase;
+  color:var(--sepia);margin:1.4em 0 .6em;font-weight:400;
+}
+.pie h4:first-child{margin-top:0}
+.pie ol,.pie ul{margin:0;padding-left:1.3em}
+.pie li{margin-bottom:.55em}
+.pie .refs{list-style:none;padding-left:0}
+.pie .refs li{padding-left:2.2em;text-indent:-2.2em;margin-bottom:.7em}
+@media (max-width:820px){
+  .cuerpo{column-count:1;column-rule:none}
+  .rotulo{letter-spacing:.16em}
+  .capitular::first-letter{font-size:3.2em}
+  .destacado{font-size:1.1rem}
+}
+@media print{
+  @page{size:A4;margin:17mm 15mm}
+  body{background:#fff;color:#000;font-size:10.5pt;padding:0}
+  .lectura{display:none}
+  .hoja{max-width:none}
+  .cuerpo{column-gap:9mm}
+  .grabado .marco{aspect-ratio:16/9}
+  .destacado,.caso,.aviso,.grabado,.cierre,.pie{break-inside:avoid}
+  h2,h3{break-after:avoid}
+  .aporte{border-style:solid}
+}
+.comparativa{
+  column-span:all;margin:2rem 0;
+  border-top:2px solid var(--tinta);border-bottom:2px solid var(--tinta);
+  padding:1.2rem 0;
+}
+.comparativa .etiqueta{
+  display:block;font-size:.72rem;letter-spacing:.2em;text-transform:uppercase;
+  color:var(--sepia);margin-bottom:.9em;text-align:center;
+}
+.tabla-envoltorio{overflow-x:auto;-webkit-overflow-scrolling:touch}
+.comparativa table{
+  border-collapse:collapse;width:100%;min-width:640px;
+  font-size:.92rem;text-align:left;hyphens:none;
+}
+.comparativa th,.comparativa td{
+  border-bottom:1px solid var(--linea);padding:.75em .8em;vertical-align:top;
+  line-height:1.5;
+}
+.comparativa thead th{
+  border-bottom:2px solid var(--sepia);color:var(--sepia);font-weight:400;
+  font-size:.8rem;letter-spacing:.14em;text-transform:uppercase;
+}
+.comparativa tbody th{
+  color:var(--tinta);font-weight:400;font-style:italic;width:20%;
+  background:var(--papel-alt);
+}
+.comparativa .gana{color:#2f5a1f}
+.comparativa .pierde{color:#8a2f14}
+@media (max-width:820px){
+  .comparativa table{font-size:.86rem}
+}
+@media print{
+  .comparativa table{min-width:0;font-size:8.5pt}
+  .comparativa{break-inside:avoid}
+}
+
+/* ---------- BARRA SUPERIOR ----------
+   La barra de lectura y las pestanas van juntas dentro de un unico
+   contenedor pegajoso. Por separado, ambas declaraban `top:0` y se
+   superponian: las pestanas quedaban ocultas bajo la barra de lectura en
+   cuanto se desplazaba la pagina. */
+.barra-superior{
+  position:sticky;top:0;z-index:20;
+  background:var(--papel);
+  margin:0 -1.1rem;
+}
+.barra-superior .lectura{
+  position:static;margin:0;
+}
+
+/* ---------- NAVEGACION POR PESTANAS ---------- */
+.pestanas{
+  background:var(--papel);
+  border-top:1px solid var(--linea);
+  border-bottom:2px solid var(--tinta);
+  margin:0;padding:0;
+}
+.pestanas-pista{
+  display:flex;gap:0;overflow-x:auto;scrollbar-width:thin;
+  -webkit-overflow-scrolling:touch;
+  max-width:1180px;margin:0 auto;padding:0 1.1rem;
+}
+.pestanas button{
+  flex:0 0 auto;
+  font-family:var(--serif);font-size:.74rem;
+  letter-spacing:.14em;text-transform:uppercase;
+  background:none;color:var(--nota);
+  border:0;border-bottom:3px solid transparent;
+  padding:.85rem .95rem;cursor:pointer;white-space:nowrap;
+  min-height:44px;
+}
+.pestanas button:hover{color:var(--tinta);background:var(--papel-alt)}
+.pestanas button:focus-visible{outline:2px solid var(--sepia);outline-offset:-3px}
+.pestanas button[aria-selected="true"]{
+  color:var(--sepia);border-bottom-color:var(--sepia);
+}
+.seccion[hidden]{display:none}
+.seccion:focus{outline:none}
+
+/* aviso de seccion para lectores de pantalla y para imprimir */
+.marca-seccion{
+  display:none;
+  font-size:.72rem;letter-spacing:.2em;text-transform:uppercase;
+  color:var(--sepia);text-align:center;margin:1.5rem 0 .4rem;
+}
+
+@media (max-width:820px){
+  .pestanas button{font-size:.7rem;padding:.8rem .7rem}
+}
+
+@media print{
+  .barra-superior{display:none}
+  .seccion[hidden]{display:block !important}
+  .seccion{break-before:page}
+  .seccion:first-of-type{break-before:auto}
+  .marca-seccion{display:block}
+}
+
+
+/* ---------- CONTROL DE LECTURA ---------- */
+.identificacion{
+  column-span:all;margin:1.6rem 0 0;padding:1.1rem 1.2rem;
+  border:1px solid var(--sepia-claro);background:var(--papel-alt);
+  text-indent:0;hyphens:none;
+}
+.identificacion label{
+  display:block;font-size:.72rem;letter-spacing:.18em;text-transform:uppercase;
+  color:var(--sepia);margin-bottom:.55em;
+}
+.identificacion input{
+  font-family:var(--serif);font-size:1rem;
+  width:100%;max-width:34ch;padding:.5em .6em;
+  border:1px solid var(--linea);border-radius:2px;
+  background:var(--papel);color:var(--tinta);
+}
+.identificacion input:focus-visible{outline:2px solid var(--sepia);outline-offset:1px}
+.identificacion .nota-id{font-size:.85rem;color:var(--nota);margin:.7em 0 0;text-indent:0}
+
+.control{
+  border:1px solid var(--sepia-claro);border-left:4px solid var(--sepia);
+  background:var(--papel-alt);
+  padding:1em 1.1em;margin:1.5em 0;
+  font-size:.95rem;text-indent:0;hyphens:none;break-inside:avoid;
+}
+.control .etiqueta{
+  display:block;font-size:.7rem;letter-spacing:.18em;text-transform:uppercase;
+  color:var(--sepia);margin-bottom:.6em;
+}
+.control .enunciado{margin:0 0 .8em;text-indent:0;line-height:1.55}
+.control ul{list-style:none;margin:0;padding:0}
+.control li{margin:0 0 .45em}
+.control button.opcion{
+  display:block;width:100%;text-align:left;
+  font-family:var(--serif);font-size:.93rem;line-height:1.5;
+  background:var(--papel);color:var(--tinta);
+  border:1px solid var(--linea);border-radius:2px;
+  padding:.6em .75em;cursor:pointer;min-height:44px;
+}
+.control button.opcion:hover{background:#f7f1e5}
+.control button.opcion:focus-visible{outline:2px solid var(--sepia);outline-offset:1px}
+.control button.opcion[disabled]{cursor:default}
+.control button.opcion.acierto{
+  border-color:#3d5c2a;border-width:2px;background:rgba(61,92,42,.09);
+}
+.control button.opcion.fallo{
+  border-color:#8a2f14;border-width:2px;background:rgba(138,47,20,.08);
+}
+.control .respuesta{margin:.7em 0 0;font-size:.88rem;font-style:italic;color:var(--nota);text-indent:0}
+.control .respuesta b{font-style:normal;font-weight:400;color:var(--sepia)}
+.control[hidden]{display:none}
+
+/* aviso cuando aun no hay nombre */
+.control .pide-nombre{margin:0;font-size:.9rem;font-style:italic;color:var(--nota);text-indent:0}
+
+/* panel de avance y constancia */
+.avance{
+  column-span:all;margin:2rem 0 0;padding:1.3rem 1.4rem;
+  border-top:2px solid var(--tinta);border-bottom:2px solid var(--tinta);
+  text-indent:0;hyphens:none;
+}
+.avance .etiqueta{
+  display:block;font-size:.72rem;letter-spacing:.2em;text-transform:uppercase;
+  color:var(--sepia);margin-bottom:.85em;text-align:center;
+}
+.avance .barra{
+  height:10px;background:var(--papel-alt);border:1px solid var(--linea);
+  margin:.6em 0;overflow:hidden;
+}
+.avance .barra i{display:block;height:100%;background:var(--sepia);width:0}
+.avance .cifras{font-size:.9rem;color:var(--nota);text-align:center;margin:.4em 0 0}
+.avance ol{margin:1em 0 0;padding-left:1.4em;font-size:.88rem;color:var(--nota)}
+.avance li{margin-bottom:.3em}
+.avance li.completa{color:var(--tinta)}
+.avance li.completa::marker{color:var(--sepia)}
+
+.constancia{margin:1.2em 0 0;padding-top:1em;border-top:1px solid var(--linea)}
+.constancia textarea{
+  font-family:ui-monospace,"Cascadia Mono","Consolas",monospace;
+  font-size:.95rem;letter-spacing:.06em;
+  width:100%;min-height:5.5em;padding:.6em;
+  border:1px solid var(--sepia-claro);border-radius:2px;
+  background:var(--papel-alt);color:var(--tinta);resize:vertical;
+}
+.constancia .acciones{display:flex;flex-wrap:wrap;gap:.5rem;margin-top:.6em}
+.constancia button{
+  font-family:var(--serif);font-size:.88rem;
+  background:var(--papel-alt);color:var(--tinta);
+  border:1px solid var(--linea);border-radius:2px;
+  padding:.45rem .9rem;cursor:pointer;min-height:40px;
+}
+.constancia button:hover{background:#e8dcc7}
+.constancia button:focus-visible{outline:2px solid var(--sepia);outline-offset:2px}
+.constancia .instruccion{font-size:.88rem;color:var(--nota);margin:.2em 0 .7em;text-indent:0}
+.constancia .cierre-seccion{
+  margin:0 0 .8em;padding:.7em .85em;
+  border-left:4px solid var(--sepia);background:var(--papel-alt);
+  font-size:.92rem;text-indent:0;
+}
+.constancia code.pase{
+  display:block;margin-top:.6em;padding:.5em;
+  font-family:ui-monospace,"Cascadia Mono","Consolas",monospace;font-size:.78rem;
+  word-break:break-all;background:var(--papel);border:1px dashed var(--sepia-claro);
+}
+.constancia .aun-no{font-size:.9rem;font-style:italic;color:var(--nota);text-indent:0;margin:0}
+
+/* La version de demostracion tiene que distinguirse de un vistazo de la
+   tarea real: es la unica salvaguarda visual contra publicar por error un
+   archivo con el banco a medias. */
+.aviso-muestra{
+  margin:1.4rem 0 0;padding:.8rem 1rem;
+  border:2px solid #8a2f14;background:rgba(138,47,20,.07);color:#8a2f14;
+  font-size:.8rem;letter-spacing:.1em;text-transform:uppercase;text-align:center;
+}
+.identificacion .fila{display:flex;flex-wrap:wrap;gap:1.2rem}
+.identificacion .campo{flex:1 1 16rem;min-width:0}
+.identificacion .aviso-campo{
+  display:block;font-size:.83rem;font-style:italic;color:var(--nota);margin-top:.4em;
+}
+.identificacion input[readonly]{background:var(--papel-alt);color:var(--nota)}
+.identificacion .fijada{
+  font-size:.83rem;font-style:italic;color:var(--sepia);margin:.6em 0 0;text-indent:0;
+}
+.identificacion .fijada[hidden]{display:none}
+.identificacion details{margin-top:.9em}
+.identificacion summary{
+  font-size:.83rem;color:var(--nota);cursor:pointer;
+}
+.identificacion .acciones-id{margin-top:.7em}
+.identificacion .acciones-id button{
+  font-family:var(--serif);font-size:.85rem;
+  background:var(--papel);color:#8a2f14;
+  border:1px solid #8a2f14;border-radius:2px;
+  padding:.45rem .9rem;cursor:pointer;min-height:40px;
+}
+.identificacion .acciones-id button:hover{background:rgba(138,47,20,.07)}
+.identificacion .acciones-id button:focus-visible{outline:2px solid #8a2f14;outline-offset:2px}
+.identificacion details textarea{
+  font-family:ui-monospace,"Cascadia Mono","Consolas",monospace;font-size:.8rem;
+  width:100%;min-height:4em;margin-top:.5em;padding:.5em;
+  border:1px solid var(--linea);border-radius:2px;
+  background:var(--papel);color:var(--tinta);
+}
+
+/* ---------- HOJA DE CONSTANCIA (solo al imprimir) ---------- */
+#hoja-constancia{display:none}
+.cons-carat{text-align:center;border-bottom:2px solid #000;padding-bottom:1em;margin-bottom:1.4em}
+.cons-carat h1{font-size:20pt;font-weight:400;margin:.3em 0;letter-spacing:.04em}
+.cons-inst{font-size:9pt;letter-spacing:.18em;text-transform:uppercase;margin:0}
+.cons-sub{font-size:10pt;margin:.2em 0;color:#333}
+.cons-datos,.cons-tabla{border-collapse:collapse;width:100%;margin-bottom:1.3em;font-size:10.5pt}
+.cons-datos th,.cons-datos td{border-bottom:1px solid #bbb;padding:.5em .6em;text-align:left;vertical-align:top}
+.cons-datos th{width:11em;font-weight:400;color:#555}
+.cons-tabla th,.cons-tabla td{border:1px solid #bbb;padding:.45em .6em;text-align:left}
+.cons-tabla thead th{background:#eee;font-weight:400;font-size:9.5pt;letter-spacing:.06em;text-transform:uppercase}
+.cons-tabla tfoot th{background:#f6f6f6;font-weight:400}
+.cons-grupo{color:#555;font-size:9.5pt}
+.cons-nota{font-size:14pt;text-align:center;margin:1.2em 0;padding:.6em;border:2px solid #000}
+.cons-cod{margin-top:1.4em;font-size:9.5pt;color:#333}
+.cons-cod code{
+  display:block;font-family:ui-monospace,"Consolas",monospace;font-size:10pt;
+  word-break:break-all;padding:.5em;border:1px dashed #888;margin-top:.4em;
+}
+.cons-pie{margin-top:1.2em;font-size:8.5pt;color:#555;border-top:1px solid #ccc;padding-top:.6em}
+
+@media print{
+  .identificacion,.control,.avance{display:none}
+  /* Al generar la constancia se imprime SOLO la constancia: el periodico
+     entero saldria en decenas de hojas y el estudiante subiria un PDF
+     inservible a la tarea. */
+  body.imprimiendo-constancia > *{display:none !important}
+  body.imprimiendo-constancia #hoja-constancia{display:block !important}
+  body.imprimiendo-constancia{background:#fff;color:#000}
+}
+
+
+/* --- añadidos para el Instrumento de Estudio de Prácticas Jurídicas --- */
+.cuerpo{column-count:1;column-rule:none;max-width:820px;margin:0 auto}
+.cuerpo p + p{text-indent:0}
+h3.articulo,h3.seccion{font-size:1.05rem;margin:1.4em 0 .5em;line-height:1.3}
+h3.articulo .n{display:block;font-size:.72rem;letter-spacing:.14em;text-transform:uppercase;color:var(--acento,#1d5752)}
+.cuerpo h4{font-size:1rem;font-style:italic;margin:1.2em 0 .4em}
+aside.interpretativa,aside.docente{border-radius:4px;padding:.9em 1.1em .3em;margin:1.2em 0}
+aside.interpretativa{background:#fbf7ec;border:1px solid #d6c8a6;border-left:4px solid #a5822e}
+aside.docente{background:#eef3ee;border:1px solid #c9d8cc;border-left:4px solid #3f6b4f}
+aside .rotulo{display:block;font-size:.7rem;font-weight:600;letter-spacing:.14em;text-transform:uppercase;margin-bottom:.2em}
+aside.interpretativa .rotulo{color:#a5822e} aside.docente .rotulo{color:#3f6b4f}
+aside .tit{display:block;font-weight:600;margin-bottom:.4em}
+.cuadro{overflow-x:auto;margin:1em 0}
+.cuadro table{border-collapse:collapse;width:100%;font-size:.88rem;line-height:1.4}
+.cuadro th,.cuadro td{border:1px solid #d6c8a6;padding:.45em .6em;vertical-align:top;text-align:left}
+.cuadro th{background:#ece3cc}
+figure.esquema,figure.lamina{margin:1.2em 0}
+figure.esquema svg,figure.lamina img{display:block;width:100%;height:auto}
+figure figcaption{font-size:.8rem;font-style:italic;color:#5b4a3a;text-align:center;margin-top:.4em}
+.instrumento{display:block;margin:.6em 0 0;font-size:.9rem}
+
+/* --- piel de tratado: la misma del Instrumento de Estudio (recursos/tratado.css) --- */
+:root{--papel:#f5efe0;--papel-alt:#ece3cc;--tinta:#2a2018;--tinta-suave:#5b4a3a;--sepia:#1d5752;
+  --sepia-claro:#a5822e;--linea:#d6c8a6;--nota:#5b4a3a;--serif:'EB Garamond',Georgia,'Times New Roman',serif;
+  --versal:'Cormorant SC','EB Garamond',Georgia,serif}
+body{background-color:var(--papel);background-image:radial-gradient(ellipse at top,rgba(255,255,255,.55),transparent 60%),
+  radial-gradient(ellipse at bottom,rgba(165,130,46,.08),transparent 70%);background-attachment:fixed}
+.filete{border-top-color:var(--sepia-claro)} .filete--fino{border-top-color:var(--linea)}
+.inst{font-size:.72rem;letter-spacing:.16em;text-transform:uppercase;color:var(--tinta-suave);margin:.4rem 0 0}
+.sello-fila{display:flex;align-items:center;gap:14px;max-width:420px;margin:.9rem auto .2rem;color:var(--sepia-claro)}
+.sello-fila::before,.sello-fila::after{content:"";flex:1;height:1px;background:linear-gradient(90deg,transparent,var(--sepia-claro),transparent)}
+.sello{width:84px;height:84px;flex:none}
+.rotulo{font-family:var(--versal);font-weight:600;letter-spacing:.04em;text-transform:none;text-indent:0;
+  font-size:clamp(1.9rem,5.4vw,3rem);margin:.4rem 0 .2rem;color:var(--tinta)}
+.subrotulo{font-style:italic;color:var(--tinta-suave);margin:0 0 .4rem;font-size:1.05rem}
+.membrete{color:var(--tinta-suave)}
+.identificacion{background:rgba(255,255,255,.45);border-color:var(--linea)}
+.pestanas{border-bottom-color:var(--sepia-claro)}
+.pestanas button{font-family:var(--versal);font-size:.86rem;letter-spacing:.06em;text-transform:none}
+.pestanas button[aria-selected="true"]{color:var(--sepia);border-bottom-color:var(--sepia)}
+.antetitulo{color:var(--sepia-claro);font-weight:600}
+.titular{font-family:var(--versal);font-weight:600;letter-spacing:.01em;max-width:26ch}
+.entradilla{max-width:62ch}
+.cuerpo h2{font-family:var(--versal);font-weight:600;color:var(--tinta);border-top:1px solid var(--linea);padding-top:.7em}
+.control{background:#fbf7ec;border-color:var(--linea);border-left-color:var(--sepia)}
+.avance{border-color:var(--sepia-claro)}
+.avance .barra i{background:var(--sepia)}
+
+/* --- Prácticas Jurídicas: notas, ejemplos y esquemas --- */
+aside.conexion,aside.ejemplo,aside.actualizacion{border-radius:4px;padding:.9em 1.1em .3em;margin:1.2em 0;break-inside:avoid}
+aside.conexion{background:#f6f2ea;border:1px solid #d6c8a6;border-left:4px solid #1d5752}
+aside.ejemplo{background:#fbf7ec;border:1px solid #d6c8a6;border-left:4px solid #a5822e}
+aside.actualizacion{background:#fff6e0;border:1px solid #e3c98a;border-left:4px solid #b7791f}
+aside.conexion .rotulo,aside.ejemplo .rotulo,aside.actualizacion .rotulo{display:block;font-size:.7rem;letter-spacing:.16em;text-transform:uppercase;margin-bottom:.3em;color:#1d5752}
+aside.ejemplo .rotulo{color:#7d5c2e} aside.actualizacion .rotulo{color:#8a5a12}
+aside .tit{display:block;font-weight:600;margin-bottom:.4em}
+aside h5{font-size:.95rem;margin:.9em 0 .3em}
+p.transferencia{font-style:italic} p.transferencia b{display:block;font-style:normal;font-size:.72rem;letter-spacing:.14em;text-transform:uppercase;color:#1d5752}
+.esq{font-size:.86rem;line-height:1.4}
+.esq-tit{text-align:center;font-weight:600;margin:0 0 .6em;text-indent:0}
+.esq-fila{display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr));gap:.5em}
+.esq-nodo{border:1px solid #d6c8a6;border-top:3px solid #1d5752;background:#fff;padding:.5em .6em;border-radius:3px}
+.esq-nodo b{display:block;margin-bottom:.25em}
+.esq-nodo span{color:#5b4a3a}
+.esq.flujo .esq-nodo{position:relative}
+.esq-flecha{text-align:center;color:#1d5752;margin:.2em 0}
+.esq-nota{font-style:italic;text-align:center;margin:.6em 0 0;text-indent:0}
+@media (max-width:700px){.esq-fila{grid-template-columns:minmax(0,1fr)}}
+
+</style>
+<script type="application/json" id="datos-control">{"sal": "PJCA-AC2-lectura-v1", "bloque": "B2", "titulo": "Autocontrol de lectura · Bloque 2", "institucion": "Universidad Católica de Cuenca", "membrete": "Prácticas Jurídicas en Materia Constitucional y Administrativa · Derecho Administrativo práctico · Octavo ciclo", "muestra": false, "secciones_del_bloque": 5, "nota_maxima": 5.0, "puntos_seccion": 1.0, "indice": {"derecho-administrativo::0": {"grupos": {"pares": {"e": "Un Municipio clausura un local comercial y lo multa por incumplir una ordenanza de suelo. ¿Qué naturaleza tiene la relación según el texto?", "o": ["Una relación jurídico-administrativa, que se impugna con los recursos del COA o ante el Tribunal Contencioso Administrativo.", "Una relación privada de subordinación, que se reclama ante el juez civil.", "Una relación constitucional que exige ir siempre primero a la Acción de Protección."], "h": 3053278719}, "impares": {"e": "¿Cómo concibe el modelo constitucional ecuatoriano al Derecho Administrativo, según el texto?", "o": ["Como el conjunto de prerrogativas exorbitantes del Ejecutivo.", "Como un derecho garantista y de servicio a la colectividad (art. 227 CRE).", "Como una rama del derecho privado aplicable a los contratos del Estado."], "h": 4219415650}}}, "derecho-administrativo::1": {"grupos": {"pares": {"e": "¿Qué significa el principio de vinculación positiva a la ley (art. 226 CRE)?", "o": ["Que la autoridad puede hacer todo lo que la ley no le prohíba.", "Que la ley se aplica solo cuando favorece al administrado.", "Que la autoridad solo puede ejercer las competencias que la Constitución y la ley le atribuyen expresamente."], "h": 408443069}, "impares": {"e": "Según el cuadro comparativo, ¿qué distingue la ejecución en el ámbito administrativo frente al privado?", "o": ["La Administración tiene autotutela ejecutiva y un procedimiento coactivo propio.", "La Administración necesita siempre el auxilio de un juez para ejecutar.", "Ambos ámbitos ejecutan del mismo modo, por acuerdo de partes."], "h": 3251585906}}}, "derecho-administrativo::2": {"grupos": {"pares": {"e": "Una institución inadmite una impugnación porque exige «copias notarizadas» que ninguna ley pide. ¿Qué principio se vulnera?", "o": ["Seguridad jurídica y confianza legítima.", "Eficiencia y simplificación de trámites, con prevalencia de lo sustancial sobre lo formal.", "Buena fe y presunción de licitud."], "h": 4142144988}, "impares": {"e": "La ley permite suspender de 1 a 30 días y la autoridad impone 30 sin justificar la gravedad de la falta. ¿Qué señala el texto?", "o": ["Nada: la sanción está dentro del rango legal.", "Un vicio de incompetencia en razón del grado.", "Arbitrariedad: el acto es anulable por falta de motivación y de proporcionalidad."], "h": 3869026200}}}, "organizacion::0": {"grupos": {"pares": {"e": "La Dirección Zonal 3 del MAATE firma una sanción con competencia desconcentrada. ¿Tiene personería jurídica propia?", "o": ["No: la desconcentración da competencia para resolver, pero la personería sigue siendo del Ministerio.", "Sí: toda dirección que firma actos administrativos adquiere personería propia.", "Sí, pero solo para la contratación pública."], "h": 2600181815}, "impares": {"e": "Según el texto, ¿quién representa legalmente a un GAD municipal en juicio, y a quién basta citar?", "o": ["Al Procurador General del Estado, que representa a todo el sector público.", "Al alcalde o alcaldesa, con la citación al Procurador Síndico del GAD.", "Al Ministro del ramo, porque el GAD depende de la Administración Central."], "h": 1384239997}}}, "organizacion::1": {"grupos": {"pares": {"e": "Según el cuadro de implicaciones procesales, ¿dónde es obligatoria la intervención de la PGE bajo pena de nulidad?", "o": ["En los GAD municipales y provinciales.", "En las universidades públicas, en todos los casos.", "En la Administración Central, como los Ministerios."], "h": 4015144329}, "impares": {"e": "El abogado de «Azuay Gold S.A.» demandó solo al Director Zonal, sin citar al Ministro ni a la PGE. ¿Qué excepción interpondrá la entidad?", "o": ["Falta de legitimación pasiva, sumada a la falta de citación a la PGE.", "Prescripción de la acción, porque el acto ya caducó.", "Incompetencia del Tribunal por razón del territorio."], "h": 222838603}}}, "control::0": {"grupos": {"pares": {"e": "¿Cuál es el régimen de un acto con nulidad de pleno derecho (art. 105 COA) según el texto?", "o": ["Se convalida con un acto subsanatorio de la propia autoridad.", "No admite convalidación y puede declararse de oficio o a petición de parte en cualquier momento.", "Solo puede declararse dentro de los 90 días siguientes a su notificación."], "h": 193232297}, "impares": {"e": "La Administración dictó un acto favorable a un particular que hoy lesiona el interés público. ¿Qué debe hacer según el texto?", "o": ["Revocarlo de oficio por razones de oportunidad.", "Dejarlo firme, porque los actos favorables no pueden revisarse.", "Declararlo lesivo dentro de 3 años e impugnarlo ante el Tribunal Contencioso dentro de los 90 días siguientes."], "h": 1461878004}}}, "control::1": {"grupos": {"pares": {"e": "Con el COA, ¿es obligatorio agotar la vía administrativa para demandar en lo contencioso administrativo?", "o": ["No: es optativo; se puede apelar en sede administrativa o demandar directamente (art. 173 CRE).", "Sí: el recurso de apelación es requisito previo de la demanda.", "Solo cuando el acto proviene de un GAD."], "h": 2857604789}, "impares": {"e": "¿En qué término y ante qué órgano se interpone el recurso de apelación según el texto?", "o": ["En 90 días, ante el Tribunal Contencioso Administrativo.", "En 10 días, ante el mismo órgano que dictó el acto, que remite el expediente a la máxima autoridad.", "En 20 días, directamente ante la máxima autoridad."], "h": 1463256580}}}, "control::2": {"grupos": {"pares": {"e": "¿Qué debe demostrar el actor para que el Tribunal suspenda provisionalmente el acto (art. 330 COGEP)?", "o": ["Solo que presentó la demanda a tiempo.", "Que agotó antes el recurso de apelación.", "Apariencia de buen derecho y peligro de daño grave, y consignar la caución si el juez la fija."], "h": 2780271133}, "impares": {"e": "¿Qué diferencia la acción objetiva de la subjetiva según el texto?", "o": ["La objetiva tutela el ordenamiento frente a actos generales o normativos, en tres años; la subjetiva ampara derechos individuales, en 90 días.", "La objetiva la interponen solo las instituciones públicas; la subjetiva, los particulares.", "Ninguna: son dos nombres de la misma acción."], "h": 172284364}}}, "sumario::0": {"grupos": {"pares": {"e": "Según el texto, ¿en qué término prescribe la acción disciplinaria para iniciar el sumario?", "o": ["En noventa días desde que se cometió la falta.", "En un mes desde que la UATH tuvo conocimiento oficial de la falta.", "En un año desde la denuncia."], "h": 2453048024}, "impares": {"e": "¿Qué naturaleza tiene el dictamen o informe de recomendación de la UATH al cerrar la prueba?", "o": ["Es un acto administrativo que ya sanciona al servidor.", "Es una resolución definitiva apelable ante el Tribunal.", "Es un acto de simple administración: la resolución la expide la autoridad nominadora."], "h": 1816455444}}}, "sumario::1": {"grupos": {"pares": {"e": "¿Qué ocurre si el sumario supera el plazo de caducidad contado desde la notificación del auto de inicio?", "o": ["La autoridad pierde la competencia y el expediente se archiva de oficio o a petición de parte.", "Se prorroga automáticamente por otros noventa días.", "La autoridad puede sancionar igual, con una multa adicional."], "h": 1861684126}, "impares": {"e": "¿Desde y hasta cuándo se cuenta la caducidad del sumario según el texto?", "o": ["Desde la falta hasta la denuncia.", "Desde la notificación del auto de inicio hasta la notificación de la resolución.", "Desde la denuncia hasta la audiencia de descargos."], "h": 1104415118}}}, "contencioso::0": {"grupos": {"pares": {"e": "Según la 2006-18-EP/24, si el Tribunal anula una destitución, ¿qué debe ordenar la sentencia?", "o": ["Solo una indemnización económica, sin reintegro.", "El reintegro, sin pago de las remuneraciones atrasadas.", "El reintegro y el pago retroactivo de remuneraciones, beneficios y aportes al IESS."], "h": 1172666927}, "impares": {"e": "¿Qué pasa si vencen los 90 días sin presentar la acción subjetiva?", "o": ["La acción caduca y el acto adquiere firmeza.", "El término se suspende hasta que el servidor apele.", "Se convierte en acción objetiva, con plazo de tres años."], "h": 688431308}}}, "contencioso::1": {"grupos": {"pares": {"e": "En el caso de Carlos Pérez, la UATH conoció la denuncia el 10/11/2025 y el auto de inicio es del 15/01/2026. ¿Qué vicio identifica el texto?", "o": ["La caducidad del sumario.", "La prescripción de la acción disciplinaria.", "La falta de competencia del Tribunal."], "h": 1355428878}, "impares": {"e": "Una entidad emite un auto de pago en un proceso coactivo. ¿En qué término y ante quién propone el ejecutado sus excepciones?", "o": ["En 3 días, ante el funcionario recaudador.", "En 90 días, ante la Corte Provincial.", "En 20 días desde la notificación del auto de pago, ante el Tribunal Contencioso Administrativo."], "h": 3785837659}}}}, "secciones": [{"pestana": "DERECHO ADMINISTRATIVO", "apartados": [{"id": "derecho-administrativo::0", "titulo": "a · Definición del Derecho Administrativo en el contexto ecuatoriano"}, {"id": "derecho-administrativo::1", "titulo": "b · Naturaleza y objeto del Derecho Administrativo"}, {"id": "derecho-administrativo::2", "titulo": "c · Principios rectores del Derecho Administrativo"}]}, {"pestana": "ORGANIZACIÓN", "apartados": [{"id": "organizacion::0", "titulo": "a · La estructura y quién comparece"}, {"id": "organizacion::1", "titulo": "b · Implicaciones procesales: el caso de la Dirección Zonal"}]}, {"pestana": "CONTROL DE LEGALIDAD", "apartados": [{"id": "control::0", "titulo": "a · Control de los actos administrativos"}, {"id": "control::1", "titulo": "b · Medios de impugnación administrativa"}, {"id": "control::2", "titulo": "c · Control jurisdiccional de los actos administrativos"}]}, {"pestana": "SUMARIO", "apartados": [{"id": "sumario::0", "titulo": "a · Fases del sumario disciplinario"}, {"id": "sumario::1", "titulo": "b · Caducidad del sumario"}]}, {"pestana": "CONTENCIOSO", "apartados": [{"id": "contencioso::0", "titulo": "a · Recurso subjetivo o Acción de Plena Jurisdicción"}, {"id": "contencioso::1", "titulo": "b · Juicio de ejecución"}]}]}</script>
+</head>
+<body>
+
+<div class="hoja">
+
+<header class="cabecera">
+  <hr class="filete"><hr class="filete filete--fino">
+  <p class="inst">Universidad Católica de Cuenca · Carrera de Derecho en línea</p><div class="sello-fila"><svg class="sello" viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="46" fill="#1d5752"/><circle cx="50" cy="50" r="38" fill="none" stroke="#c9a15a" stroke-width="1.5"/><text x="50" y="45" text-anchor="middle" font-family="Cormorant SC, Georgia, serif" font-size="13" fill="#f1dfb2" font-weight="600">AUTO</text><text x="50" y="58" text-anchor="middle" font-family="Cormorant SC, Georgia, serif" font-size="13" fill="#f1dfb2" font-weight="600">CONTROL</text><text x="50" y="73" text-anchor="middle" font-family="Cormorant SC, Georgia, serif" font-size="14" fill="#f1dfb2">B · II</text></svg></div><h1 class="rotulo">Autocontrol del Bloque II</h1><p class="subrotulo">Derecho Administrativo práctico · Subtemas 2.1 a 2.5.2</p>
+  <hr class="filete filete--fino"><hr class="filete">
+  <div class="membrete">
+    <span>Universidad Católica de Cuenca</span>
+    <span>Bloque 2 · Derecho Administrativo práctico</span>
+    <span>Octavo ciclo</span>
+    <span>Sep. 2026 – Feb. 2027</span>
+  </div>
+  <hr class="filete filete--fino">
+</header>
+
+<div class="identificacion">
+  <div class="fila">
+    <div class="campo">
+      <label for="nombre-estudiante">Nombres y apellidos completos</label>
+      <input type="text" id="nombre-estudiante" autocomplete="name"
+             placeholder="Como consta en su matr&#237;cula">
+    </div>
+    <div class="campo">
+      <label for="cedula-estudiante">N&#250;mero de c&#233;dula</label>
+      <input type="text" id="cedula-estudiante" inputmode="numeric"
+             maxlength="10" autocomplete="off" placeholder="10 d&#237;gitos">
+      <span class="aviso-campo" id="aviso-cedula" role="status"></span>
+    </div>
+  </div>
+  <p class="nota-id">Al cerrar cada apartado encontrará una pregunta de control (12 en total). Su cédula decide qué variante le toca. Esta actividad es el Autocontrol del Bloque 2 (aprendizaje autónomo), vale 5 puntos y cierra el 31 de enero de 2027. Al terminar, descargue la constancia en PDF y súbala a la tarea del aula con su código.</p>
+  <p class="fijada" id="identidad-fijada" hidden>C&#233;dula fijada: ya hay respuestas registradas con ella.</p>
+  <details>
+    <summary>&#191;Perdi&#243; su avance, o necesita empezar de nuevo?</summary>
+    <label for="restaurar-avance">Pegue aqu&#237; su pase de avance, el texto que empieza por PASE</label>
+    <textarea id="restaurar-avance" placeholder="PASE|..."></textarea>
+    <span class="aviso-campo" id="aviso-restaurar" role="status"></span>
+    <div class="acciones-id">
+      <button type="button" id="reiniciar-control">Empezar de nuevo (borra mi avance en este navegador)</button>
+    </div>
+  </details>
+</div>
+</div>
+
+<div class="barra-superior">
+  <nav class="lectura" aria-label="Ajustes de lectura">
+    <span>Lectura</span>
+    <button type="button" onclick="escala(-1)" aria-label="Reducir el tama&#241;o del texto">A&minus;</button>
+    <button type="button" onclick="escala(0)" aria-label="Tama&#241;o de texto normal">A</button>
+    <button type="button" onclick="escala(1)" aria-label="Aumentar el tama&#241;o del texto">A+</button>
+    <button type="button" onclick="document.body.classList.toggle('contraste')">Alto contraste</button>
+    <button type="button" onclick="document.body.classList.toggle('unacol')">Una columna</button>
+  </nav>
+  <nav class="pestanas" aria-label="Secciones del bloque">
+    <div class="pestanas-pista" role="tablist" aria-label="Secciones del bloque">
+      <button type="button" role="tab" id="tab-derecho-administrativo" aria-controls="derecho-administrativo" aria-selected="true" tabindex="0">DERECHO ADMINISTRATIVO</button>
+      <button type="button" role="tab" id="tab-organizacion" aria-controls="organizacion" aria-selected="false" tabindex="-1">ORGANIZACIÓN</button>
+      <button type="button" role="tab" id="tab-control" aria-controls="control" aria-selected="false" tabindex="-1">CONTROL DE LEGALIDAD</button>
+      <button type="button" role="tab" id="tab-sumario" aria-controls="sumario" aria-selected="false" tabindex="-1">SUMARIO</button>
+      <button type="button" role="tab" id="tab-contencioso" aria-controls="contencioso" aria-selected="false" tabindex="-1">CONTENCIOSO</button>
+    </div>
+  </nav>
+</div>
+
+<div class="hoja">
+<section class="seccion" id="derecho-administrativo" role="tabpanel" aria-labelledby="tab-derecho-administrativo" tabindex="0">
+  <p class="marca-seccion">DERECHO ADMINISTRATIVO</p>
+  <p class="antetitulo">Capítulo I · Subtemas 2.1.1, 2.1.2 y 2.1.3</p>
+  <p class="titular">Práctica en el área de Derecho Administrativo</p>
+  <p class="entradilla">Lea cada apartado del Instrumento de Estudio del Bloque II y responda la pregunta de control que lo cierra. Una sola respuesta por pregunta: queda registrada y no se puede cambiar.<a class="instrumento" href="../contenido-b2/" target="_blank" rel="noopener">Abrir el instrumento completo en otra pestaña →</a></p>
+  <p class="firma"><b>Abg. Carlos Eduardo Chica-Villacís, Mgs.</b>
+  <span class="rol">Docente autor · Universidad Católica de Cuenca</span></p>
+<div class="cuerpo">
+<p>La práctica forense en el Derecho Administrativo ecuatoriano exige una transición metodológica: dejar de conceptualizar la administración pública como un ente abstracto y empezar a operarla como una relación jurídica procesal e intersubjetiva (Moreta, 2020). Habiendo superado las materias de Derecho Constitucional y Procesal Constitucional, el abogado litigante en esta materia no debe limitarse a la simple memoria de las leyes sectoriales, sino dominar la dogmática garantista que subyace en la sustanciación de las actuaciones administrativas.</p><p>En el ejercicio profesional diario, litigar ante la Administración Pública implica enfrentarse a un sujeto dotado de autotutela declarativa y ejecutiva (Gordillo, 2017). Por lo tanto, el abogado procesalista debe emplear las normas procesales del Código Orgánico Administrativo (COA) para controlar, encauzar o neutralizar los abusos del poder público en las vías administrativa y contencioso-administrativa.</p><h2>a · Definición del Derecho Administrativo en el contexto ecuatoriano</h2><h3 class="articulo" id="art-2-1-1"><span class="n">Artículo 2.1.1</span>Definición del Derecho Administrativo en el contexto ecuatoriano</h3><p>En el ordenamiento jurídico ecuatoriano, el Derecho Administrativo se define objetiva y sustancialmente como la rama del derecho público que regula el ejercicio de la función administrativa ejercida por los órganos y entidades que integran el sector público (Código Orgánico Administrativo [COA], 2017, art. 1) , así como las relaciones jurídico-administrativas que se derivan entre estas administraciones y los administrados o particulares (COA, 2017, art. 42).</p><p>A diferencia de posturas dogmáticas clásicas que reducían el Derecho Administrativo al conjunto de prerrogativas exorbitantes del Ejecutivo (García de Enterría y Fernández, 2004), el modelo constitucional del Ecuador (Constitución de la República del Ecuador [CRE], 2008) lo concibe como un Derecho garantista y de servicio a la colectividad (CRE, 2008, art. 227).</p><aside class="ejemplo taller"><span class="rotulo">Aplicación Práctica · Caso de Análisis</span><p>Un Municipio emite una resolución mediante la cual clausura un establecimiento comercial y dispone una multa, alegando el incumplimiento de una ordenanza de suelo.</p><p><strong>¿Cuál es la naturaleza de la relación?</strong> La relación no es de subordinación privada, sino una <em>relación jurídico-administrativa</em>.</p><p><strong>Acción procesal:</strong> El abogado no interpone un reclamo civil ni acude inmediatamente a la vía Constitucional si existen mecanismos ordinarios eficaces; activa la vía administrativa mediante los recursos regulados en el COA (art. 217) o impugna ante los Tribunales Distritales de lo Contencioso Administrativo (CRE, 2008, art. 173; Código Orgánico de la Función Judicial [COFJ], art. 217).</p></aside><div class="control" data-control="derecho-administrativo::0" role="group" aria-label="Pregunta de control de lectura"></div><h2>b · Naturaleza y objeto del Derecho Administrativo</h2><h3 class="articulo" id="art-2-1-2"><span class="n">Artículo 2.1.2</span>Naturaleza y objeto del Derecho Administrativo</h3><h4>Naturaleza Jurídica</h4><p>El Derecho Administrativo ecuatoriano es de naturaleza pública, autónoma, estatutaria y esencialmente adjetiva/procedimental tras la promulgación del COA en 2017 (Moreta, 2020). Se caracteriza por el principio de <strong>vinculación positiva a la ley</strong> (principio de legalidad habilitante), según el cual las autoridades y servidores públicos solo pueden ejercer aquellas competencias y facultades que estén expresamente atribuidas en la Constitución y la ley (CRE, 2008, art. 226).</p><h4>Objeto del Derecho Administrativo</h4><p>El objeto principal de esta disciplina abarca tres ejes operativos:</p><ul><li><strong>La estructuración y dinámicas de la organización administrativa:</strong> Competencias, jerarquía, desconcentración y descentralización (COA, 2017, arts. 6-8).</li><li><strong>Las manifestaciones de la actividad jurídica de las administraciones públicas:</strong> Típicamente diferenciadas en <em>acto administrativo, acto de simple administración, hecho administrativo, contrato administrativo y acto normativo de carácter administrativo</em> (COA, 2017, art. 89).</li><li><strong>El régimen de garantías y control:</strong> Procedimiento administrativo ordinario, potestad sancionadora, ejecución coactiva, impugnación en sede administrativa y la responsabilidad extracontractual del Estado (COA, 2017, arts. 134, 214, 261, 331).</li></ul><h4>Cuadro comparativo operativo: naturaleza del actuar público vs. privado</h4><div class="cuadro"><table><tr><th>Criterio</th><th>Ámbito Privado (Derecho Civil/Mercantil)</th><th>Ámbito Administrativo (Derecho Público)</th></tr><tr><td>Principio de Actuación</td><td>Autonomía de la voluntad (<em>indubio pro libertate</em>): Permitido todo lo no prohibido.</td><td>Vinculación positiva (<em>juridicidad</em>): Permitido únicamente lo expresamente conferido (CRE, art. 226).</td></tr><tr><td>Origen del Poder</td><td>Negocio jurídico / Acuerdo de partes.</td><td>Potestad estatal asignada normativamente.</td></tr><tr><td>Mecanismo de Ejecución</td><td>Requiere auxilio judicial para ejecutar prestaciones.</td><td>Autotutela ejecutiva y procedimiento coactivo propio (COA, art. 261).</td></tr></table></div><div class="control" data-control="derecho-administrativo::1" role="group" aria-label="Pregunta de control de lectura"></div><h2>c · Principios rectores del Derecho Administrativo</h2><h3 class="articulo" id="art-2-1-3"><span class="n">Artículo 2.1.3</span>Principios rectores del Derecho Administrativo</h3><p>Los principios en el Derecho Administrativo no son meras directrices morales; constituyen <strong>mandatos de optimización</strong> de directa e inmediata aplicación procesal (Alexy, 1997; COA, 2017, art. 2). A continuación, se abordan los principios clave sistematizados por el COA y la Constitución, analizados desde el litigio en acción:</p><h4>1. Principio de Juridicidad (COA, art. 14; CRE, art. 226)</h4><ul><li><strong>Análisis dogmático:</strong> Supera el clásico e insuficientemente restrictivo "principio de legalidad". La juridicidad obliga a la Administración a someterse a la Constitución, tratados internacionales, la ley, los principios generales del derecho y la jurisprudencia aplicable (COA, 2017, art. 14).</li><li><strong>Aplicación práctica:</strong> Si un acto administrativo se fundamenta en un reglamento que contradice la jurisprudencia vinculante de la Corte Constitucional o de la Corte Nacional de Justicia, el abogado debe alegar la nulidad del acto por violación al principio de juridicidad (Moreta, 2020).</li></ul><h4>2. Principio de eficiencia y simplificación de trámites (COA, art. 4)</h4><ul><li><strong>Análisis dogmático:</strong> Prohíbe formalismos absurdos, retardos injustificados y la exigencia de requisitos no previstos legalmente (COA, 2017, art. 4). Se complementa con la <em>Ley Orgánica para la Optimización y Eficiencia de Trámites Administrativos</em> (LOOETA).</li><li><strong>Aplicación práctica:</strong> Si una institución pública inadmite un escrito de impugnación solicitando "copias notarizadas" que la ley no exige expresamente, se vulnera este principio. El abogado debe invocar la prevalencia del derecho sustancial sobre el formal (<em>principio de informalismo a favor del administrado</em>) (LOOETA, art. 3.6).</li></ul><h4>3. Principio de Interdicción de la Arbitrariedad y Razonabilidad (COA, art. 18; CRE, art. 76.7.l)</h4><ul><li><strong>Análisis dogmático:</strong> Impide que la discrecionalidad administrativa se degenere en arbitrio personal del funcionario (Moreta, 2020). Exige que todo acto sea producto de una motivación lógica, razonable y comprensible.</li><li><strong>Aplicación práctica:</strong> En el caso de sanciones disciplinarias donde la ley otorgue un rango de sanción (ej. suspensión de 1 a 30 días), la autoridad no puede imponer la sanción máxima sin justificar objetivamente la gravedad de la falta. De hacerlo, el acto es anulable por falta de motivación y proporcionalidad (COA, 2017, arts. 16 y 18).</li></ul><h4>4. Principio de Seguridad Jurídica y Confianza Legítima (COA, art. 22; CRE, art. 82)</h4><ul><li><strong>Análisis dogmático:</strong> Garantiza la certeza normada previa y prohíbe que la Administración altere arbitrariamente de la noche a la mañana sus propios criterios o actos estables que han generado expectativas legítimas en los ciudadanos (COA, 2017, art. 22).</li><li><strong>Aplicación práctica:</strong> Si la Administración otorgó una licencia o permiso durante años bajo una interpretación reiterada de la norma, no puede revocar o sancionar al administrado de manera intempestiva cambiando su interpretación retroactivamente sin un procedimiento formal de lesividad o motivación previa (COA, 2017, art. 22).</li></ul><h4>5. Principio de Buena Fe y Presunción de Licitud (COA, art. 17)</h4><ul><li><strong>Análisis dogmático:</strong> Se presume que los particulares y los servidores públicos actúan de forma legal, transparente y correcta (COA, 2017, art. 17).</li><li><strong>Aplicación práctica:</strong> Invierte la carga probatoria inicial en procedimientos sancionatorios. La Administración no puede exigir al administrado que "demuestre su inocencia"; la carga de probar la falta y la responsabilidad recae exclusivamente sobre la entidad instructora.</li></ul><aside class="ejemplo taller"><span class="rotulo">Taller de Litigio · Ejercicio práctico en acción</span><p>Con base en el siguiente caso fáctico, identifique el vicio del acto administrativo y redacte el argumento principal de su recurso de apelación fundado en los principios del COA:</p><p><strong>Caso fáctico:</strong> La Agencia de Regulación y Control de Transporte emite una resolución imponiendo una multa de $5,000 USD a la compañía "TransEcuador S.A." por una supuesta infracción de servicio. Al revisar el expediente, el abogado observa que la notificación del inicio del procedimiento sancionador se realizó a una dirección electrónica equivocada, privando a la empresa de presentar sus descargos en el término de 10 días. Pese a percatarse del error interno, la autoridad resolvió sancionar argumentando que "el interés público prima sobre las formalidades procesales".</p><h5>Checklist de resolución litigiosa</h5><ul><li><strong>Principio vulnerado primordial:</strong> Debido Proceso / Derecho a la Defensa (CRE, art. 76.7) y Principio de Juridicidad (COA, art. 14).</li><li><strong>Vicio en el acto:</strong> Nulidad de pleno derecho por violación de las solemnidades sustanciales del procedimiento (COA, art. 99 y 105).</li><li><strong>Argumentación práctica:</strong> Demostrar que el "interés público" no puede utilizarse como patente de corso para convalidar la indefensión cometida por la propia negligencia institucional (COA, art. 22).</li></ul></aside><figure class="esquema"><div class="esq"><p class="esq-tit">Principios rectores</p><div class="esq-fila" style="--n:5"><div class="esq-nodo"><b>Juridicidad · art. 14</b><span>Constitución, tratados, ley, principios y jurisprudencia.</span></div><div class="esq-nodo"><b>Eficiencia · art. 4</b><span>Ningún requisito que la ley no exija.</span></div><div class="esq-nodo"><b>Interdicción de la arbitrariedad · art. 18</b><span>Discrecionalidad motivada y proporcional.</span></div><div class="esq-nodo"><b>Confianza legítima · art. 22</b><span>Sin cambios de criterio por sorpresa.</span></div><div class="esq-nodo"><b>Buena fe · art. 17</b><span>La entidad prueba la falta; el administrado no prueba su inocencia.</span></div></div></div><figcaption>Figura 1. Cinco principios del COA para litigar. Elaboración propia.</figcaption></figure><div class="control" data-control="derecho-administrativo::2" role="group" aria-label="Pregunta de control de lectura"></div><aside class="conexion"><span class="rotulo">Conexión integradora</span><span class="tit">2.1 Derecho Administrativo y principios rectores</span><p><strong>Filosofía del Derecho I:</strong> El principio de juridicidad (art. 14 COA) y la regla del art. 226 de la Constitución traducen la idea del Estado de derecho: la autoridad solo puede hacer lo que la norma le atribuye. Es la versión administrativa de la jerarquía normativa estudiada con Kelsen.</p><p><strong>Derecho Mercantil:</strong> Las empresas públicas (Ley Orgánica de Empresas Públicas) actúan con lógica empresarial, pero siguen sometidas a principios de Derecho público. Distinguir cuándo actúan como Administración y cuándo como operador de mercado define el régimen aplicable.</p><p><strong>Derecho Internacional:</strong> La Carta Iberoamericana de los Derechos y Deberes del Ciudadano en relación con la Administración Pública (CLAD, 2013) formula el derecho a una buena administración, que sirve como parámetro interpretativo de los principios del COA.</p><p class="transferencia"><b>Pregunta de transferencia</b><em>¿Qué principio del COA invocarías primero contra una autoridad que exige un requisito que ninguna norma prevé?</em></p></aside>
+</div>
+</section>
+<section class="seccion" id="organizacion" role="tabpanel" aria-labelledby="tab-organizacion" tabindex="0" hidden>
+  <p class="marca-seccion">ORGANIZACIÓN</p>
+  <p class="antetitulo">Capítulo II · Subtema 2.2.1</p>
+  <p class="titular">Organización y funcionamiento de la administración pública</p>
+  <p class="entradilla">Lea cada apartado del Instrumento de Estudio del Bloque II y responda la pregunta de control que lo cierra. Una sola respuesta por pregunta: queda registrada y no se puede cambiar.<a class="instrumento" href="../contenido-b2/" target="_blank" rel="noopener">Abrir el instrumento completo en otra pestaña →</a></p>
+  <p class="firma"><b>Abg. Carlos Eduardo Chica-Villacís, Mgs.</b>
+  <span class="rol">Docente autor · Universidad Católica de Cuenca</span></p>
+<div class="cuerpo">
+<p>Para el profesional del derecho que ejerce la representación técnica de ciudadanos o la asesoría de órganos estatales, la organización administrativa no es una simple taxonomía teórica, sino la cartografía de la competencia y de la legitimación procesal (Moreta, 2020). Tras haber analizado las bases constitucionales del Estado social de derecho, el abogado litigante en materia administrativa debe comprender que la validez de todo acto, contrato o hecho administrativo depende de que el órgano emisor haya actuado dentro de su esfera de atribuciones expresas (CRE, 2008, art. 226) y en el marco de la técnica organizativa adecuada.</p><p>El funcionamiento de la Administración Pública en el Ecuador se rige por principios de ordenación e instrumentalidad dirigidos a la efectividad de los derechos de las personas (COA, 2017, art. 3). La estructura estatal se dinamiza a través de tres técnicas básicas de distribución del poder administrativo:</p><ul><li><strong>Centralización y Jerarquía:</strong> Centralización de decisiones en la máxima autoridad de la personería jurídica pública (ej. Ministros de Estado), con poder de mando y tutela procedimental sobre órganos inferiores (COA, 2017, arts. 44 y 68).</li><li><strong>Desconcentración:</strong> Transferencia de competencias de un órgano superior a uno inferior dentro de la <strong>misma persona jurídica</strong>, manteniendo la relación jerárquica (COA, 2017, art. 16).<ul><li><em>Trascendencia práctica:</em> El órgano desconcentrado (ej. Director Zonal) ejerce la competencia en su nombre y bajo su responsabilidad, pero carece de patrimonio y personería jurídica propia; la personería sigue perteneciendo al Ministerio o institución matriz.</li></ul></li><li><strong>Descentralización:</strong> Transferencia definitiva de competencias desde la Administración Central hacia personas jurídicas de derecho público territorialmente distintas (ej. Gobiernos Autónomos Descentralizados - GADs) o institucionales, dotadas de autonomía política, administrativa y financiera (CRE, 2008, art. 238; COOTAD, 2010, art. 5).</li></ul><aside class="actualizacion"><span class="rotulo">Nota de actualización normativa · verificar antes de clase</span><p>En 2026 se publicó en el Registro Oficial una reforma al COOTAD que modifica aspectos de la organización y el gasto de los gobiernos autónomos descentralizados, y que ha sido impugnada ante la Corte Constitucional. Confirme el texto vigente antes de explicar la estructura de los GAD.</p></aside><h2>a · La estructura y quién comparece</h2><h3 class="articulo" id="art-2-2-1"><span class="n">Artículo 2.2.1</span>Estructura de la administración pública ecuatoriana</h3><p>La estructura del sector público ecuatoriano se encuentra normativamente delimitada en el artículo 225 de la Constitución de la República del Ecuador (CRE, 2008). Para efectos del litigio y de la sustanciación de procedimientos administrativos, el abogado debe clasificar los órganos y entidades según su autonomía y personería jurídica, pues ello determina a quién se debe demandar o recurrir, y a quién se debe notificar o citar (Código Orgánico General de Procesos [COGEP], 2015, art. 306; COA, 2017, art. 42).</p><h4>A. Organismos y entidades de las Funciones del Estado (CRE, art. 225.1)</h4><p>Comprende a los órganos centrales y desconcentrados de las cinco funciones constitucionales:</p><ul><li><strong>Función ejecutiva:</strong> Presidencia de la República, Vicepresidencia, Ministerios de Estado, Secretarías de Estado, Institutos Públicos, Agencias de Regulación y Control. Poseen la representación legal unificada a través de la Presidencia o de cada Ministro/a dentro de su ramo, requiriendo la intervención procesal obligatoria de la Procuraduría General del Estado (PGE) en juicios contencioso-administrativos (Ley Orgánica de la Procuraduría General del Estado [LOPGE], art. 3).</li><li><strong>Funciones legislativa, judicial, electoral, y transparencia y control social:</strong> Administran sus propios procedimientos administrativos internos (ej. contratación pública, régimen disciplinario sancionatorio a través del Consejo de la Judicatura o Contraloría General del Estado).</li></ul><h4>B. Entidades del régimen autónomo descentralizado (CRE, art. 225.2)</h4><p>Son personas jurídicas de derecho público con autonomía política, administrativa y financiera (COOTAD, 2010, art. 3):</p><ul><li><strong>Niveles:</strong> GAD Regionales, Provinciales, Municipales o Distritales Metropolitanos, y Parroquiales Rurales.</li></ul><aside class="ejemplo"><span class="rotulo">Práctica procesal</span><p>Tienen personería jurídica propia y capacidad para comparecer en juicio de forma independiente a la Administración Central. La representación legal recae exclusivamente en su máxima autoridad ejecutiva (Prefecto/a, Alcalde/sa, Presidente/a de Junta Parroquial), requiriendo únicamente la citación al Procurador Síndico del GAD (COOTAD, 2010, art. 305).</p></aside><h4>C. Entidades del régimen especial y organismos autónomos (CRE, art. 225.3 y 225.4)</h4><ul><li><strong>Regímenes especiales:</strong> Consejo de Gobierno del Régimen Especial de Galápagos, Distritos Metropolitanos e Circunscripciones Territoriales Indígenas/Afroecuatorianas.</li><li><strong>Organismos autónomos constitucionales:</strong> Instituto Ecuatoriano de Seguridad Social (IESS), Banco Central del Ecuador (BCE), Procuraduría General del Estado (PGE), Universidades y Escuelas Politécnicas Públicas. Tienen patrimonio propio y régimen jurídico especial de impugnación y ejecución (COA, 2017, art. 43).</li></ul><h4>D. Empresas públicas y sociedades de economía mixta</h4><ul><li>Regidas por la Ley Orgánica de Empresas Públicas (LOEP). Son personas jurídicas de derecho público destinadas a la gestión de sectores estratégicos o prestación de servicios públicos.</li><li><em>Nota de práctica:</em> En el ámbito sancionatorio o contractual, las Empresas Públicas emiten actos administrativos plenamente impugnables bajo las reglas del COA o ante los Tribunales Distritales de lo Contencioso Administrativo.</li></ul><div class="control" data-control="organizacion::0" role="group" aria-label="Pregunta de control de lectura"></div><h2>b · Implicaciones procesales: el caso de la Dirección Zonal</h2><h4>Cuadro Teórico-Práctico: Implicaciones Procesales de la Estructura Orgánica</h4><div class="cuadro"><table><tr><th>Criterio Orgánico</th><th>Administración Central (Ministerios)</th><th>GAD Municipales / Provinciales</th><th>Entidades Autónomas (ej. IESS, Universidades)</th></tr><tr><td>Personería Jurídica</td><td>Única (Estado ecuatoriano).</td><td>Propia e independiente.</td><td>Propia e independiente.</td></tr><tr><td>Representación Legal</td><td>Ministro/a del ramo (COA, art. 44).</td><td>Alcalde/sa o Prefecto/a (COOTAD).</td><td>Director/a General o Rector/a.</td></tr><tr><td>Intervención Obligatoria de la PGE</td><td><strong>SÍ</strong>, bajo pena de nulidad en sede judicial (LOPGE, art. 3).</td><td><strong>NO</strong> (Basta la citación al Procurador Síndico del GAD).</td><td><strong>NO</strong>, salvo que la ley orgánica específica lo disponga.</td></tr><tr><td>Vía de Impugnación Administrativa</td><td>Recurso de Apelación ante la máxima autoridad (COA, art. 219).</td><td>Recurso de Apelación ante el Alcalde/Prefecto.</td><td>Recurso de Apelación ante el Consejo Directivo / Órgano Colegiado Superior.</td></tr></table></div><aside class="ejemplo taller"><span class="rotulo">Taller de Litigio · Caso Práctico &quot;En Acción&quot;</span><p>Lea con atención la relación fáctica e identifique la excepción de falta de legitimación pasiva o vicio de competencia que debe interponer como abogado/a defensora.</p><p><strong>Caso Fáctico:</strong> La Dirección Zonal 3 del Ministerio del Ambiente, Agua y Transición Ecológica (MAATE) emite un acto administrativo sancionador imponiendo la revocatoria de una licencia ambiental a la minera "Azuay Gold S.A.". El acto administrativo es firmado directamente por el Director Zonal en ejercicio de atribuciones desconcentradas. La empresa minera decide impugnar judicialmente el acto administrativo mediante una Acción Subjetiva Contencioso Administrativa (COGEP, art. 306). El abogado junior de la empresa redacta la demanda dirigiendo la acción <strong>únicamente en contra del Director Zonal 3</strong>, citándolo en la sede zonal de Ambato, e interpone la demanda sin citar al Ministro del Ambiente ni al Procurador General del Estado.</p><h5>Checklist de resolución analítica para litigantes</h5><ul><li><strong>¿Tiene el Director Zonal personería jurídica propia?</strong> <em>Respuesta de práctica:</em> <strong>No.</strong> La desconcentración confiere competencia para actuar y resolver, pero no otorga personería jurídica independiente. La personería le pertenece al Ministerio del Ambiente (Administración Central).</li><li><strong>¿Quién ostenta la legitimación pasiva procesal?</strong> <em>Respuesta de práctica:</em> La máxima autoridad del ramo (Ministro/a del Ambiente) como representante legal del Ministerio, sin perjuicio de señalar al Director Zonal como autor del acto primigenio (COGEP, art. 303).</li><li><strong>¿Cuál es la consecuencia procesal del error del litigante?</strong> La entidad pública interpondrá la <strong>excepción previa de falta de legitimación pasiva</strong> (COGEP, art. 153.3) y la falta de citación al Procurador General del Estado (LOPGE, art. 3), lo que puede acarrear la nulidad del proceso judicial o la inadmisión de la demanda tras el término de subsanación.</li><li><strong>Estrategia de redacción de la demanda correctiva:</strong> Demandar al <em>Ministro de Ambiente, Agua y Transición Ecológica</em> (representante legal) y al <em>Procurador General del Estado</em> (control de legalidad de la Administración Central), notificando de igual forma al Director Zonal 3.</li></ul></aside><figure class="esquema"><div class="esq"><p class="esq-tit">Legitimación pasiva según la entidad</p><div class="esq-fila" style="--n:3"><div class="esq-nodo"><b>Ministerio u órgano desconcentrado</b><span>Sin personería propia: se demanda al Ministro y se cuenta con la PGE.</span></div><div class="esq-nodo"><b>GAD</b><span>Personería propia: alcalde o prefecto, y citación al procurador síndico.</span></div><div class="esq-nodo"><b>Entidad autónoma (IESS, universidades)</b><span>Personería propia: su máxima autoridad; la PGE solo si la ley lo dispone.</span></div></div></div><figcaption>Figura 2. ¿A quién demando? Elaboración propia.</figcaption></figure><div class="control" data-control="organizacion::1" role="group" aria-label="Pregunta de control de lectura"></div><aside class="conexion"><span class="rotulo">Conexión integradora</span><span class="tit">2.2 Organización de la Administración Pública</span><p><strong>Filosofía del Derecho I:</strong> La administración burocrática racional-legal (Weber) explica por qué la competencia es la medida de la potestad: un acto dictado por órgano incompetente carece de base de validez.</p><p><strong>Derecho Mercantil:</strong> Compañías de economía mixta y empresas públicas combinan capital estatal y forma societaria. El estudiante debe identificar si su acto es administrativo (impugnable en sede administrativa) o societario (Ley de Compañías).</p><p><strong>Derecho Internacional:</strong> La Convención de las Naciones Unidas contra la Corrupción (2003, art. 7) exige sistemas de función pública basados en mérito, transparencia y equidad, criterio útil para evaluar la estructura y el ingreso al servicio público.</p><p class="transferencia"><b>Pregunta de transferencia</b><em>Un gerente de empresa pública destituye a un trabajador: ¿qué régimen y qué vía revisas primero?</em></p></aside>
+</div>
+</section>
+<section class="seccion" id="control" role="tabpanel" aria-labelledby="tab-control" tabindex="0" hidden>
+  <p class="marca-seccion">CONTROL DE LEGALIDAD</p>
+  <p class="antetitulo">Capítulo III · Subtemas 2.3.1, 2.3.2 y 2.3.3</p>
+  <p class="titular">Herramientas jurídicas para el control de la legalidad administrativa</p>
+  <p class="entradilla">Lea cada apartado del Instrumento de Estudio del Bloque II y responda la pregunta de control que lo cierra. Una sola respuesta por pregunta: queda registrada y no se puede cambiar.<a class="instrumento" href="../contenido-b2/" target="_blank" rel="noopener">Abrir el instrumento completo en otra pestaña →</a></p>
+  <p class="firma"><b>Abg. Carlos Eduardo Chica-Villacís, Mgs.</b>
+  <span class="rol">Docente autor · Universidad Católica de Cuenca</span></p>
+<div class="cuerpo">
+<p>El control de la legalidad (o juridicidad) de las actuaciones de la Administración Pública es la piedra angular del Estado Constitucional de Derechos y Justicia (CRE, 2008, art. 1). Para los estudiantes de último año y futuros litigantes, este apartado representa el paso fundamental de la teoría procesal a la estrategia forense real.</p><p>El ordenamiento jurídico ecuatoriano estructura el control de juridicidad en tres anillos escalonados de protección:</p><ul><li><strong>Autocontrol y control interno de validez</strong>: Ejercido por la propia entidad emisora mediante mecanismos de saneamiento, revisión de oficio, revocatoria y declaratoria de lesividad (COA, 2017, arts. 103, 115, 132).</li><li><strong>Control en sede administrativa (Impugnación previa y optativa):</strong> Activado por los administrados a través de recursos administrativos previstos en el COA (arts. 217 y ss.).</li><li><strong>Control jurisdiccional externamente tutelado:</strong> Ejercido por los Tribunales Distritales de lo Contencioso Administrativo mediante el proceso ordinario contencioso-administrativo (COGEP, 2015, arts. 300 y ss.).</li></ul><h2>a · Control de los actos administrativos</h2><h3 class="articulo" id="art-2-3-1"><span class="n">Artículo 2.3.1</span>Control de los actos administrativos</h3><p>El acto administrativo se presume legítimo y ejecutorio (COA, 2017, art. 229; Gordillo, 2017). Sin embargo, esa presunción es <em>iuris tantum</em> (admite prueba en contrario). El control de validez exige analizar si el acto cumple rigurosamente con los elementos esenciales previstos en la ley para surtir efectos jurídicos estables.</p><p>Requisitos de Validez del Acto Administrativo (COA, art. 99)</p><p>Para que un acto administrativo sea válido en el derecho ecuatoriano, debe concurrir la confluencia indivisible de cinco requisitos sustanciales:</p><ul><li><strong>Competencia:</strong> Habilitación legal previa del órgano emisor por razón de la materia, territorio, tiempo o grado (CRE, art. 226; COA, art. 65).</li><li><strong>Objeto:</strong> Debe ser lícito, preciso, física y jurídicamente posible, y comprender las cuestiones planteadas en el expediente (COA, art. 101).</li><li><strong>Voluntad:</strong> Ausencia de vicios del consentimiento (error, fuerza, dolo) en la formación de la decisión del servidor público (COA, art. 102).</li><li><strong>Procedimiento:</strong> Cumplimiento estricto de los trámites y solemnidades legalmente establecidos para su expedición, garantizando el debido proceso (CRE, art. 76; COA, art. 134).</li><li><strong>Motivación:</strong> Justificación lógica y jurídica que señale las normas o principios aplicables, los hechos probados y la subsunción entre ambos (CRE, art. 76.7.l; COA, art. 100). La falta de motivación genera la nulidad insubsanable del acto.</li></ul><h4>Nulidad de pleno derecho vs. anulabilidad</h4><p>El litigante debe diferenciar entre vicios subsanables e insubsanables para estructurar la pretensión correcta:</p><ul><li>Nulidad de Pleno Derecho (Invalidez Absoluta, COA, art. 105): Incurren en esta categoría los actos dictados por incompetencia en razón de la materia o cuantía, los que violen derechos constitucionales, los expedidos prescindiendo totalmente del procedimiento legal, los que carezcan de motivación o los que contravengan la cosa juzgada o decisiones firmes. No es susceptible de convalidación y puede ser declarada de oficio o a petición de parte en cualquier momento (COA, art. 132).</li><li>Anulabilidad / Invalidez Relativa (COA, art. 103): Cualquier otro vicio que no afecte solemnidades de pleno derecho. Es convalidable por la propia autoridad correctora mediante un acto subsanatorio o por el transcurso del tiempo sin haber sido impugnado.</li></ul><h4>Mecanismos de Autocontrol y Extinción</h4><ul><li><strong>Declaratoria y Acción de Lesividad (COA, art. 115; COGEP, art. 306.4):</strong> Cuando la Administración emite un acto favorable a un particular, pero incurre en vicios de invalidez relativa que lesionan el interés público, no puede revocarlo arbitrariamente de oficio. Debe declararlo "lesivo" en el término de 3 años desde su expedición e impugnarlo judicialmente ante el Tribunal Contencioso Administrativo dentro de los 90 días siguientes a dicha declaración.</li><li><strong>Revocatoria (COA, art. 116):</strong> Aplica para actos administrativos de carácter general o cuando se trata de actos que no crean ni reconocen derechos a favor de particulares, por razones de oportunidad, mérito o conveniencia del interés público.</li></ul><h4>Cuadro comparativo operativo: Mecanismos de extinción y control interno</h4><div class="cuadro"><table><tr><th>Figura Jurídica</th><th>Presupuesto Principal</th><th>¿Afecta derechos de particulares?</th><th>Vía / Procedimiento</th></tr><tr><td>Revisión de Oficio (COA, art. 132)</td><td>Causales de Nulidad de Pleno Derecho (Art. 105 COA).</td><td>Sí, elimina actos desfavorables o viciados de nulidad absoluta.</td><td>Sede Administrativa de oficio o a petición del interesado (En cualquier tiempo).</td></tr><tr><td>Declaratoria de Lesividad (COA, art. 115)</td><td>Acto válido o anulable que genera derechos, pero lesiona el interés público.</td><td>Sí, pretende anular un acto favorable al ciudadano.</td><td>Sede Administrativa (Declaratoria en 3 años) + Demanda Judicial (90 días).</td></tr><tr><td>Convalidación (COA, art. 103)</td><td>Vicios menores o de invalidez relativa (procedimentales/formales).</td><td>No altera el fondo del derecho reconocido.</td><td>Sede Administrativa emitiendo acto subsanatorio que rige retroactivamente.</td></tr></table></div><div class="control" data-control="control::0" role="group" aria-label="Pregunta de control de lectura"></div><h2>b · Medios de impugnación administrativa</h2><h3 class="articulo" id="art-2-3-2"><span class="n">Artículo 2.3.2</span>Medios de impugnación administrativa</h3><p>Con la entrada en vigor del Código Orgánico Administrativo en 2017, la vía administrativa de impugnación sufrió una transformación radical: se eliminó la obligatoriedad de agotar la sede administrativa para acudir a la vía judicial (Moreta, 2020).</p><p>Según el artículo 173 de la Constitución y el artículo 218 del COA, el ciudadano tiene la facultad optativa de impugnar el acto en la vía administrativa o interponer directamente la demanda contencioso-administrativa ante los Tribunales Distritales.</p><h4>1. Recurso de Apelación (COA, arts. 219 - 231)</h4><p>Es el único recurso ordinario previsto en el ordenamiento administrativo ecuatoriano.</p><ul><li>Objeto: Impugnar actos administrativos definitivos o actos de trámite que impidan la continuación del procedimiento o generen indefensión (COA, art. 217).</li><li>Interposición y Competencia: Se interpone ante el mismo órgano que dictó el acto en el término de diez (10) días contados desde su notificación (COA, art. 224). Dicho órgano remite el expediente a la máxima autoridad administrativa para su conocimiento y resolución (COA, art. 219).</li><li>Efecto de la Interposición y Suspensión: La interposición del recurso no suspende la ejecución del acto impugnado (COA, art. 229). Sin embargo, el recurrente puede solicitar la suspensión cautelar demostrando que la ejecución causaría daños de imposible o difícil reparación o alegando nulidad de pleno derecho, pudiendo la autoridad exigir caución.</li><li>Plazo de Resolución y Silencio Administrativo: La máxima autoridad debe resolver en el plazo de un (1) mes (COA, art. 225). Transcurrido este tiempo sin notificación, se configura el silencio administrativo positivo, entendiéndose estimado el recurso y revocado el acto impugnado<strong>.</strong></li></ul><h4>2. Recurso Extraordinario de Revisión (COA, arts. 232 - 234)</h4><p>No constituye una instancia jerárquica adicional, sino un remedio excepcionalísimo contra actos administrativos firmes (que ya no admiten recurso de apelación ordinario o cuyo término expiró).</p><ul><li>Causales Taxativas (COA, art. 232):<ul><li>Que al dictarse se hubiera incurrido en evidente error de hecho derivado de los propios documentos del expediente.</li><li>Que aparezcan documentos de valor esencial ignorados al momento de resolver.</li><li>Que la resolución se haya dictado en virtud de documentos o testimonios declarados falsos por sentencia judicial firme.</li><li>Que la resolución se haya expedido mediante cohecho, violencia u otra conducta punible declarada en sentencia penal firme.</li></ul></li></ul><p>Plazo de Interposición (COA, art. 233): Para la causal 1, dentro del plazo de un (1) año posterior a la notificación del acto; para las causales 2, 3 y 4, dentro del término de veinte (20) días desde que se tuvo conocimiento de los documentos o desde que ejecutorió la sentencia penal.</p><div class="control" data-control="control::1" role="group" aria-label="Pregunta de control de lectura"></div><h2>c · Control jurisdiccional de los actos administrativos</h2><h3 class="articulo" id="art-2-3-3"><span class="n">Artículo 2.3.3</span>Control jurisdiccional de los actos administrativos</h3><p>El control jurisdiccional representa la tutela judicial efectiva frente a las actuaciones u omisiones ilegítimas de las administraciones públicas (CRE, art. 75; COFJ, art. 217). Se sustancía ante los Tribunales Distritales de lo Contencioso Administrativo mediante el procedimiento ordinario regulado en el Código Orgánico General de Procesos (COGEP, arts. 289, 300 y ss.).</p><h4>Tipologías de acciones contencioso-administrativas (COGEP, art. 306)</h4><ul><li><strong>Acción Subjetiva o de Plena Jurisdicción (COGEP, art. 306.1):</strong><ul><li>Propósito: Ampara derechos subjetivos individuales lesionados por un acto administrativo. Pretende la anulación del acto y el restablecimiento del derecho o reparación económica.</li><li>Término de Caducidad: Se interpone en el término de noventa (90) días contados desde el día siguiente a la notificación del acto impugnado o de la resolución que desestimó el recurso de apelación.</li></ul></li><li><strong>Acción objetiva o de anulación por la vía de derecho (COGEP, art. 306.2):</strong><ul><li>Propósito: Tutela el ordenamiento jurídico en abstracto contra actos de carácter general o normativo que vulneren la ley. No persigue la reparación de un derecho personal.</li><li>Plazo de Caducidad: Se interpone en el plazo de tres (3) años contados desde la expedición del acto.</li></ul></li><li><strong>Acción de Lesividad (COGEP, art. 306.4):</strong><ul><li>Propósito: Incoada exclusivamente por las instituciones públicas para anular en sede judicial sus propios actos favorables a particulares pero contrarios al derecho.</li><li>Término de Caducidad: Noventa (90) días desde la declaratoria de lesividad expedida por la autoridad.</li></ul></li></ul><h4>Medidas Cautelares y Suspensión Judicial del Acto (COGEP, art. 330)</h4><p>En la demanda contencioso-administrativa, el actor puede solicitar la suspensión provisional de los efectos del acto administrativo. Para que el Tribunal la conceda, se requiere demostrar:</p><ul><li><em>Fumus boni iuris</em> (Apariencia de buen derecho o vicio evidente de legalidad).</li><li><em>Periculum in mora</em> (Peligro de daño grave, inminente o de difícil reparación si se ejecuta el acto durante el juicio).</li><li><em>Exigencia de caución:</em> Si la suspensión acarrea un eventual perjuicio patrimonial o a la hacienda pública, el juez fijará una caución bastante que el actor deberá consignar para efectivizar la medida provisional.</li></ul><aside class="ejemplo taller"><span class="rotulo">Taller de Litigio · Caso Práctico &quot;En Acción&quot;</span><p>Con base en el siguiente caso práctico, determine la vía de impugnación adecuada, el plazo o término aplicable y redacte la pretensión principal de su escrito o demanda.</p><p>Caso Fáctico: La Agencia Nacional de Tránsito (ANT) emite la Resolución Nro. ANT-2026-089 revocando definitivamente la autorización de operación a la compañía de transportes "Rutas del Norte S.A." por presunto incumplimiento de frecuencias. La resolución fue notificada el 10 de marzo de 2026. Al analizar el expediente, se advierte que la ANT obvió la etapa de práctica de prueba (solicitada oportunamente por la empresa) y sustentó la sanción en un informe técnico interno que no consta agregado al procedimiento. La empresa acude a su despacho legal el 20 de marzo de 2026.</p><h5>Checklist de estrategia proceso-litigiosa</h5><ul><li>¿Qué vicio adolece el acto? Nulidad de pleno derecho por vulneración del debido proceso (indefensión por omisión de etapa probatoria, CRE art. 76.7) y falta de motivación adecuada al fundamentarse en un informe no notificado (COA, arts. 99 y 105.4).</li><li>Selección de Estrategia de Impugnación:<ul><li><strong>Opción A (</strong>Vía Administrativa): Interponer Recurso de Apelación (COA, art. 219) ante el Director de la ANT dentro del término de 10 días (vence el 24 de marzo de 2026) solicitando expresamente la <em>suspensión de efectos del acto</em> (COA, art. 229) para evitar la paralización de la flota.</li><li><strong>Opción B</strong> (Vía Judicial Directa): Acudir directamente ante el Tribunal Distrital de lo Contencioso Administrativo e interponer una Acción Subjetiva o de Plena Jurisdicción (COGEP, art. 306.1) dentro del término de 90 días, solicitando la <em>medida cautelar de suspensión del acto</em> (COGEP, art. 330).</li></ul></li><li>Pretensión Principal de la Demanda Subjetiva: "Se declare la nulidad absoluta de la Resolución Nro. ANT-2026-089 por vulneración insubsanable al debido proceso y motivación; y, como medida de reparación integral, se ordene la restitución inmediata del título habilitante y la indemnización de daños y perjuicios sufridos por la paralización".</li></ul></aside><div class="control" data-control="control::2" role="group" aria-label="Pregunta de control de lectura"></div><aside class="conexion"><span class="rotulo">Conexión integradora</span><span class="tit">2.3 Control de legalidad e impugnación</span><p><strong>Filosofía del Derecho II:</strong> La motivación del acto administrativo (art. 76.7.l CRE y COA) es una exigencia argumentativa: sin razones verificables no hay decisión legítima. El control de legalidad examina esas razones, no solo la forma.</p><p><strong>Derecho Mercantil:</strong> En contratación pública (LOSNCP), adjudicaciones, terminaciones unilaterales y multas son actos administrativos con efectos patrimoniales: se impugnan con las reglas del COA y, luego, en la vía contencioso administrativa.</p><p><strong>Derecho Internacional:</strong> En Baena Ricardo y otros vs. Panamá (Corte IDH, 2001) se estableció que las garantías del debido proceso del art. 8 de la Convención Americana rigen también en los procedimientos administrativos sancionatorios.</p><p class="transferencia"><b>Pregunta de transferencia</b><em>¿Qué vicio del acto alegarías si la resolución reproduce una plantilla sin analizar los hechos del administrado?</em></p></aside>
+</div>
+</section>
+<section class="seccion" id="sumario" role="tabpanel" aria-labelledby="tab-sumario" tabindex="0" hidden>
+  <p class="marca-seccion">SUMARIO</p>
+  <p class="antetitulo">Capítulo IV · Subtema 2.4.1</p>
+  <p class="titular">El sumario administrativo</p>
+  <p class="entradilla">Lea cada apartado del Instrumento de Estudio del Bloque II y responda la pregunta de control que lo cierra. Una sola respuesta por pregunta: queda registrada y no se puede cambiar.<a class="instrumento" href="../contenido-b2/" target="_blank" rel="noopener">Abrir el instrumento completo en otra pestaña →</a></p>
+  <p class="firma"><b>Abg. Carlos Eduardo Chica-Villacís, Mgs.</b>
+  <span class="rol">Docente autor · Universidad Católica de Cuenca</span></p>
+<div class="cuerpo">
+<p>El sumario administrativo disciplinario constituye la manifestación procedimental más severa del ejercicio de la potestad sancionadora del Estado sobre sus servidores públicos (Ley Orgánica del Servicio Público [LOSEP], 2010, art. 91). Tras haber adquirido competencias sobre la tutela constitucional y la teoría general del procedimiento, el estudiante debe abordar el sumario disciplinario no como una mera tramitación burocrática interna, sino como un procedimiento administrativo especial sancionatorio sujeto al estricto cumplimiento del debido proceso de juzgamiento (CRE, 2008, art. 76; COA, 2017, art. 248).</p><p>En la práctica procesal ecuatoriana, un porcentaje substancial de las resoluciones sancionatorias de destitución son anuladas en sede judicial contencioso-administrativa. Esto no ocurre por la falta de ocurrencia de la infracción del servidor, sino por la impericia procesal de las Unidades de Administración del Talento Humano (UATH) al inobservar los plazos de caducidad, prescripción y las reglas de formalidad probatoria (Moreta, 2020; Corte Constitucional del Ecuador, Sentencia Nro. 2006-18-EP/24).</p><aside class="actualizacion"><span class="rotulo">Nota de actualización normativa · verificar antes de clase</span><p>La Ley Orgánica de Integridad Pública (2025) reformó la LOSEP en materia de estabilidad, evaluación y régimen de los servidores, y en septiembre de 2025 la Corte Constitucional la declaró inconstitucional por la forma. Antes de citar artículos de la LOSEP o de su Reglamento sobre el sumario, verifique en Fielweb o en el cuaderno de NotebookLM qué texto está vigente.</p></aside><h2>a · Fases del sumario disciplinario</h2><h3 class="articulo" id="art-2-4-1"><span class="n">Artículo 2.4.1</span>Normas y reglas del sumario administrativo</h3><p>El régimen disciplinario sancionatorio se encuentra articulado de forma concurrente por la LOSEP, su Reglamento General, las normas contenidas en el COA como cuerpo procesal general supletorio (COA, 2017, art. 229) y la Norma Técnica para la Sustanciación de Sumarios Administrativos expedida por el Ministerio del Trabajo (MDT).</p><h4>A. Fases sustanciales del sumario disciplinario</h4><ul><li><strong>Fase previa y de informe técnico motivado (LOSEP, art. 92):</strong><ul><li>La Unidad de Administración del Talento Humano (UATH) o quien haga sus veces elabora un informe técnico motivado previa solicitud de la autoridad nominadora o sobre la base de una denuncia/informe de control.</li><li><em>Regla crítica de prescripción:</em> La acción disciplinaria para iniciar el sumario prescribe en el término de un (1) mes contado desde que la UATH tuvo conocimiento oficial de la falta cometida (LOSEP, 2010, art. 92). Si el informe no se emite dentro de dicho término, la potestad sancionadora se extingue por prescripción.</li></ul></li><li><strong>Auto de inicio e inicio formal (RGLOSEP, art. 233):</strong><ul><li>La autoridad nominadora (o su delegado) emite la providencia o auto de inicio dentro del término reglamentario.</li><li>Notificación al sumariado: Se notifica al servidor público en el término de tres (3) días con el auto de inicio y todo el expediente actuado.</li></ul></li><li><strong>Contestación y anuncio de prueba (término de 7 a 10 días):</strong><ul><li>El sumariado dispone de un término legal (establecido en la reglamentación sectorial y la norma técnica del MDT) para presentar sus descargos por escrito, señalar domicilio procesal/correo electrónico, y anunciar y adjuntar todas las pruebas de las que se crea asistido (CRE, art. 76.7.h).</li></ul></li><li><strong>Etapa probatoria y audiencia de sumario:</strong><ul><li>Evacuación de las pruebas testimoniales, documentales y periciales actuadas bajo los principios de contradicción e inmediación. La UATH fijará día y hora para la Audiencia Oral de Descargos (cuando la norma técnica especial del sector lo prevea).</li></ul></li><li><strong>Dictamen de la UATH y resolución definitiva:</strong><ul><li>Concluida la etapa probatoria, la UATH emite su <em>Dictamen o Informe de Recomendación</em> (acto de simple administración) en el término de tres (3) días.</li><li>La Autoridad Nominadora expide la <em>Resolución Sancionatoria o de Absolución</em> (Acto Administrativo) dentro del término legal normado (LOSEP, art. 92).</li></ul></li></ul><div class="control" data-control="sumario::0" role="group" aria-label="Pregunta de control de lectura"></div><h2>b · Caducidad del sumario</h2><h4>B. Caducidad del Sumario Administrativo</h4><p>Conforme a la jurisprudencia vinculante y al COA, el sumario administrativo disciplinario caduca indefectiblemente en el plazo de noventa (90) días (o sesenta días según la regulación específica aplicable) contados desde la notificación del auto de inicio hasta la notificación efectiva de la resolución sancionatoria. Operada la caducidad, la autoridad pierde la competencia y el expediente debe ser archivado de oficio o a petición de parte (COA, 2017, art. 213; Moreta, 2020).</p><div class="control" data-control="sumario::1" role="group" aria-label="Pregunta de control de lectura"></div><aside class="conexion"><span class="rotulo">Conexión integradora</span><span class="tit">2.4 Sumario administrativo</span><p><strong>Filosofía del Derecho I y II:</strong> El régimen disciplinario expresa el ius puniendi del Estado: rigen tipicidad, proporcionalidad y non bis in idem. Sancionar sin norma previa que describa la falta es tan ilegítimo como condenar sin ley penal.</p><p><strong>Derecho Mercantil:</strong> Contrastar la destitución por sumario (LOSEP) con la terminación de la relación laboral privada (Código del Trabajo) ayuda a entender por qué en el sector público el debido proceso es condición de validez del despido.</p><p><strong>Derecho Internacional:</strong> En López Mendoza vs. Venezuela (Corte IDH, 2011) se exigió motivación y garantías procesales a una sanción administrativa de inhabilitación, estándar aplicable a cualquier sanción que restrinja derechos.</p><p class="transferencia"><b>Pregunta de transferencia</b><em>¿Qué tres garantías revisarías primero en el expediente antes de contestar el sumario?</em></p></aside>
+</div>
+</section>
+<section class="seccion" id="contencioso" role="tabpanel" aria-labelledby="tab-contencioso" tabindex="0" hidden>
+  <p class="marca-seccion">CONTENCIOSO</p>
+  <p class="antetitulo">Capítulo V · Subtemas 2.5.1 y 2.5.2</p>
+  <p class="titular">Procesos en la vía Contencioso Administrativa</p>
+  <p class="entradilla">Lea cada apartado del Instrumento de Estudio del Bloque II y responda la pregunta de control que lo cierra. Una sola respuesta por pregunta: queda registrada y no se puede cambiar.<a class="instrumento" href="../contenido-b2/" target="_blank" rel="noopener">Abrir el instrumento completo en otra pestaña →</a></p>
+  <p class="firma"><b>Abg. Carlos Eduardo Chica-Villacís, Mgs.</b>
+  <span class="rol">Docente autor · Universidad Católica de Cuenca</span></p>
+<div class="cuerpo">
+<p>Cuando la vía administrativa agota sus recursos (o el administrado decide acudir directamente a la vía judicial jurisdiccional en virtud del art. 173 de la CRE), el litigio se traslada a los Tribunales Distritales de lo Contencioso Administrativo. Estos órganos juzgan la legalidad y legitimidad de la actuación estatal mediante el <em>procedimiento ordinario</em> del COGEP (art. 289 y 300).</p><h2>a · Recurso subjetivo o Acción de Plena Jurisdicción</h2><h3 class="articulo" id="art-2-5-1"><span class="n">Artículo 2.5.1</span>Recurso subjetivo o Acción de Plena Jurisdicción</h3><p>Aunque doctrinariamente se le ha denominado "recurso", procesalmente en el ordenamiento ecuatoriano se configura como una Acción Subjetiva o de Plena Jurisdicción (COGEP, 2015, art. 306.1; Castañeda, 2021).</p><h4>Requisitos y operatividad litigiosa</h4><ul><li><strong>Objeto de la Acción:</strong> Tutelar un derecho subjetivo individual vulnerado por un acto administrativo de alcance particular. Pretende no solo la declaratoria de nulidad del acto, sino el restablecimiento del derecho violado y la reparación integral de los perjuicios patrimoniales y extrapatrimoniales causados por el Estado (COGEP, art. 300).</li><li><strong>Término de caducidad extrínseco:</strong> Debe interponerse obligatoriamente dentro del término de noventa (90) días contados desde el día siguiente a la notificación del acto administrativo primigenio o de la resolución desestimatoria del recurso de apelación (COGEP, art. 306.1). <em>Transcurridos los 90 días, la acción caduca y el acto adquiere firmeza inimpugnable.</em></li><li><strong>Carga de la prueba en sede judicial:</strong> Corresponde al actor demostrar los hechos constitutivos de su demanda y las vulneraciones al debido proceso; sin embargo, en virtud de la presunción de lesividad o la naturaleza del derecho controvertido, la institución pública demandada debe probar la legalidad de los supuestos fácticos que fundamentaron la sanción o el acto (COGEP, art. 169).</li></ul><h4>Cuestión de Práctica: Reparación Integral por Destitución Ilegal</h4><p>Conforme a la Sentencia 2006-18-EP/24 de la Corte Constitucional, cuando el Tribunal declara la nulidad de una destitución en una Acción Subjetiva, la sentencia debe ordenar acumulativamente:</p><ul><li>El reintegro inmediato del servidor público a su puesto de trabajo o a uno de equivalente categoría.</li><li>El pago retroactivo de todas las remuneraciones, beneficios de ley y aportaciones al IESS dejados de percibir durante el periodo de separación ilegítima.</li></ul><div class="control" data-control="contencioso::0" role="group" aria-label="Pregunta de control de lectura"></div><h2>b · Juicio de ejecución</h2><h3 class="articulo" id="art-2-5-2"><span class="n">Artículo 2.5.2</span>Juicio de ejecución</h3><p>El proceso de ejecución en el ámbito administrativo ecuatoriano presenta una doble dimensión operativa que el abogado debe dominar según la posición procesal que ocupe (actor o ejecutado):</p><h4>A. Ejecución de Títulos y Sentencias Judiciales en contra del Estado (COGEP, arts. 363 y 364)</h4><p>Cuando el administrado obtiene una sentencia favorable que condena a una institución pública al pago de una suma de dinero o al cumplimiento de una obligación de hacer (ej. reintegro laboral), y la entidad se niega a cumplir voluntariamente:</p><ul><li>Título de Ejecución: La sentencia ejecutoriada dictada por el Tribunal Contencioso Administrativo (COGEP, art. 363.1).</li><li>Trámite de Ejecución Judicial: El vencedor interpone la <em>solicitud de ejecución</em> ante el mismo Tribunal de origen. El juez de ejecución requiere a la institución pública el cumplimiento dentro del término de cinco (5) días.</li><li>Mecanismos de Apremio Patrimonial: En caso de renuencia, el Tribunal puede ordenar la retención de cuentas institucionales (con excepción de las asignaciones presupuestarias protegidas para servicios esenciales) y remitir el expediente a la Fiscalía por el delito de incumplimiento de decisiones legítimas de autoridad competente (Código Orgánico Integral Penal [COIP], art. 282).</li></ul><h4>B. Procedimiento de Ejecución Coactiva ejercido por el Estado (COA, arts. 261 - 330)</h4><p>Es la facultad extraordinaria que posee la Administración Pública para cobrar directamente las acreencias, multas y títulos de crédito a su favor, sin acudir a los jueces ordinarios (autotutela ejecutiva).</p><p>Fases procesales:</p><ol class="lista"><li><em>Orden de Cobro y Título de Crédito</em> (COA, art. 267).</li><li><em>Auto de Pago:</em> Dispone el pago de la deuda en el término de tres (3) días bajo prevención de embargo.</li><li><em>Dictación de medidas cautelares:</em> secuestro, embargo de bienes y prohibición de enajenar (COA, art. 281).</li></ol><p>Estrategia defensiva del particular (Excepciones a la Coactiva, COA, art. 272):</p><p>El ejecutado puede interponer una demanda de Excepciones a la Coactiva ante el Tribunal Contencioso Administrativo en el término de veinte (20) días desde la notificación del auto de pago, alegando causales como:</p><ul><li>Extinción de la deuda (pago, prescripción, remisión).</li><li>Inexistencia del título de crédito o falsedad de este.</li><li>Falta de legitimación pasiva del ejecutado.</li><li>Estar pendiente un recurso de apelación incoado oportunamente.</li></ul><h4>Cuadro técnico comparativo: vías procesales y tiempos críticos</h4><div class="cuadro"><table><tr><th>Mecanismo Jurídico</th><th>Órgano Competente</th><th>Término / Plazo de Caducidad</th><th>Objeto Principal</th></tr><tr><td>Sumario Administrativo</td><td>UATH / Autoridad Nominadora (Interno)</td><td>1 mes (Prescripción) / 90 días (Caducidad del sumario)</td><td>Potestad disciplinaria y destitución de servidores públicos.</td></tr><tr><td>Acción Subjetiva (COGEP)</td><td>Tribunal Distrital Contencioso Administrativo</td><td>90 días desde notificación del acto</td><td>Anulación del acto y restauración de derechos individuales + reparación.</td></tr><tr><td>Excepciones a la Coactiva (COA)</td><td>Tribunal Distrital Contencioso Administrativo</td><td>20 días desde notificación del Auto de Pago</td><td>Suspender y anular el cobro compulsivo e ilegítimo de la Administración.</td></tr></table></div><aside class="ejemplo taller"><span class="rotulo">Taller de Litigio · Caso Práctico &quot;En Acción&quot;</span><p>Evalúe el siguiente caso y elabore la estrategia procesal en la demanda contencioso-administrativa.</p><p>Caso Fáctico: Carlos Pérez, servidor público con nombramiento permanente en un Ministerio, es notificado el 15 de enero de 2026 con un Auto de Inicio de Sumario Administrativo por una supuesta falta grave ocurrida en enero de 2024. La UATH recibió la denuncia formal el 10 de noviembre de 2025. El procedimiento finalizó con la resolución de destitución notificada el 20 de mayo de 2026. Carlos no presentó recurso de apelación interno y acude a su despacho el 10 de junio de 2026.</p><h5>Checklist de análisis litigioso profesional</h5><ul><li>Vicio de prescripción en el sumario: La UATH conoció la denuncia el 10 de noviembre de 2025 y el auto de inicio se emitió el 15 de enero de 2026 (transcurrieron más de 30 días / 1 mes). La acción disciplinaria estaba prescrita (LOSEP, art. 92).</li><li>Vicio de caducidad de la instancia sancionadora: Desde la notificación del auto de inicio (15 de enero de 2026) hasta la resolución (20 de mayo de 2026) transcurrieron más de 120 días (superando el límite de 90 días legalmente estipulado en el COA/LOSEP). El sumario caducó.</li><li>Acción judicial para interponer: Demandar mediante Acción Subjetiva o de Plena Jurisdicción (COGEP, art. 306.1) ante el Tribunal Contencioso Administrativo dentro del término de 90 días (se encuentra holgadamente a tiempo, pues fue notificado el 20 de mayo de 2026).</li><li><strong>Pretensiones de la Demanda:</strong><ul><li>Declaratoria de nulidad absoluta de la Resolución de Destitución por haber sido dictada sobre un procedimiento extinguido por prescripción y caducidad (COA, art. 105.4).</li><li>Reintegro inmediato al puesto de trabajo y pago de todas las remuneraciones y aportaciones al IESS dejadas de percibir desde la destitución.</li></ul></li></ul></aside><figure class="esquema"><div class="esq flujo"><p class="esq-tit">Prescripción, caducidad y término para demandar</p><div class="esq-fila" style="--n:4"><div class="esq-nodo"><b>10/11/2025</b><span>La UATH recibe la denuncia.</span></div><div class="esq-nodo"><b>15/01/2026</b><span>Auto de inicio: pasó más de un mes; la acción estaba prescrita.</span></div><div class="esq-nodo"><b>20/05/2026</b><span>Destitución: más de 90 días desde el inicio; el sumario caducó.</span></div><div class="esq-nodo"><b>10/06/2026</b><span>Acude al despacho: dentro de los 90 días de la acción subjetiva.</span></div></div></div><figcaption>Figura 3. Línea de tiempo del caso Carlos Pérez. Elaboración propia.</figcaption></figure><div class="control" data-control="contencioso::1" role="group" aria-label="Pregunta de control de lectura"></div><aside class="conexion"><span class="rotulo">Conexión integradora</span><span class="tit">2.5 Vía contencioso administrativa</span><p><strong>Filosofía del Derecho II:</strong> La tutela judicial efectiva (art. 75 CRE) no termina con la sentencia: sin ejecución, el derecho reconocido queda en el papel. El juicio de ejecución es la prueba de fuego de la eficacia del Derecho.</p><p><strong>Derecho Mercantil:</strong> Las controversias de contratos administrativos se tramitan ante los tribunales distritales de lo contencioso administrativo (COGEP), con plazos y reglas propios que el abogado de empresas debe dominar.</p><p><strong>Derecho Internacional:</strong> El art. 25 de la Convención Americana garantiza un recurso judicial efectivo, y en Acevedo Jaramillo y otros vs. Perú (Corte IDH, 2006) se afirmó que el incumplimiento de sentencias internas vulnera ese derecho.</p><p class="transferencia"><b>Pregunta de transferencia</b><em>Si la entidad no paga lo ordenado en la sentencia de plena jurisdicción, ¿qué pides y ante quién?</em></p></aside>
+</div>
+</section>
+
+<div class="avance">
+  <span class="etiqueta">Su avance y su nota</span>
+  <div class="barra"><i></i></div>
+  <p class="cifras"></p>
+  <ol><li></li><li></li><li></li><li></li><li></li></ol>
+  <div class="constancia"></div>
+</div>
+</div>
+<div id="hoja-constancia" aria-hidden="true"></div>
+<script>
+var nivel = 0;
+function escala(d){
+  nivel = d === 0 ? 0 : Math.max(-1, Math.min(4, nivel + d));
+  document.documentElement.style.setProperty('--escala', (1 + nivel * 0.12).toFixed(2));
+}
+var css = document.createElement('style');
+css.textContent = '.unacol .cuerpo{column-count:1;column-rule:none}';
+document.head.appendChild(css);
+
+(function(){
+  var tabs = Array.prototype.slice.call(document.querySelectorAll('[role="tab"]'));
+  var paneles = tabs.map(function(t){ return document.getElementById(t.getAttribute('aria-controls')); });
+  if (!tabs.length) return;
+
+  function activar(i, mover, marcarUrl){
+    for (var j = 0; j < tabs.length; j++) {
+      var sel = j === i;
+      tabs[j].setAttribute('aria-selected', sel ? 'true' : 'false');
+      tabs[j].tabIndex = sel ? 0 : -1;
+      paneles[j].hidden = !sel;
+    }
+    if (mover) {
+      tabs[i].focus();
+      if (tabs[i].scrollIntoView) tabs[i].scrollIntoView({block:'nearest', inline:'nearest'});
+    }
+    // Abierto con file:// hay navegadores que rechazan replaceState. Si
+    // fallara sin proteger, la excepcion cortaria el manejador y las
+    // pestanas dejarian de responder: la navegacion importa mas que la URL.
+    if (marcarUrl && window.history && history.replaceState) {
+      try { history.replaceState(null, '', '#' + paneles[i].id); } catch (e) {}
+    }
+  }
+
+  for (var k = 0; k < tabs.length; k++) {
+    (function(i){
+      tabs[i].addEventListener('click', function(){
+        activar(i, false, true);
+        window.scrollTo(0, 0);
+      });
+      tabs[i].addEventListener('keydown', function(e){
+        var d = e.key === 'ArrowLeft' ? -1 : (e.key === 'ArrowRight' ? 1 : 0);
+        if (d) { e.preventDefault(); activar((i + d + tabs.length) % tabs.length, true, true); }
+        else if (e.key === 'Home') { e.preventDefault(); activar(0, true, true); }
+        else if (e.key === 'End') { e.preventDefault(); activar(tabs.length - 1, true, true); }
+      });
+    })(k);
+  }
+
+  // Enlace directo a una seccion concreta: archivo.html#ancla
+  if (location.hash) {
+    for (var m = 0; m < paneles.length; m++) {
+      if ('#' + paneles[m].id === location.hash) { activar(m, false, false); break; }
+    }
+  }
+})();
+
+/* ---------- CONTROL DE LECTURA ---------- */
+(function(){
+  var nodo = document.getElementById('datos-control');
+  if (!nodo) return;
+  var BANCO = JSON.parse(nodo.textContent);
+  var SAL = BANCO.sal;
+  /* La clave lleva version de esquema Y marca de muestra. Sin lo primero, un
+     avance guardado por una version anterior del material se cuela en la
+     nueva; sin lo segundo, probar la demostracion contamina el avance real de
+     la tarea. Ambas cosas ya pasaron una vez. */
+  var CLAVE = 'control-lectura::' + BANCO.bloque + '::pjca-v1'
+            + (BANCO.muestra ? '::muestra' : '');
+  var TOPE = BANCO.nota_maxima;
+  /* Una lectura formativa declara sin_nota en el banco: no muestra nota ni
+     puntos y no emite constancia. Conserva el avance y el pase. */
+  var SIN_NOTA = !!BANCO.sin_nota;
+  /* ---------- redondeo de la nota (regla tomada de Derecho Mercantil) ----------
+     El docente califica en medios puntos y la nota informada sube SIEMPRE al
+     medio punto inmediato superior: 12,10 se informa 12,5 y 14,23 se informa
+     14,5. Nunca baja, y nunca pasa del tope. El epsilon evita que un 14,5
+     exacto, guardado como 14,499999 por la aritmetica de coma flotante, suba
+     a 15. */
+  function mediaPuntoArriba(n){
+    var r = Math.ceil(n * 2 - 1e-9) / 2;
+    if (r < 0) r = 0;
+    return Math.min(TOPE, r);
+  }
+  /* Para mostrarla: sin ceros de relleno. 14,5 y 14, no 14,50 ni 14,00. */
+  function fmtNota(n){
+    return String(Math.round(n * 2) / 2);
+  }
+
+  var PUNTOS_SECCION = BANCO.puntos_seccion; // 1 por seccion
+
+  function djb2(s){
+    var h = 5381;
+    for (var i = 0; i < s.length; i++) h = ((h * 33) + s.charCodeAt(i)) >>> 0;
+    return h;
+  }
+  function b36(n){ return n.toString(36).toUpperCase(); }
+
+  function normNombre(s){
+    return (s || '').normalize('NFD').replace(/[̀-ͯ]/g, '')
+      .replace(/\s+/g, ' ').trim().toUpperCase();
+  }
+  function soloDigitos(s){ return (s || '').replace(/\D/g, ''); }
+
+  /* Validacion de cedula ecuatoriana. Importa mas de lo que parece: el ultimo
+     digito decide que banco de preguntas le toca, asi que un error de tecleo
+     no solo ensucia el registro, tambien cambia el cuestionario. */
+  function cedulaValida(c){
+    c = soloDigitos(c);
+    if (c.length !== 10) return false;
+    var prov = parseInt(c.slice(0, 2), 10);
+    if (!((prov >= 1 && prov <= 24) || prov === 30)) return false;
+    if (parseInt(c[2], 10) > 5) return false;
+    var suma = 0;
+    for (var i = 0; i < 9; i++) {
+      var d = parseInt(c[i], 10) * (i % 2 === 0 ? 2 : 1);
+      if (d > 9) d -= 9;
+      suma += d;
+    }
+    var ver = (10 - (suma % 10)) % 10;
+    return ver === parseInt(c[9], 10);
+  }
+  function grupoDe(c){
+    return (parseInt(soloDigitos(c).slice(-1), 10) % 2 === 0) ? 'pares' : 'impares';
+  }
+
+  var TOTAL_AP = 0;
+  for (var s = 0; s < BANCO.secciones.length; s++) TOTAL_AP += BANCO.secciones[s].apartados.length;
+
+  /* ---------- estado ---------- */
+  var estado = cargar();
+  function vacio(){ return { nombre:'', cedula:'', respuestas:{}, inicio:0, ultima:0 }; }
+
+  /* Un avance guardado por una version anterior del material puede tener otra
+     forma: la primera version repartia las preguntas por nombre y ni siquiera
+     pedia cedula. Si ese estado se acepta tal cual, la pagina ve que ya hay
+     respuestas, bloquea el campo de la cedula —que esta vacio— y el estudiante
+     no puede empezar. Por eso se valida la forma antes de aceptarlo, y ante la
+     duda se descarta: perder un avance de prueba es molesto, quedarse sin
+     poder escribir la cedula es un callejon sin salida. */
+  function coherente(st){
+    if (!st || typeof st !== 'object') return false;
+    if (!st.respuestas || typeof st.respuestas !== 'object') return false;
+    var hay = Object.keys(st.respuestas).length > 0;
+    if (hay && !cedulaValida(st.cedula)) return false;
+    return true;
+  }
+  function cargar(){
+    try {
+      var c = localStorage.getItem(CLAVE);
+      if (c) {
+        var st = JSON.parse(c);
+        if (coherente(st)) return st;
+        localStorage.removeItem(CLAVE);
+      }
+    } catch (e) {}
+    return vacio();
+  }
+  function guardar(){
+    estado.ultima = Date.now();
+    try { localStorage.setItem(CLAVE, JSON.stringify(estado)); } catch (e) {}
+  }
+  function identificado(){
+    return normNombre(estado.nombre).length > 2 && cedulaValida(estado.cedula);
+  }
+
+  function pregunta(clave){
+    var ap = BANCO.indice[clave];
+    if (!ap) return null;
+    return ap.grupos[grupoDe(estado.cedula)];
+  }
+  function acerto(clave){
+    var d = estado.respuestas[clave];
+    if (d === undefined) return false;
+    var p = pregunta(clave);
+    return !!p && djb2(SAL + clave + grupoDe(estado.cedula) + p.o[d]) === p.h;
+  }
+
+  /* ---------- nota ----------
+     Cada seccion vale PUNTOS_SECCION, repartido a partes iguales entre sus
+     apartados. La suma de las secciones da exactamente la nota maxima, de
+     modo que no hay margen: ninguna seccion es opcional. La nota informada
+     se redondea al medio punto superior. */
+  function notaPorSeccion(){
+    return BANCO.secciones.map(function(sec){
+      var n = sec.apartados.length, bien = 0, hechos = 0;
+      for (var a = 0; a < n; a++) {
+        var k = sec.apartados[a].id;
+        if (estado.respuestas[k] !== undefined) hechos++;
+        if (acerto(k)) bien++;
+      }
+      return { pestana: sec.pestana, total: n, hechos: hechos, aciertos: bien,
+               puntos: n ? (bien * PUNTOS_SECCION / n) : 0 };
+    });
+  }
+  function resumen(){
+    var por = notaPorSeccion(), bruto = 0, bien = 0, hechos = 0;
+    for (var i = 0; i < por.length; i++) {
+      bruto += por[i].puntos; bien += por[i].aciertos; hechos += por[i].hechos;
+    }
+    return { por: por, bruto: bruto, nota: mediaPuntoArriba(bruto),
+             aciertos: bien, hechos: hechos, completo: hechos === TOTAL_AP && TOTAL_AP > 0 };
+  }
+
+  /* ---------- identificacion ---------- */
+  var campoN = document.getElementById('nombre-estudiante');
+  var campoC = document.getElementById('cedula-estudiante');
+  var avisoC = document.getElementById('aviso-cedula');
+
+  /* La cedula se fija cuando ya se ha respondido CON ella. Nunca se bloquea un
+     campo vacio: dejaria al estudiante sin poder empezar, sin entender por que
+     y sin salida. */
+  function bloquearIdentidad(){
+    var fijar = Object.keys(estado.respuestas).length > 0 && cedulaValida(estado.cedula);
+    if (campoC) campoC.readOnly = fijar;
+    var nota = document.getElementById('identidad-fijada');
+    if (nota) nota.hidden = !fijar;
+  }
+
+  function revisarCedula(){
+    var c = soloDigitos(campoC.value);
+    campoC.value = c;
+    if (!c) { avisoC.textContent = ''; return false; }
+    if (!cedulaValida(c)) {
+      avisoC.textContent = 'Esa cédula no es válida. Revísela: el último dígito no cuadra.';
+      return false;
+    }
+    avisoC.textContent = 'Cédula correcta. Le corresponde el cuestionario de cédulas '
+      + grupoDe(c) + '.';
+    return true;
+  }
+
+  if (campoN) {
+    campoN.value = estado.nombre || '';
+    campoN.addEventListener('input', function(){ estado.nombre = campoN.value; guardar(); pintarTodo(); });
+  }
+  if (campoC) {
+    campoC.value = estado.cedula || '';
+    campoC.addEventListener('input', function(){
+      var antes = estado.cedula;
+      var ahora = soloDigitos(campoC.value);
+      var hay = Object.keys(estado.respuestas).length;
+      // Cambiar la cedula cambia el banco de preguntas: lo respondido dejaria
+      // de corresponder. Se avisa antes de borrar nada.
+      if (hay && antes && grupoDe(ahora) !== grupoDe(antes)) {
+        if (!confirm('Cambiar la cédula a otro grupo (par/impar) cambia su cuestionario '
+            + 'y reinicia las ' + hay + ' respuestas ya registradas. ¿Continuar?')) {
+          campoC.value = antes; return;
+        }
+        estado.respuestas = {};
+      }
+      estado.cedula = ahora;
+      if (!estado.inicio) estado.inicio = Date.now();
+      revisarCedula(); guardar(); pintarTodo();
+    });
+    revisarCedula();
+  }
+
+  /* ---------- preguntas ---------- */
+  function pintarControl(caja){
+    var clave = caja.getAttribute('data-control');
+    if (!BANCO.indice[clave]) return;
+
+    if (!identificado()) {
+      caja.innerHTML = '<span class="etiqueta">Control de lectura</span>'
+        + '<p class="pide-nombre">Escriba su nombre y su cédula al principio del '
+        + 'documento para activar las preguntas.</p>';
+      return;
+    }
+
+    var p = pregunta(clave), dada = estado.respuestas[clave];
+    var html = '<span class="etiqueta">Control de lectura</span>'
+      + '<p class="enunciado">' + p.e + '</p><ul>';
+    for (var i = 0; i < p.o.length; i++) {
+      var cl = 'opcion';
+      if (dada !== undefined) {
+        if (djb2(SAL + clave + grupoDe(estado.cedula) + p.o[i]) === p.h) cl += ' acierto';
+        else if (i === dada) cl += ' fallo';
+      }
+      html += '<li><button type="button" class="' + cl + '" data-i="' + i + '"'
+        + (dada !== undefined ? ' disabled' : '') + '>' + p.o[i] + '</button></li>';
+    }
+    html += '</ul>';
+    if (dada !== undefined) {
+      html += '<p class="respuesta"><b>' + (acerto(clave) ? 'Correcto.' : 'No es esa.')
+        + '</b> Queda registrado. No se puede cambiar.</p>';
+    }
+    caja.innerHTML = html;
+
+    if (dada === undefined) {
+      var bs = caja.querySelectorAll('button.opcion');
+      for (var b = 0; b < bs.length; b++) {
+        bs[b].addEventListener('click', function(){
+          estado.respuestas[clave] = parseInt(this.getAttribute('data-i'), 10);
+          if (!estado.inicio) estado.inicio = Date.now();
+          guardar(); pintarControl(caja); pintarAvance(); avisarSiCierraSeccion();
+        });
+      }
+    }
+  }
+
+  /* ---------- avance ---------- */
+  function minutos(){
+    if (!estado.inicio) return 0;
+    return Math.max(0, Math.round(((estado.ultima || Date.now()) - estado.inicio) / 60000));
+  }
+
+  function pintarAvance(){
+    var r = resumen();
+    var pct = TOTAL_AP ? Math.round(r.hechos * 100 / TOTAL_AP) : 0;
+    var barra = document.querySelector('.avance .barra i');
+    if (barra) barra.style.width = pct + '%';
+    var cifras = document.querySelector('.avance .cifras');
+    if (cifras) {
+      cifras.textContent = r.hechos + ' de ' + TOTAL_AP + ' apartados (' + pct + ' %)'
+        + (SIN_NOTA ? '  ·  lectura no calificada'
+                    : '  ·  nota provisional ' + fmtNota(r.nota) + ' / ' + TOPE);
+    }
+    var lista = document.querySelector('.avance ol');
+    if (lista) {
+      var lis = lista.querySelectorAll('li');
+      for (var i = 0; i < r.por.length && i < lis.length; i++) {
+        var s = r.por[i];
+        lis[i].className = (s.hechos === s.total && s.total) ? 'completa' : '';
+        lis[i].textContent = s.pestana + ' — ' + s.hechos + '/' + s.total
+          + (s.hechos === s.total && s.total && !SIN_NOTA ? '  ·  ' + s.puntos.toFixed(2) + ' pt' : '');
+      }
+    }
+    bloquearIdentidad();
+    pintarConstancia(r);
+  }
+
+  /* ---------- constancia ---------- */
+  function codigo(r){
+    var cuerpo = [
+      BANCO.muestra ? 'MUESTRA' : BANCO.bloque,
+      soloDigitos(estado.cedula),
+      normNombre(estado.nombre),
+      r.hechos + '/' + TOTAL_AP,
+      r.aciertos + 'A',
+      r.nota.toFixed(2) + 'N',
+      minutos() + 'M',
+      new Date().toISOString().slice(0, 16).replace('T', ' ')
+    ].join('|');
+    return cuerpo + '|' + b36(djb2(SAL + cuerpo));
+  }
+
+  function pintarConstancia(r){
+    var caja = document.querySelector('.constancia');
+    if (!caja) return;
+    // El respaldo se ofrece SIEMPRE, completa la tarea o no: el riesgo de
+    // perder el avance no desaparece al terminar, y quien acaba de noche
+    // puede querer guardarlo antes de generar el PDF al día siguiente.
+    var respaldoHtml = '<div class="acciones"><button type="button" class="respaldo">'
+      + 'Copiar mi pase de avance</button></div>'
+      + '<p class="aun-no" id="pista-respaldo"></p>';
+    function engancharRespaldo(){
+      var br = caja.querySelector('.respaldo');
+      if (br) br.addEventListener('click', function(){ copiarRespaldo(this); });
+    }
+    if (SIN_NOTA) {
+      caja.innerHTML = '<p class="aun-no">Su avance queda guardado en este navegador. '
+        + 'Este bloque no emite constancia ni suma puntos: lo que aquí comprueba se le '
+        + 'preguntará en el caso Harvard y en su sustentación.</p>' + respaldoHtml;
+      engancharRespaldo();
+      return;
+    }
+    if (!r.completo) {
+      var faltan = TOTAL_AP - r.hechos;
+      caja.innerHTML = '<p class="aun-no">Su avance queda guardado en este navegador; '
+        + 'puede continuar otro día. La constancia con su nota se emite cuando haya '
+        + 'respondido los ' + TOTAL_AP + ' apartados de las ' + BANCO.secciones.length
+        + ' secciones. <b>Faltan ' + faltan + '.</b></p>' + respaldoHtml;
+      engancharRespaldo();
+      return;
+    }
+    caja.innerHTML =
+        '<p class="instruccion">Ha completado la lectura. Pulse el botón para '
+      + 'descargar su constancia en PDF. Ese archivo es el que debe subir a la '
+      + 'tarea del aula virtual.</p>'
+      + '<div class="acciones">'
+      + '  <button type="button" class="descargar">Descargar mi constancia en PDF</button>'
+      + '  <button type="button" class="imprimir">Imprimir o guardar como PDF</button>'
+      + '  <button type="button" class="copiar">Copiar solo el código</button>'
+      + '</div>'
+      + '<p class="aun-no">Si el botón no descarga nada —ocurre en la aplicación de '
+      + 'Moodle y en el navegador interno de WhatsApp o Facebook—, abra esta página en '
+      + 'Chrome, Safari o Edge. Si al cambiar de navegador no ve su avance, pegue allí '
+      + 'su pase de avance en «Continuar en otro dispositivo».</p>'
+      + '<textarea readonly aria-label="Código de validación"></textarea>'
+      + respaldoHtml;
+    engancharRespaldo();
+    var area = caja.querySelector('textarea');
+    area.value = codigo(r);
+    caja.querySelector('.copiar').addEventListener('click', function(){
+      area.select();
+      var ok = false;
+      try { ok = document.execCommand('copy'); } catch (e) {}
+      if (!ok && navigator.clipboard) navigator.clipboard.writeText(area.value);
+      var b = this; b.textContent = 'Copiado';
+      setTimeout(function(){ b.textContent = 'Copiar solo el código'; }, 2000);
+    });
+    caja.querySelector('.descargar').addEventListener('click', function(){ descargarConstancia(r, this); });
+    caja.querySelector('.imprimir').addEventListener('click', function(){ imprimirConstancia(r); });
+  }
+
+  /* ---------- pase de avance ----------
+     El navegador guarda el avance por dominio, por navegador y por aparato.
+     Un estudiante que responde dos secciones en el laboratorio y sigue en su
+     telefono no encuentra nada, y lo mismo si limpia los datos de navegacion.
+     En una tarea que dura semanas eso no es un caso raro: es lo normal.
+
+     De ahi que el pase no sea una salida de emergencia sino el mecanismo de
+     continuidad. Se codifica compacto —una letra por respuesta— para que
+     quepa en un mensaje y se pueda pegar desde el movil sin pelearse con el
+     portapapeles. */
+  function ordenApartados(){
+    var lista = [];
+    for (var s = 0; s < BANCO.secciones.length; s++) {
+      var ap = BANCO.secciones[s].apartados;
+      for (var a = 0; a < ap.length; a++) lista.push(ap[a].id);
+    }
+    return lista;
+  }
+
+  function serializar(){
+    var orden = ordenApartados(), respuestas = '';
+    for (var i = 0; i < orden.length; i++) {
+      var v = estado.respuestas[orden[i]];
+      respuestas += (v === undefined) ? '-' : String(v);
+    }
+    var cuerpo = ['PASE', BANCO.bloque, soloDigitos(estado.cedula),
+                  normNombre(estado.nombre), respuestas,
+                  Math.round((estado.inicio || Date.now()) / 60000)].join('|');
+    return cuerpo + '|' + b36(djb2(SAL + cuerpo));
+  }
+
+  function deserializar(texto){
+    var p = String(texto || '').trim().split('|');
+    if (p.length !== 7 || p[0] !== 'PASE') return null;
+    if (p[1] !== BANCO.bloque) return null;          // pase de otro bloque
+    var cuerpo = p.slice(0, 6).join('|');
+    if (b36(djb2(SAL + cuerpo)) !== p[6]) return null; // copiado a medias o retocado
+    var orden = ordenApartados(), marcas = p[4];
+    if (marcas.length !== orden.length) return null;   // pase de otra version
+    var resp = {};
+    for (var i = 0; i < orden.length; i++) {
+      if (marcas[i] !== '-') resp[orden[i]] = parseInt(marcas[i], 10);
+    }
+    return { nombre: p[3], cedula: p[2], respuestas: resp,
+             inicio: parseInt(p[5], 10) * 60000, ultima: Date.now() };
+  }
+
+  function alPortapapeles(texto){
+    var ta = document.createElement('textarea');
+    ta.value = texto;
+    ta.style.position = 'fixed'; ta.style.opacity = '0';
+    document.body.appendChild(ta);
+    ta.select(); ta.setSelectionRange(0, texto.length);
+    var ok = false;
+    try { ok = document.execCommand('copy'); } catch (e) {}
+    if (!ok && navigator.clipboard) navigator.clipboard.writeText(texto);
+    document.body.removeChild(ta);
+  }
+
+  function copiarRespaldo(boton){
+    var texto = serializar();
+    alPortapapeles(texto);
+    boton.textContent = 'Pase copiado';
+    var pista = document.getElementById('pista-respaldo');
+    if (pista) {
+      pista.innerHTML = 'Péguelo donde pueda recuperarlo: un mensaje a usted mismo, '
+        + 'una nota del teléfono o el borrador de la tarea en el aula virtual. Si '
+        + 'continúa en otro equipo, péguelo en «Continuar en otro dispositivo», '
+        + 'al principio del documento.<br><code class="pase">' + texto + '</code>';
+    }
+    setTimeout(function(){ boton.textContent = 'Copiar mi pase de avance'; }, 2500);
+  }
+
+  /* ---------- empezar de nuevo ----------
+     Siempre tiene que haber una salida. Un estudiante que se equivoco de
+     cedula, o que hereda un avance de otra persona en un equipo compartido,
+     no puede quedarse sin manera de arrancar. */
+  var botonReinicio = document.getElementById('reiniciar-control');
+  if (botonReinicio) {
+    botonReinicio.addEventListener('click', function(){
+      var hay = Object.keys(estado.respuestas).length;
+      if (hay && !confirm('Se borrarán las ' + hay + ' respuestas registradas en este '
+          + 'navegador y volverá a empezar de cero. Esta acción no se puede deshacer. '
+          + '¿Continuar?')) return;
+      estado = vacio();
+      try { localStorage.removeItem(CLAVE); } catch (e) {}
+      if (campoN) campoN.value = '';
+      if (campoC) { campoC.value = ''; campoC.readOnly = false; }
+      if (avisoC) avisoC.textContent = '';
+      pintarTodo();
+    });
+  }
+
+  /* ---------- continuar en otro dispositivo ---------- */
+  var campoR = document.getElementById('restaurar-avance');
+  if (campoR) {
+    campoR.addEventListener('change', function(){
+      var v = campoR.value.trim();
+      var avisoR = document.getElementById('aviso-restaurar');
+      if (!v) return;
+      var st = deserializar(v);
+      if (!st) {
+        avisoR.textContent = 'Ese pase no se pudo leer. Cópielo entero, desde la '
+          + 'palabra PASE hasta el último carácter, sin espacios ni saltos de línea '
+          + 'en medio.';
+        return;
+      }
+      var tenia = Object.keys(estado.respuestas).length;
+      var trae = Object.keys(st.respuestas).length;
+      // Pegar un pase mas atrasado que lo ya registrado borraria trabajo hecho.
+      if (tenia > trae && !confirm('En este navegador ya hay ' + tenia + ' respuestas y '
+          + 'el pase trae ' + trae + '. Si continúa, se quedará con las del pase y '
+          + 'perderá las otras. ¿Continuar?')) { campoR.value = ''; return; }
+      estado = st; guardar();
+      if (campoN) campoN.value = estado.nombre || '';
+      if (campoC) campoC.value = estado.cedula || '';
+      revisarCedula(); pintarTodo();
+      avisoR.textContent = 'Avance recuperado: ' + trae + ' respuestas de '
+        + TOTAL_AP + '. Puede seguir donde lo dejó.';
+      campoR.value = '';
+    });
+  }
+
+  /* ---------- aviso al cerrar una seccion ----------
+     El momento natural para guardar el pase es al terminar una seccion, no
+     cuando ya se ha perdido el avance. Se avisa una sola vez por seccion. */
+  var seccionesAvisadas = {};
+  function avisarSiCierraSeccion(){
+    var r = resumen();
+    for (var i = 0; i < r.por.length; i++) {
+      var s = r.por[i];
+      var id = BANCO.secciones[i].pestana;
+      if (s.total && s.hechos === s.total && !seccionesAvisadas[id] && !r.completo) {
+        seccionesAvisadas[id] = true;
+        var caja = document.querySelector('.constancia');
+        if (caja) {
+          var aviso = document.createElement('p');
+          aviso.className = 'cierre-seccion';
+          aviso.innerHTML = 'Ha terminado <b>' + id + '</b>. Si va a continuar otro día '
+            + 'o en otro equipo, copie ahora su pase de avance.';
+          caja.insertBefore(aviso, caja.firstChild);
+          try { caja.scrollIntoView({ block: 'nearest' }); } catch (e) {}
+        }
+        return;
+      }
+    }
+  }
+
+  /* ---------- contenido de la constancia ----------
+     El PDF descargado y la hoja imprimible salen los dos de aqui. */
+  function contenidoConstancia(r){
+    var d = { nota: r.nota, aciertos: r.aciertos, minutos: minutos(), por: r.por,
+              bruto: r.bruto };
+    var ahora = new Date();
+    var datos = [
+      ['Estudiante', normNombre(estado.nombre)],
+      ['Cédula', soloDigitos(estado.cedula) + '  (cuestionario de cédulas ' + grupoDe(estado.cedula) + ')'],
+      ['Emitida', ahora.toLocaleDateString('es-EC') + ' a las ' + ahora.toLocaleTimeString('es-EC')],
+      ['Tiempo de trabajo', d.minutos + ' minutos repartidos en una o varias sesiones']
+    ];
+    var filas = [];
+    if (d.por) for (var k = 0; k < d.por.length; k++) {
+      var s = d.por[k];
+      filas.push([String(k + 1), s.pestana, s.aciertos + ' / ' + s.total, s.puntos.toFixed(2)]);
+    }
+    return {
+      datos: datos, filas: filas,
+      total: ['Total', d.aciertos + ' / ' + TOTAL_AP, d.bruto === null ? '' : d.bruto.toFixed(2)],
+      nota: fmtNota(d.nota) + ' / ' + TOPE,
+      topada: (d.bruto !== null && d.bruto > TOPE)
+        ? '(' + d.bruto.toFixed(2) + ' puntos brutos, topados en ' + TOPE + ')' : '',
+      codigo: codigo(r)
+    };
+  }
+
+  /* ---------- constancia en PDF ----------
+     La constancia salia solo por el dialogo de impresion, y ese camino falla
+     justo donde mas estudiantes la piden: en el telefono. La aplicacion de
+     Moodle y los navegadores internos de WhatsApp o Facebook ignoran
+     window.print() y el boton no hacia nada; Chrome en Android no espera al
+     dialogo y la pagina se restauraba antes de que la vista previa la leyera.
+     Aqui el PDF se escribe directamente, como texto, y se descarga. */
+  function descargarConstancia(r, boton){
+    var J = window.jspdf && window.jspdf.jsPDF;
+    if (!J) {
+      alert('No se pudo cargar el generador de PDF; revise su conexión a internet. '
+          + 'Se abrirá el diálogo de impresión: elija «Guardar como PDF».');
+      imprimirConstancia(r);
+      return;
+    }
+    var c = contenidoConstancia(r);
+    var doc = new J({ unit: 'mm', format: 'a4', orientation: 'portrait' });
+    var IZQ = 20, DER = 190, ANCHO = DER - IZQ, y = 22;
+    function salto(h){ if (y + h > 282) { doc.addPage(); y = 20; } }
+    function parrafo(texto, tam, estilo, color, alto){
+      doc.setFont('helvetica', estilo); doc.setFontSize(tam); doc.setTextColor(color);
+      var ls = doc.splitTextToSize(texto, ANCHO);
+      for (var i = 0; i < ls.length; i++) { salto(alto); doc.text(ls[i], IZQ, y); y += alto; }
+    }
+
+    doc.setFont('helvetica', 'normal'); doc.setFontSize(9); doc.setTextColor(90);
+    doc.text(BANCO.institucion.toUpperCase(), 105, y, { align: 'center' }); y += 10;
+    doc.setFont('times', 'bold'); doc.setFontSize(21); doc.setTextColor(0);
+    doc.text('Constancia de lectura', 105, y, { align: 'center' }); y += 7;
+    doc.setFont('helvetica', 'normal'); doc.setFontSize(9); doc.setTextColor(70);
+    var sub = doc.splitTextToSize(BANCO.titulo + ' · ' + BANCO.membrete, ANCHO);
+    for (var a = 0; a < sub.length; a++) { doc.text(sub[a], 105, y, { align: 'center' }); y += 4.5; }
+    doc.text('Actividad autónoma — control de lectura del bloque', 105, y, { align: 'center' });
+    y += 4; doc.setDrawColor(0); doc.setLineWidth(0.4); doc.line(IZQ, y, DER, y); y += 8;
+
+    for (var b = 0; b < c.datos.length; b++) {
+      doc.setFont('helvetica', 'normal'); doc.setFontSize(9.5); doc.setTextColor(90);
+      doc.text(c.datos[b][0], IZQ, y);
+      doc.setTextColor(0);
+      var v = doc.splitTextToSize(c.datos[b][1], ANCHO - 42);
+      for (var e = 0; e < v.length; e++) { doc.text(v[e], IZQ + 42, y); y += 5; }
+      y += 1;
+    }
+    y += 4;
+
+    var COL = [IZQ, IZQ + 10, IZQ + 128, IZQ + 152];
+    function fila(celdas, negrita, fondo){
+      salto(7);
+      if (fondo) { doc.setFillColor(fondo); doc.rect(IZQ, y - 4.6, ANCHO, 6.6, 'F'); }
+      doc.setFont('helvetica', negrita ? 'bold' : 'normal'); doc.setFontSize(9.5); doc.setTextColor(0);
+      for (var i = 0; i < celdas.length; i++) {
+        var t = doc.splitTextToSize(celdas[i], (COL[i + 1] || DER) - COL[i] - 2)[0] || '';
+        doc.text(t, COL[i] + 1, y);
+      }
+      doc.setDrawColor(190); doc.setLineWidth(0.2); doc.line(IZQ, y + 2, DER, y + 2);
+      y += 6.6;
+    }
+    if (c.filas.length) {
+      fila(['#', 'Sección', 'Aciertos', 'Puntos'], true, 235);
+      for (var f = 0; f < c.filas.length; f++) fila(c.filas[f], false, null);
+      fila(['', c.total[0], c.total[1], c.total[2]], true, 246);
+    } else {
+      parrafo('Aciertos: ' + c.total[1] + '. El desglose por sección no se conservó '
+        + 'para este intento.', 9.5, 'normal', 0, 5);
+    }
+
+    y += 6; salto(20);
+    doc.setDrawColor(0); doc.setLineWidth(0.6); doc.rect(IZQ + 30, y - 6, ANCHO - 60, c.topada ? 18 : 13);
+    doc.setFont('helvetica', 'normal'); doc.setFontSize(14); doc.setTextColor(0);
+    doc.text('Nota final  ' + c.nota, 105, y + 2.5, { align: 'center' });
+    if (c.topada) {
+      doc.setFontSize(9); doc.setTextColor(90);
+      doc.text(c.topada, 105, y + 8.5, { align: 'center' });
+    }
+    y += c.topada ? 20 : 15;
+
+    parrafo('Código de validación', 9.5, 'normal', 60, 5);
+    doc.setFont('courier', 'normal'); doc.setFontSize(9.5); doc.setTextColor(0);
+    var cod = doc.splitTextToSize(c.codigo, ANCHO - 6);
+    salto(cod.length * 4.6 + 6);
+    doc.setDrawColor(140); doc.setLineWidth(0.3);
+    doc.setLineDashPattern([1.2, 1], 0);
+    doc.rect(IZQ, y - 3, ANCHO, cod.length * 4.6 + 3.5);
+    doc.setLineDashPattern([], 0);
+    for (var g = 0; g < cod.length; g++) { doc.text(cod[g], IZQ + 3, y + 1.5); y += 4.6; }
+    y += 8;
+
+    doc.setDrawColor(200); doc.setLineWidth(0.2); salto(12); doc.line(IZQ, y - 4, DER, y - 4);
+    parrafo('Este documento lo genera el propio material de lectura. El código de validación '
+      + 'permite al docente comprobar que los datos no han sido alterados.', 8.5, 'normal', 90, 4.2);
+
+    /* El PDF lleva dentro el codigo y el pase: el docente los lee soltando el
+       PDF en la mesa del docente, sin que el estudiante copie nada. */
+    doc.setProperties({ title: 'Constancia de lectura · ' + BANCO.titulo, creator: 'Aula',
+                        keywords: c.codigo + '\n' + serializar() });
+    var nombre = 'Constancia_' + BANCO.bloque + '_' + soloDigitos(estado.cedula) + '_'
+      + normNombre(estado.nombre).replace(/[^A-Z0-9]+/g, '_').replace(/^_|_$/g, '').slice(0, 40)
+      + '.pdf';
+    try {
+      doc.save(nombre);
+      if (boton) {
+        boton.textContent = 'PDF descargado';
+        setTimeout(function(){ boton.textContent = 'Descargar mi constancia en PDF'; }, 2500);
+      }
+    } catch (err) {
+      alert('Este navegador no permitió descargar el archivo. Se abrirá el diálogo de '
+          + 'impresión: elija «Guardar como PDF».');
+      imprimirConstancia(r);
+    }
+  }
+
+  /* ---------- constancia imprimible ----------
+     Queda como segundo camino, para quien prefiera el dialogo del sistema. */
+  function celdas(fila, etiqueta){
+    var h = '';
+    for (var i = 0; i < fila.length; i++) h += '<' + etiqueta + '>' + fila[i] + '</' + etiqueta + '>';
+    return '<tr>' + h + '</tr>';
+  }
+  function imprimirConstancia(r){
+    var hoja = document.getElementById('hoja-constancia');
+    if (!hoja) return;
+    var c = contenidoConstancia(r);
+    var datos = '', filas = '';
+    for (var i = 0; i < c.datos.length; i++) {
+      datos += '<tr><th>' + c.datos[i][0] + '</th><td>' + c.datos[i][1] + '</td></tr>';
+    }
+    for (var k = 0; k < c.filas.length; k++) filas += celdas(c.filas[k], 'td');
+    hoja.innerHTML =
+        '<div class="cons-carat">'
+      + '  <p class="cons-inst">' + BANCO.institucion + '</p>'
+      + '  <h1>Constancia de lectura</h1>'
+      + '  <p class="cons-sub">' + BANCO.titulo + ' · ' + BANCO.membrete + '</p>'
+      + '  <p class="cons-sub">Actividad autónoma — control de lectura del bloque</p>'
+      + '</div>'
+      + '<table class="cons-datos"><tbody>' + datos + '</tbody></table>'
+      + (c.filas.length
+          ? '<table class="cons-tabla"><thead><tr><th>#</th><th>Sección</th>'
+            + '<th>Aciertos</th><th>Puntos</th></tr></thead><tbody>' + filas + '</tbody>'
+            + '<tfoot><tr><th colspan="2">' + c.total[0] + '</th><th>' + c.total[1]
+            + '</th><th>' + c.total[2] + '</th></tr></tfoot></table>'
+          : '<p>Aciertos: ' + c.total[1] + '. El desglose por sección no se conservó '
+            + 'para este intento.</p>')
+      + '<p class="cons-nota">Nota final <b>' + c.nota + '</b>'
+      + (c.topada ? ' <span class="cons-grupo">' + c.topada + '</span>' : '') + '</p>'
+      + '<p class="cons-cod">Código de validación<br><code>' + c.codigo + '</code></p>'
+      + '<p class="cons-pie">Este documento lo genera el propio material de lectura. '
+      + 'El código de validación permite al docente comprobar que los datos no han sido '
+      + 'alterados.</p>';
+    /* La clase se retira SOLO al cerrar el dialogo. Antes se retiraba tambien a
+       los 1,5 s por si acaso, pero en Android window.print() no espera: la
+       vista previa llegaba tarde y leia el periodico entero, o una hoja en
+       blanco. Mientras la clase esta puesta la pantalla no cambia: solo afecta
+       a la impresion. */
+    document.body.classList.add('imprimiendo-constancia');
+    var limpiar = function(){
+      document.body.classList.remove('imprimiendo-constancia');
+      window.removeEventListener('afterprint', limpiar);
+    };
+    window.addEventListener('afterprint', limpiar);
+    setTimeout(function(){
+      try { window.print(); } catch (e) {}
+    }, 60);
+  }
+
+  function pintarTodo(){
+    var cajas = document.querySelectorAll('[data-control]');
+    for (var i = 0; i < cajas.length; i++) pintarControl(cajas[i]);
+    pintarAvance();
+  }
+
+  pintarTodo();
+})();
+
+</script>
+<script src="../recursos/proteccion.js"></script>
+</body>
+</html>
