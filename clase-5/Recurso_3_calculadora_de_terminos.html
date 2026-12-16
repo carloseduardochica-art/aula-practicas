@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>La calculadora de términos · Prácticas Jurídicas</title>
+<style>
+:root{--decidir:#3730a3;--acierto:#166534;--error:#7f1d1d;--norma:#6d28d9;--aviso:#b45309;--llevar:#334155;--fondo:#f8fafc}
+*{box-sizing:border-box}body{margin:0;font:18px/1.5 system-ui,Segoe UI,Arial,sans-serif;background:var(--fondo);color:#0f172a}
+header{background:var(--llevar);color:#fff;padding:18px 24px}header h1{margin:0;font-size:26px}header p{margin:4px 0 0;opacity:.85;font-size:15px}
+main{max-width:1100px;margin:0 auto;padding:20px}
+.caja{background:#fff;border:1px solid #cbd5e1;border-radius:10px;padding:16px;margin-bottom:16px}
+label{display:block;font-weight:600;margin:10px 0 4px}
+input,select,textarea{font:17px system-ui,sans-serif;padding:7px;border:1px solid #94a3b8;border-radius:6px;width:100%}
+textarea{min-height:70px;font-size:14px}
+.fila{display:flex;gap:16px;flex-wrap:wrap}.fila>div{flex:1 1 240px}
+button{font:600 17px system-ui,sans-serif;border:0;border-radius:8px;padding:11px 20px;cursor:pointer;margin-top:14px;background:var(--decidir);color:#fff}
+.veredicto{font-size:24px;font-weight:700;padding:14px;border-radius:8px;margin:10px 0}
+.dentro{background:#dcfce7;color:var(--acierto)}.fuera{background:#fee2e2;color:var(--error)}
+.norma{color:var(--norma);font-size:15px}
+.mes{display:inline-block;vertical-align:top;margin:0 14px 14px 0}
+.mes h4{margin:4px 0;font-size:15px;text-transform:capitalize}
+.grid{display:grid;grid-template-columns:repeat(7,34px);gap:3px;font-size:13px;text-align:center}
+.grid b{color:#64748b;font-weight:600}
+.d{padding:5px 0;border-radius:4px;background:#f1f5f9}
+.d.fin{background:#e2e8f0;color:#94a3b8}.d.fer{background:#fde68a;color:#78350f}
+.d.cuenta{background:#c7d2fe;color:#1e1b4b;font-weight:700}.d.notif{outline:3px solid var(--llevar)}
+.d.vence{background:var(--decidir);color:#fff;font-weight:700}.d.hoy{outline:3px solid var(--error)}
+.ley span{display:inline-block;width:14px;height:14px;border-radius:3px;vertical-align:middle;margin:0 4px 0 12px}
+</style>
+</head>
+<body>
+<header><h1>La calculadora de términos</h1><p>Prácticas Jurídicas · Bloque 2 · Clase 5 · Término: días hábiles. Plazo: días calendario.</p></header>
+<main>
+<div class="caja">
+ <div class="fila">
+  <div><label for="notif">Fecha de notificación</label><input type="date" id="notif" value="2027-01-11"></div>
+  <div><label for="hoy">Hoy</label><input type="date" id="hoy" value="2027-01-27"></div>
+  <div><label for="tipo">¿Qué quiere presentar?</label><select id="tipo">
+   <option value="t10|Recurso de apelación|Art. 224 COA: 10 días de término desde la notificación.">Apelación · 10 días de término</option>
+   <option value="t20|Recurso extraordinario de revisión (causales 2 a 4)|Art. 233 COA: 20 días de término desde que se conoció el documento o se ejecutorió la sentencia penal.">Revisión extraordinaria · 20 días de término</option>
+   <option value="t90|Acción subjetiva o de plena jurisdicción|Art. 306.1 COGEP: 90 días de término desde la notificación del acto o de la resolución que negó la apelación.">Acción subjetiva · 90 días de término</option>
+   <option value="t90|Acción de lesividad|Art. 306.4 COGEP: 90 días de término desde la declaratoria de lesividad.">Lesividad · 90 días de término</option>
+   <option value="a3|Acción objetiva o de anulación|Art. 306.2 COGEP: 3 años de plazo desde la expedición del acto.">Acción objetiva · 3 años de plazo</option>
+  </select></div>
+ </div>
+ <label for="fer">Feriados nacionales que no cuentan (AAAA-MM-DD, uno por línea). Confirme los traslados oficiales antes de usarla.</label>
+ <textarea id="fer">2026-12-25
+2027-01-01
+2027-02-08
+2027-02-09
+2027-03-26
+2027-05-24
+2027-08-10
+2027-10-08
+2027-11-02
+2027-11-03
+2027-12-25</textarea>
+ <button id="calc">Calcular</button>
+</div>
+<div class="caja" id="res" hidden></div>
+</main>
+<script>
+const $=s=>document.querySelector(s);
+const iso=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+const leer=v=>{const [a,m,d]=v.split('-').map(Number);return new Date(a,m-1,d);};
+const larga=d=>d.toLocaleDateString('es-EC',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
+function calcular(){
+  const n=leer($('#notif').value), hoy=leer($('#hoy').value);
+  const [cod,nombre,norma]=$('#tipo').value.split('|');
+  const fer=new Set($('#fer').value.split(/\s+/).filter(Boolean));
+  const habil=d=>d.getDay()!==0&&d.getDay()!==6&&!fer.has(iso(d));
+  let vence, contados=[];
+  if(cod.startsWith('t')){
+    const N=+cod.slice(1); const d=new Date(n);
+    while(contados.length<N){ d.setDate(d.getDate()+1); if(habil(d)) contados.push(iso(d)); }
+    vence=new Date(d);
+  } else { vence=new Date(n); vence.setFullYear(vence.getFullYear()+3); }
+  const dentro=hoy<=vence;
+  const R=$('#res'); R.hidden=false;
+  let h=`<h2>${nombre}</h2><p class="norma">${norma}</p>
+   <p>Notificación: <b>${larga(n)}</b>. Se empieza a contar el día siguiente${cod.startsWith('t')?', solo días hábiles: no cuentan sábados, domingos ni feriados':''}.</p>
+   <p>Vence: <b>${larga(vence)}</b>.</p>
+   <div class="veredicto ${dentro?'dentro':'fuera'}">${dentro?'Hoy todavía está dentro del término.':'Hoy ya está fuera: venció el '+vence.toLocaleDateString('es-EC')+'.'}</div>`;
+  if(cod.startsWith('t')){
+    const ini=new Date(n.getFullYear(),n.getMonth(),1), fin=new Date(Math.max(vence,hoy)); const set=new Set(contados);
+    h+='<p class="ley"><span style="background:#c7d2fe"></span>día contado<span style="background:#e2e8f0"></span>fin de semana<span style="background:#fde68a"></span>feriado<span style="outline:3px solid #334155;background:#fff"></span>notificación<span style="background:#3730a3"></span>vencimiento<span style="outline:3px solid #7f1d1d;background:#fff"></span>hoy</p>';
+    for(let m=new Date(ini); m<=fin; m.setMonth(m.getMonth()+1)){
+      h+=`<div class="mes"><h4>${m.toLocaleDateString('es-EC',{month:'long',year:'numeric'})}</h4><div class="grid">${['L','M','M','J','V','S','D'].map(x=>'<b>'+x+'</b>').join('')}`;
+      const pri=(new Date(m.getFullYear(),m.getMonth(),1).getDay()+6)%7; h+='<span></span>'.repeat(pri);
+      const dias=new Date(m.getFullYear(),m.getMonth()+1,0).getDate();
+      for(let k=1;k<=dias;k++){ const d=new Date(m.getFullYear(),m.getMonth(),k), s=iso(d); const c=['d'];
+        if(d.getDay()===0||d.getDay()===6) c.push('fin'); if(fer.has(s)) c.push('fer'); if(set.has(s)) c.push('cuenta');
+        if(s===iso(vence)) c.push('vence'); if(s===iso(n)) c.push('notif'); if(s===iso(hoy)) c.push('hoy');
+        h+=`<span class="${c.join(' ')}" title="${s}">${k}</span>`; }
+      h+='</div></div>';
+    }
+    h+=`<p>Días hábiles contados: ${contados.length}. El error más común: contar el día de la notificación o contar los sábados.</p>`;
+  }
+  R.innerHTML=h;
+}
+$('#calc').onclick=calcular;
+</script>
+</body>
+</html>
