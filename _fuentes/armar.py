@@ -316,6 +316,68 @@ def sello(texto_arriba, texto_abajo, color, abajo2=None):
           '<text x="50" y="66" text-anchor="middle" font-family="Cormorant SC, Georgia, serif" font-size="17" fill="#f1dfb2">%s</text></svg>'
           % (color, texto_arriba, texto_abajo))
 
+# ---------------------------------------------------------------- pieles
+ONOMATOPEYAS = ['¡ZAS!', '¡BIP!', '¡TOC, TOC!', '¡CRAC!', '¡PUM!', '¡BOOM!']
+PIEL = {
+ 'B1': dict(css='comic.css', indice='En este número',
+   fuentes='<link href="https://fonts.googleapis.com/css2?family=Bangers&family=Comic+Neue:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">'),
+ 'B2': dict(css='expediente.css', indice='Índice del expediente',
+   fuentes='<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;700&family=IBM+Plex+Sans+Condensed:wght@400;600;700&family=Source+Serif+4:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">'),
+}
+
+HEROE_SVG = '''<svg viewBox="0 0 400 400" role="img" aria-label="Un escudo antivirus con la Constitución destruye a un virus en la pantalla">
+<rect x="30" y="40" width="340" height="250" rx="14" fill="#fff" stroke="#111" stroke-width="6"/>
+<rect x="30" y="40" width="340" height="40" rx="14" fill="#111"/><rect x="30" y="66" width="340" height="14" fill="#111"/>
+<circle cx="58" cy="60" r="7" fill="#ff5a5f"/><circle cx="80" cy="60" r="7" fill="#ffd23f"/><circle cx="102" cy="60" r="7" fill="#2ec4d6"/>
+<text x="230" y="67" font-family="Bangers,Impact,sans-serif" font-size="22" fill="#fff" text-anchor="middle">CRE-2008.OS</text>
+<g transform="translate(270 190)"><circle r="46" fill="#7bd389" stroke="#111" stroke-width="5"/>
+<g stroke="#111" stroke-width="5" stroke-linecap="round"><path d="M0 -46V-66M0 46V66M-46 0H-66M46 0H66M-33 -33L-47 -47M33 33L47 47M-33 33L-47 47M33 -33L47 -47"/></g>
+<g fill="#111"><circle cx="0" cy="-66" r="7"/><circle cx="0" cy="66" r="7"/><circle cx="-66" cy="0" r="7"/><circle cx="66" cy="0" r="7"/></g>
+<path d="M-22 -16l14 12M-8 -16l-14 12M8 -16l14 12M22 -16l-14 12" stroke="#111" stroke-width="5" stroke-linecap="round"/>
+<path d="M-18 22q18 -12 36 0" fill="none" stroke="#111" stroke-width="5" stroke-linecap="round"/></g>
+<text x="285" y="122" font-family="Bangers,Impact,sans-serif" font-size="20" fill="#6e1423" text-anchor="middle">¡VIRUS DETECTADO!</text>
+<g transform="translate(120 230)"><path d="M0 -110 L80 -80 V0 C80 50 40 80 0 100 C-40 80 -80 50 -80 0 V-80Z" fill="#6e1423" stroke="#111" stroke-width="6"/>
+<path d="M0 -92 L62 -68 V-2 C62 38 32 62 0 78Z" fill="#9b1d32"/>
+<path d="M-34 -6 L-8 22 L38 -36" fill="none" stroke="#ffd23f" stroke-width="14" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="0" y="62" font-family="Bangers,Impact,sans-serif" font-size="22" fill="#fff" text-anchor="middle">ANTIVIRUS</text></g>
+<path d="M196 196 L232 186 L214 204 L246 196" fill="none" stroke="#ffd23f" stroke-width="8" stroke-linejoin="round"/>
+<rect x="150" y="300" width="100" height="22" fill="#111"/><rect x="110" y="322" width="180" height="16" rx="6" fill="#111"/>
+</svg>'''
+
+def portada_html(bloque, doc):
+  c = BLOQUES[bloque]
+  if bloque == 'B1':
+    return f'''<header class="portada">
+  <div class="cab-revista"><span>UCACUE · Derecho en línea · 8.º ciclo</span><b>NÚMERO 1 · BLOQUE I</b><span>Sep. 2026 – Feb. 2027</span></div>
+  <div class="cuerpo-portada">
+    <div>
+      <div class="inst">Prácticas Jurídicas en Materia Constitucional y Administrativa</div>
+      <h1>EXPEDIENTE ANTIVIRUS<small>Instrumento de estudio del Bloque I</small></h1>
+      <p class="sub">{c['materia']} · {c['subtemas']}</p>
+      <p class="autoria"><b>Guion y docencia:</b> Abg. Carlos Eduardo Chica-Villacís, Mgs.</p>
+      <a class="volver" href="../">← Volver al aula</a>
+    </div>
+    <div class="heroe">{HEROE_SVG}</div>
+  </div>
+  <div class="estallido" aria-hidden="true">¡6 EPISODIOS<br>DE LITIGIO!</div>
+</header>'''
+  nart = sum(len(s['arts']) for s in doc['secciones'])
+  return f'''<header class="portada">
+  <div class="caratula">
+    <div class="membrete"><div class="escudo">UC</div><div>Universidad Católica de Cuenca<span>Carrera de Derecho en línea · Unidad académica de Prácticas Jurídicas</span></div></div>
+    <div class="franja"></div>
+    <h1>Expediente administrativo<br>N.º PJCA-B2-2027</h1>
+    <p class="sub">Instrumento de estudio del Bloque II · {c['materia']} · {c['subtemas']}</p>
+    <div class="campos">
+      <div><b>Materia</b>Derecho Administrativo</div><div><b>Apertura</b>18/01/2027</div><div><b>Estado</b>EN TRÁMITE</div>
+      <div><b>Cuadernos</b>{len(doc['secciones']):02d}</div><div><b>Considerandos</b>{nart:02d}</div><div><b>Autocontrol</b>cierra 31/01/2027</div>
+    </div>
+    <p class="autoria"><b>Docente sustanciador:</b> Abg. Carlos Eduardo Chica-Villacís, Mgs. · Septiembre 2026 – Febrero 2027</p>
+    <a class="volver" href="../">← Volver al aula</a>
+    <div class="timbre" aria-hidden="true">Recibido<i>18 ENE</i>Secretaría<br>PJCA</div>
+  </div>
+</header>'''
+
 # ---------------------------------------------------------------- contenido
 def contenido(bloque, doc):
   c = BLOQUES[bloque]; R = Render(bloque)
@@ -323,14 +385,21 @@ def contenido(bloque, doc):
   cuerpo = []
   for k, s in enumerate(doc['secciones'], 1):
     sid = 'cap-' + s['num'].replace('.', '-')
-    ind.append('<li><a href="#%s">Cap. %s · %s</a></li>' % (sid, num_romano(k), html.escape(s['titulo'])))
-    h = ['<section class="capitulo" id="%s"><header class="parte"><span class="num">Capítulo %s · %s</span><h2>%s</h2></header>'
-         % (sid, num_romano(k), s['num'], html.escape(s['titulo']))]
+    ind.append('<li><a href="#%s">%s %s · %s</a></li>' % (sid, 'Episodio' if bloque == 'B1' else 'Cuaderno', num_romano(k), html.escape(s['titulo'])))
+    if bloque == 'B1':
+      extra = '<span class="onomatopeya" aria-hidden="true">%s</span>' % ONOMATOPEYAS[(k - 1) % len(ONOMATOPEYAS)]
+      rot = 'Episodio %d · %s' % (k, s['num'])
+    else:
+      extra = '<span class="providencia">Providencia N.º %02d · VISTOS: agréguese al expediente y estúdiese.</span>' % k
+      rot = 'Cuaderno %s · %s' % (num_romano(k), s['num'])
+    h = ['<section class="capitulo" id="%s"><header class="parte"><span class="num">%s</span><h2>%s</h2>%s</header>'
+         % (sid, rot, html.escape(s['titulo']), extra)]
     h.append(R.html(s['intro']))
     for a in s['arts']:
       aid = 'art-' + a['num'].replace('.', '-')
-      ind.append('<li><a class="art" href="#%s">Art. %s</a></li>' % (aid, a['num']))
-      h.append('<h3 class="articulo" id="%s"><span class="n">Artículo %s</span>%s</h3>' % (aid, a['num'], html.escape(a['titulo'])))
+      et = 'Art.' if bloque == 'B1' else 'Cons.'
+      ind.append('<li><a class="art" href="#%s">%s %s</a></li>' % (aid, et, a['num']))
+      h.append('<h3 class="articulo" id="%s"><span class="n">%s %s</span>%s</h3>' % (aid, 'Viñeta' if bloque == 'B1' else 'Considerando', a['num'], html.escape(a['titulo'])))
       h.append(R.html(a['lines']))
     h.append(R.html(s['conexion']))
     h.append('</section>')
@@ -348,21 +417,14 @@ def contenido(bloque, doc):
 <meta name="robots" content="noindex">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Cormorant+SC:wght@500;600&family=EB+Garamond:ital,wght@0,400;0,600;1,400;1,600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../recursos/tratado.css">
+{PIEL[bloque]['fuentes']}
+<link rel="stylesheet" href="../recursos/{PIEL[bloque]['css']}">
 </head>
 <body class="{bloque.lower()}">
 <div id="progreso"></div>
-<header class="portada">
-  <div class="inst">Universidad Católica de Cuenca · Carrera de Derecho en línea · Octavo ciclo</div>
-  <div class="filete">{sello('PJCA', 'B · ' + c['romano'], c['color'])}</div>
-  <h1>Instrumento de Estudio del Bloque {c['romano']}</h1>
-  <p class="sub">{c['materia']} · {c['subtemas']}</p>
-  <p class="autoria"><b>Docente autor:</b> Abg. Carlos Eduardo Chica-Villacís, Mgs. · Septiembre 2026 – Febrero 2027</p>
-  <a class="volver" href="../">← Volver al aula</a>
-</header>
+{portada_html(bloque, doc)}
 <div class="marco">
-<nav class="indice" aria-label="Índice"><details id="indice" open><summary>Índice del instrumento</summary><ol>{''.join(ind)}</ol></details></nav>
+<nav class="indice" aria-label="Índice"><details id="indice" open><summary>{PIEL[bloque]['indice']}</summary><ol>{''.join(ind)}</ol></details></nav>
 <main>
 <section class="preambulo" id="preambulo"><header class="parte"><span class="num">Preámbulo</span><h2>{html.escape(titulo)}</h2></header>
 {intro}

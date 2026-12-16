@@ -1,0 +1,129 @@
+/* Bloque 1 · Revista de cómic «Expediente Antivirus».
+   La Constitución es el sistema operativo; la norma inconstitucional, el virus;
+   las garantías, el antivirus. Guinda constitucional, tinta negra y trama de puntos. */
+:root{
+  --guinda:#6e1423; --guinda-2:#9b1d32; --amarillo:#ffd23f; --cian:#2ec4d6;
+  --tinta:#111; --papel:#fff8e7; --gris:#3a3a3a;
+  --cuerpo:'Comic Neue','Trebuchet MS',sans-serif; --titulo:'Bangers','Impact',sans-serif;
+  --borde:3px solid var(--tinta); --sombra:6px 6px 0 var(--tinta);
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
+body{margin:0;color:var(--tinta);font:19px/1.6 var(--cuerpo);font-weight:400;
+  background-color:#f4e3c1;
+  background-image:radial-gradient(rgba(110,20,35,.18) 1.4px,transparent 1.6px);
+  background-size:14px 14px}
+a{color:var(--guinda);font-weight:700}
+#progreso{position:fixed;top:0;left:0;height:6px;width:0;background:repeating-linear-gradient(90deg,var(--guinda) 0 14px,var(--amarillo) 14px 28px);z-index:30;border-bottom:2px solid var(--tinta)}
+
+/* ---------- portada de revista ---------- */
+.portada{position:relative;max-width:1060px;margin:28px auto 30px;padding:0;background:var(--guinda);
+  border:5px solid var(--tinta);box-shadow:12px 12px 0 var(--tinta);overflow:hidden;color:#fff}
+.portada::before{content:"";position:absolute;inset:0;
+  background:repeating-conic-gradient(from 0deg at 72% 58%,rgba(255,255,255,.09) 0 9deg,transparent 9deg 18deg);pointer-events:none}
+.portada .cab-revista{position:relative;display:flex;justify-content:space-between;align-items:center;gap:12px;
+  background:var(--amarillo);color:var(--tinta);border-bottom:4px solid var(--tinta);padding:6px 18px;
+  font:700 14px var(--cuerpo);letter-spacing:.06em;text-transform:uppercase}
+.portada .cab-revista b{font:28px var(--titulo);letter-spacing:.04em}
+.portada .cuerpo-portada{position:relative;display:grid;grid-template-columns:1.25fr 1fr;gap:10px;padding:22px 26px 26px;align-items:center}
+.portada h1{margin:0;font:clamp(54px,9vw,112px)/.86 var(--titulo);letter-spacing:.02em;color:var(--amarillo);
+  -webkit-text-stroke:3px var(--tinta);text-shadow:6px 6px 0 var(--tinta);transform:rotate(-2deg)}
+.portada h1 small{display:block;font-size:.46em;color:#fff;-webkit-text-stroke:2px var(--tinta);margin-top:8px}
+.portada .sub{margin:16px 0 0;display:inline-block;background:#fff;color:var(--tinta);border:var(--borde);box-shadow:4px 4px 0 var(--tinta);
+  padding:6px 12px;font:700 17px var(--cuerpo);transform:rotate(1deg)}
+.portada .autoria{margin:16px 0 0;font-size:15px;color:#ffe9ee}
+.portada .autoria b{color:#fff}
+.portada .volver{display:inline-block;margin-top:12px;color:var(--amarillo)}
+.portada .inst{font:700 12px var(--cuerpo);letter-spacing:.14em;text-transform:uppercase;color:#ffd9e0;margin-bottom:10px}
+.heroe{position:relative;aspect-ratio:1/1;max-width:400px;justify-self:center;width:100%}
+.heroe svg{width:100%;height:100%;display:block;filter:drop-shadow(6px 6px 0 var(--tinta))}
+.estallido{position:absolute;right:14px;top:62px;z-index:2;width:150px;height:150px;display:grid;place-items:center;text-align:center;
+  font:22px/1 var(--titulo);color:var(--tinta);transform:rotate(12deg);
+  background:var(--amarillo);clip-path:polygon(50% 0,61% 18%,82% 7%,79% 30%,100% 32%,85% 50%,100% 68%,79% 70%,82% 93%,61% 82%,50% 100%,39% 82%,18% 93%,21% 70%,0 68%,15% 50%,0 32%,21% 30%,18% 7%,39% 18%)}
+.sello{display:none}
+
+/* ---------- maqueta ---------- */
+.marco{display:grid;grid-template-columns:260px minmax(0,780px);gap:40px;justify-content:center;padding:0 20px 80px}
+nav.indice{position:sticky;top:18px;align-self:start;max-height:calc(100vh - 36px);overflow:auto;background:#fff;border:var(--borde);box-shadow:var(--sombra);padding:12px 14px;font-size:15px;line-height:1.3}
+nav.indice summary{font:22px var(--titulo);letter-spacing:.05em;color:var(--guinda);cursor:pointer;list-style:none;margin-bottom:8px}
+nav.indice ol{list-style:none;margin:0;padding:0}
+nav.indice li{margin:0 0 5px}
+nav.indice a{color:var(--tinta);text-decoration:none;display:block;padding:3px 6px;font-weight:700;border:2px solid transparent}
+nav.indice a.art{padding-left:20px;font-weight:400;font-size:14px}
+nav.indice a.activo{background:var(--amarillo);border-color:var(--tinta)}
+main{min-width:0}
+
+/* cada capítulo es una página de la revista */
+.preambulo,.capitulo,.anexo,.final{position:relative;background:#fff;border:4px solid var(--tinta);box-shadow:10px 10px 0 var(--tinta);
+  padding:26px 30px 18px;margin:0 0 46px}
+.parte{margin:-26px -30px 20px;padding:14px 30px 12px;background:var(--guinda);color:#fff;border-bottom:4px solid var(--tinta);position:relative}
+.parte .num{display:inline-block;font:18px var(--titulo);letter-spacing:.08em;background:var(--amarillo);color:var(--tinta);border:2px solid var(--tinta);padding:1px 10px;transform:rotate(-2deg)}
+.parte h2{font:clamp(28px,4.2vw,42px)/1 var(--titulo);letter-spacing:.03em;margin:8px 0 0;-webkit-text-stroke:1px var(--tinta);text-shadow:3px 3px 0 var(--tinta)}
+.onomatopeya{position:absolute;right:16px;top:-26px;font:clamp(30px,4vw,44px)/1 var(--titulo);color:var(--amarillo);-webkit-text-stroke:2px var(--tinta);
+  text-shadow:4px 4px 0 var(--tinta);transform:rotate(8deg);pointer-events:none}
+h3.articulo{font:26px/1.1 var(--titulo);letter-spacing:.03em;margin:34px 0 12px;padding:8px 14px;background:var(--amarillo);border:var(--borde);box-shadow:4px 4px 0 var(--tinta);display:inline-block;max-width:100%;transform:rotate(-.6deg)}
+h3.articulo .n{display:block;font:700 12px var(--cuerpo);letter-spacing:.18em;text-transform:uppercase;color:var(--guinda)}
+h4{font:22px var(--titulo);letter-spacing:.04em;color:var(--guinda);margin:24px 0 6px}
+h5{font:700 16px var(--cuerpo);text-transform:uppercase;letter-spacing:.06em;margin:14px 0 4px}
+p{margin:0 0 14px}
+ul,ol.lista{margin:0 0 16px;padding-left:22px}
+li{margin:0 0 8px}
+li::marker{color:var(--guinda);font-weight:700}
+strong{color:#000}
+.considerando{background:var(--amarillo);border:var(--borde);box-shadow:4px 4px 0 var(--tinta);padding:10px 14px;margin:18px 0}
+.considerando b{display:block;font:20px var(--titulo);letter-spacing:.05em}
+
+/* globos y cartuchos */
+aside{position:relative;margin:24px 0;padding:14px 18px 6px}
+aside .rotulo{display:inline-block;font:18px var(--titulo);letter-spacing:.06em;margin-bottom:6px}
+aside .tit{display:block;font-weight:700;margin-bottom:6px}
+aside.ejemplo{background:#fff;border:var(--borde);border-radius:26px;box-shadow:5px 5px 0 var(--tinta);margin-bottom:34px}
+aside.ejemplo::after{content:"";position:absolute;left:48px;bottom:-22px;width:30px;height:24px;background:#fff;border-right:3px solid var(--tinta);border-bottom:3px solid var(--tinta);transform:skewX(-35deg)}
+aside.ejemplo .rotulo{background:var(--guinda);color:#fff;padding:1px 10px;border:2px solid var(--tinta);transform:rotate(-2deg)}
+aside.taller{border-radius:6px;background:repeating-linear-gradient(135deg,#fff 0 18px,#fff4f6 18px 36px)}
+aside.taller::after{display:none}
+aside.conexion{background:#e9f9fb;border:var(--borde);box-shadow:5px 5px 0 var(--tinta)}
+aside.conexion .rotulo{background:var(--cian);padding:1px 10px;border:2px solid var(--tinta)}
+aside.conexion .rotulo::before{content:"⚡ "}
+aside.actualizacion{background:#ffe8e8;border:3px dashed var(--guinda-2);box-shadow:5px 5px 0 var(--tinta)}
+aside.actualizacion .rotulo{color:#fff;background:var(--guinda-2);padding:1px 10px;border:2px solid var(--tinta)}
+aside.actualizacion .rotulo::before{content:"⚠ ¡ACTUALIZACIÓN DE ANTIVIRUS! · "}
+p.transferencia{background:var(--amarillo);border:2px solid var(--tinta);padding:8px 12px;font-style:italic}
+p.transferencia b{display:block;font:17px var(--titulo);letter-spacing:.05em;font-style:normal}
+
+/* tablas y esquemas como viñetas */
+.cuadro{overflow-x:auto;margin:18px 0 22px}
+table{border-collapse:collapse;width:100%;font-size:16px;line-height:1.4;border:var(--borde)}
+th,td{border:2px solid var(--tinta);padding:8px 10px;vertical-align:top;text-align:left}
+th{background:var(--guinda);color:#fff;font-weight:700}
+figure.esquema{margin:26px 0;padding:14px;background:var(--papel);border:var(--borde);box-shadow:var(--sombra)}
+figure.esquema figcaption{font-size:14px;font-style:italic;margin-top:10px;text-align:center}
+.esq{font-size:16px;line-height:1.35}
+.esq-tit{font:24px var(--titulo);letter-spacing:.04em;text-align:center;margin:0 0 10px}
+.esq-fila{display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr));gap:10px}
+.esq-nodo{background:#fff;border:var(--borde);padding:10px;box-shadow:4px 4px 0 var(--tinta)}
+.esq-nodo:nth-child(odd){transform:rotate(-1deg)} .esq-nodo:nth-child(even){transform:rotate(1deg)}
+.esq-nodo b{display:block;font:19px/1.05 var(--titulo);letter-spacing:.03em;color:var(--guinda);margin-bottom:4px}
+.esq-flecha{text-align:center;font:28px var(--titulo)}
+.esq-nota{text-align:center;font-weight:700;margin:12px 0 0}
+.anexo p{padding-left:28px;text-indent:-28px;font-size:16px}
+.final{text-align:center;background:var(--amarillo)}
+.firma{margin-top:20px;font-style:italic}
+.firma b{display:block;font-style:normal}
+
+@media (max-width:900px){
+  body{font-size:18px}
+  .portada{margin:14px 10px 24px;box-shadow:7px 7px 0 var(--tinta)}
+  .portada .cuerpo-portada{grid-template-columns:1fr;padding:18px}
+  .heroe{max-width:260px}
+  .portada .cab-revista span{display:none}
+  .portada .cab-revista{justify-content:center}
+  .portada .cab-revista b{font-size:22px}
+  .estallido{width:110px;height:110px;font-size:17px;top:48px;right:6px}
+  .marco{grid-template-columns:minmax(0,1fr);gap:0;padding:0 12px 60px}
+  nav.indice{position:static;max-height:none;margin:0 0 28px}
+  .preambulo,.capitulo,.anexo,.final{padding:22px 16px 12px;box-shadow:6px 6px 0 var(--tinta)}
+  .parte{margin:-22px -16px 18px;padding:12px 16px}
+  .esq-fila{grid-template-columns:minmax(0,1fr)}
+}
+@media print{body{display:none}}

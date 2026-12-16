@@ -1,0 +1,135 @@
+/* Bloque 2 · Expediente administrativo.
+   La carpeta de cartulina, el oficio con membrete, las fojas numeradas, los
+   sellos de recepción y las providencias. Verde de la función pública. */
+:root{
+  --verde:#1d5752; --verde-2:#2a746d; --verde-tenue:#e2efed; --kraft:#c8a46a; --kraft-2:#b28c50;
+  --tinta:#1d2321; --gris:#55605d; --hoja:#fffefa; --linea:#d9dcd6; --rojo:#a3262a; --ambar:#b7791f;
+  --cuerpo:'Source Serif 4',Georgia,serif; --mono:'IBM Plex Mono','Courier New',monospace;
+  --sans:'IBM Plex Sans Condensed','Arial Narrow',sans-serif;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
+body{margin:0;color:var(--tinta);font:18.5px/1.65 var(--cuerpo);
+  background:var(--kraft);
+  background-image:linear-gradient(rgba(255,255,255,.07),rgba(0,0,0,.06)),
+    repeating-linear-gradient(0deg,rgba(0,0,0,.025) 0 2px,transparent 2px 5px)}
+a{color:var(--verde)}
+#progreso{position:fixed;top:0;left:0;height:4px;width:0;background:var(--verde);z-index:30}
+
+/* ---------- carátula del expediente ---------- */
+.portada{position:relative;max-width:1000px;margin:34px auto 34px;padding:0;background:#e9d4a8;border:1px solid var(--kraft-2);
+  border-radius:4px 22px 4px 4px;box-shadow:0 18px 40px rgba(60,40,10,.35)}
+.portada::before{content:"";position:absolute;top:-22px;left:44px;width:220px;height:24px;background:#e9d4a8;border:1px solid var(--kraft-2);border-bottom:0;border-radius:10px 10px 0 0}
+.portada .caratula{position:relative;margin:26px;background:var(--hoja);border:2px solid var(--tinta);padding:0}
+.portada .membrete{display:flex;align-items:center;gap:16px;padding:14px 18px;border-bottom:2px solid var(--tinta);font:600 13px/1.3 var(--sans);letter-spacing:.08em;text-transform:uppercase}
+.portada .membrete .escudo{width:46px;height:46px;flex:none;border-radius:50%;background:var(--verde);color:#fff;display:grid;place-items:center;font:700 13px var(--sans)}
+.portada .membrete span{color:var(--gris);display:block;font-weight:400}
+.portada .franja{height:10px;background:linear-gradient(90deg,var(--verde) 0 60%,#f2c200 60% 80%,var(--rojo) 80%)}
+.portada h1{margin:0;padding:22px 20px 4px;font:700 clamp(32px,5.6vw,58px)/1.02 var(--sans);letter-spacing:.01em;text-transform:uppercase;color:var(--verde)}
+.portada .sub{margin:0;padding:0 20px 16px;font:italic 19px var(--cuerpo);color:var(--gris)}
+.campos{display:grid;grid-template-columns:repeat(3,1fr);border-top:2px solid var(--tinta)}
+.campos div{padding:8px 14px;border-right:1px solid var(--tinta);border-bottom:1px solid var(--tinta);font:15px var(--mono)}
+.campos div:nth-child(3n){border-right:0}
+.campos b{display:block;font:600 11px var(--sans);letter-spacing:.12em;text-transform:uppercase;color:var(--gris)}
+.portada .autoria{margin:0;padding:12px 20px;font-size:15px;color:var(--gris)}
+.portada .volver{display:inline-block;margin:0 20px 16px;font:600 14px var(--sans);text-transform:uppercase;letter-spacing:.06em}
+.portada .inst{display:none}
+.sello{display:none}
+.timbre{position:absolute;right:30px;top:250px;width:170px;height:170px;border:5px double var(--verde);border-radius:50%;color:var(--verde);
+  display:grid;place-items:center;text-align:center;font:700 15px/1.15 var(--sans);letter-spacing:.1em;text-transform:uppercase;transform:rotate(-14deg);opacity:.82;
+  background:radial-gradient(circle,transparent 58%,rgba(29,87,82,.07) 59%)}
+.timbre i{display:block;font:700 30px var(--mono);font-style:normal;letter-spacing:0;margin:4px 0}
+.timbre.rojo{right:auto;left:auto;top:auto;bottom:-30px;right:220px;width:auto;height:auto;border:3px solid var(--rojo);border-radius:4px;color:var(--rojo);padding:6px 14px;transform:rotate(6deg);font-size:18px;background:none}
+
+/* ---------- maqueta: el expediente abierto ---------- */
+.marco{display:grid;grid-template-columns:250px minmax(0,800px);gap:36px;justify-content:center;padding:0 20px 80px;counter-reset:foja}
+nav.indice{position:sticky;top:18px;align-self:start;max-height:calc(100vh - 36px);overflow:auto;background:#efe2c4;border:1px solid var(--kraft-2);padding:12px 14px;font:15px/1.3 var(--sans);box-shadow:0 6px 16px rgba(60,40,10,.2)}
+nav.indice summary{font:600 12px var(--sans);letter-spacing:.16em;text-transform:uppercase;color:var(--verde);cursor:pointer;list-style:none;margin-bottom:8px}
+nav.indice summary::before{content:"▤ "}
+nav.indice ol{list-style:none;margin:0;padding:0}
+nav.indice li{margin:0 0 4px}
+nav.indice a{color:var(--tinta);text-decoration:none;display:block;padding:3px 6px;border-left:3px solid transparent}
+nav.indice a.art{padding-left:20px;font-family:var(--mono);font-size:13px}
+nav.indice a.activo{background:var(--hoja);border-left-color:var(--verde)}
+main{min-width:0}
+
+/* cada capítulo es una foja del expediente */
+.preambulo,.capitulo,.anexo,.final{position:relative;counter-increment:foja;background:var(--hoja);margin:0 0 30px;padding:34px 40px 24px 64px;
+  box-shadow:0 1px 0 var(--linea),0 10px 24px rgba(60,40,10,.25);
+  background-image:linear-gradient(90deg,transparent 46px,rgba(163,38,42,.35) 46px 47px,transparent 47px)}
+.preambulo::before,.capitulo::before,.anexo::before,.final::before{content:"Foja " counter(foja,decimal-leading-zero);position:absolute;top:12px;right:18px;font:13px var(--mono);color:var(--gris);border:1px solid var(--linea);padding:1px 8px}
+.preambulo::after,.capitulo::after,.anexo::after,.final::after{content:"";position:absolute;left:16px;top:40px;bottom:40px;width:12px;
+  background:radial-gradient(circle,#b9a27a 4px,transparent 5px) 0 0/12px 120px repeat-y}
+.parte{margin:0 0 22px;padding:0 0 12px;border-bottom:2px solid var(--tinta)}
+.parte .num{display:block;font:600 12px var(--sans);letter-spacing:.2em;text-transform:uppercase;color:var(--verde)}
+.parte h2{font:700 clamp(23px,3.4vw,31px)/1.15 var(--sans);text-transform:uppercase;margin:6px 0 0}
+.parte .providencia{display:block;margin-top:8px;font:14px var(--mono);color:var(--gris)}
+h3.articulo{font:700 20px/1.3 var(--sans);margin:32px 0 10px;padding:8px 12px;background:var(--verde-tenue);border-left:5px solid var(--verde)}
+h3.articulo .n{display:block;font:500 12px var(--mono);letter-spacing:.08em;color:var(--verde);text-transform:uppercase}
+h4{font:700 17px var(--sans);text-transform:uppercase;letter-spacing:.04em;margin:24px 0 6px;color:var(--verde)}
+h5{font:600 14px var(--sans);text-transform:uppercase;letter-spacing:.08em;margin:14px 0 4px}
+p{margin:0 0 14px;text-align:justify;hyphens:auto}
+ul,ol.lista{margin:0 0 16px;padding-left:22px}
+li{margin:0 0 7px}
+li::marker{color:var(--verde)}
+.considerando{border:1px solid var(--tinta);padding:10px 14px;margin:18px 0;background:#fbfaf4}
+.considerando b{display:block;font:600 12px var(--sans);letter-spacing:.14em;text-transform:uppercase;color:var(--verde);margin-bottom:4px}
+.considerando b::before{content:"RAZÓN · "}
+
+aside{position:relative;margin:24px 0;padding:14px 18px 6px}
+aside .rotulo{display:block;font:600 12px var(--sans);letter-spacing:.16em;text-transform:uppercase;margin-bottom:6px}
+aside .tit{display:block;font-weight:700;margin-bottom:6px}
+aside.ejemplo{background:#fbfaf4;border:1px solid var(--tinta);font-family:var(--cuerpo)}
+aside.ejemplo .rotulo{color:var(--tinta);border-bottom:1px dashed var(--tinta);padding-bottom:4px}
+aside.ejemplo .rotulo::before{content:"MEMORANDO · "}
+aside.taller{border:2px solid var(--verde);background:#f4faf8}
+aside.taller .rotulo{color:var(--verde)}
+aside.taller .rotulo::before{content:"CASO EN TRÁMITE · "}
+aside.taller::after{content:"EN TRÁMITE";position:absolute;right:12px;top:8px;font:700 13px var(--sans);letter-spacing:.12em;color:var(--rojo);border:2px solid var(--rojo);padding:1px 8px;transform:rotate(4deg);opacity:.8}
+aside.conexion{background:var(--verde-tenue);border-left:5px solid var(--verde)}
+aside.conexion .rotulo{color:var(--verde)}
+aside.conexion .rotulo::before{content:"OFICIO CIRCULAR · "}
+aside.actualizacion{background:#fff7e6;border:2px dashed var(--ambar)}
+aside.actualizacion .rotulo{color:var(--ambar)}
+aside.actualizacion::after{content:"VERIFICAR VIGENCIA";position:absolute;right:12px;bottom:8px;font:700 12px var(--sans);letter-spacing:.12em;color:var(--ambar);border:2px solid var(--ambar);padding:1px 8px;transform:rotate(-5deg)}
+p.transferencia{border-top:1px solid var(--tinta);padding-top:8px;font-style:italic}
+p.transferencia b{display:block;font:600 12px var(--sans);letter-spacing:.14em;text-transform:uppercase;font-style:normal;color:var(--verde)}
+
+.cuadro{overflow-x:auto;margin:18px 0 22px}
+table{border-collapse:collapse;width:100%;font:15px/1.4 var(--sans)}
+th,td{border:1px solid var(--tinta);padding:8px 10px;vertical-align:top;text-align:left}
+th{background:var(--verde);color:#fff;font-weight:600;text-transform:uppercase;letter-spacing:.03em;font-size:13px}
+tr:nth-child(even) td{background:#f6f7f2}
+figure.esquema{margin:26px 0;padding:16px;border:1px solid var(--tinta);background:#fbfaf4}
+figure.esquema figcaption{font:13px var(--mono);color:var(--gris);margin-top:10px;text-align:center}
+.esq{font:15px/1.4 var(--sans)}
+.esq-tit{text-align:center;font-weight:700;text-transform:uppercase;letter-spacing:.06em;margin:0 0 10px}
+.esq-fila{display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr));gap:8px}
+.esq-nodo{background:#fff;border:1px solid var(--tinta);border-top:5px solid var(--verde);padding:8px 10px}
+.esq-nodo b{display:block;margin-bottom:4px;font-family:var(--mono);font-size:14px;color:var(--verde)}
+.esq-flecha{text-align:center;color:var(--verde)}
+.esq-nota{text-align:center;font-style:italic;margin:10px 0 0}
+.anexo p{text-align:left;padding-left:28px;text-indent:-28px;font-size:16px}
+.final{text-align:center}
+.final p{text-align:center}
+.firma{margin-top:22px;font-style:italic}
+.firma b{display:block;font-style:normal;font-family:var(--sans)}
+.final::marker{display:none}
+
+@media (max-width:900px){
+  body{font-size:17.5px}
+  .portada{margin:30px 10px 26px}
+  .portada .caratula{margin:14px}
+  .campos{grid-template-columns:1fr 1fr}
+  .campos div:nth-child(3n){border-right:1px solid var(--tinta)} .campos div:nth-child(2n){border-right:0}
+  .timbre{width:110px;height:110px;font-size:10px;top:auto;bottom:70px;right:10px}
+  .timbre i{font-size:20px}
+  .timbre.rojo{display:none}
+  .marco{grid-template-columns:minmax(0,1fr);gap:0;padding:0 10px 60px}
+  nav.indice{position:static;max-height:none;margin:0 0 24px}
+  .preambulo,.capitulo,.anexo,.final{padding:34px 16px 18px 40px;background-image:linear-gradient(90deg,transparent 30px,rgba(163,38,42,.35) 30px 31px,transparent 31px)}
+  .preambulo::after,.capitulo::after,.anexo::after,.final::after{left:8px}
+  p{text-align:left}
+  .esq-fila{grid-template-columns:minmax(0,1fr)}
+}
+@media print{body{display:none}}
