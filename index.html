@@ -5,59 +5,130 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Aula · Prácticas Jurídicas en Materia Constitucional y Administrativa</title>
 <style>
-:root{--tinta:#1a1a1c;--papel:#f7f6f3;--gris:#6b6b68;--guinda:#960606;--acento:#1f3a5f;--borde:#d6d3cc}
+:root{
+  --papel:#f6f5f2;--papel-alt:#ecebe7;--blanco:#fff;--tinta:#17181a;--tinta-suave:#33353a;
+  --linea:#d3d0ca;--nota:#4a4946;
+  --acento:#6e1423;--acento-claro:#8f2234;--acento-tenue:#f4e6e8;   /* constitucional: guinda de la toga */
+  --adm:#1d5752;--adm-claro:#2a746d;--adm-tenue:#e2efed;              /* administrativo: verde de la función pública */
+  --final:#2c3440;--final-tenue:#e7e9ed;
+  --serif:Charter,"Georgia","Segoe UI",system-ui,serif;
+  --titulo:"Segoe UI",system-ui,-apple-system,"Helvetica Neue",sans-serif;
+}
 *{box-sizing:border-box}
-body{margin:0;background:var(--papel);color:var(--tinta);font:16px/1.55 "Segoe UI",system-ui,sans-serif}
-header{background:#fff;border-bottom:4px solid var(--guinda);padding:28px 5%}
-header .ante{font-size:12px;font-weight:800;letter-spacing:2px;text-transform:uppercase;color:var(--guinda)}
-header h1{font-family:Charter,Georgia,serif;font-size:clamp(22px,4vw,32px);margin:.3em 0 .2em;font-weight:600}
-header p{margin:0;color:var(--gris)}
-main{max-width:980px;margin:0 auto;padding:24px 5% 60px}
-h2{font-family:Charter,Georgia,serif;font-size:22px;margin:32px 0 12px;border-left:5px solid var(--acento);padding-left:12px}
-.tarjeta{background:#fff;border:1px solid var(--borde);border-radius:10px;padding:14px 18px;margin:10px 0;display:flex;gap:14px;align-items:flex-start;flex-wrap:wrap}
-.tarjeta .pts{flex:0 0 auto;background:var(--acento);color:#fff;border-radius:6px;padding:4px 10px;font-weight:700;font-size:14px}
-.tarjeta .cuerpo{flex:1 1 300px}
-.tarjeta .comp{font-size:12px;text-transform:uppercase;letter-spacing:1px;color:var(--gris)}
-.tarjeta .nombre{font-weight:600}
-.tarjeta .fechas{font-size:14px;color:var(--gris)}
-.estado{font-size:12px;font-weight:700;border-radius:20px;padding:3px 10px}
-.abierta{background:#e5f3ea;color:#1d6b3a}.proxima{background:#eef1f6;color:#1f3a5f}.cerrada{background:#f3e5e5;color:#8a1a1a}
-table{width:100%;border-collapse:collapse;background:#fff;font-size:15px}
-td,th{border-bottom:1px solid var(--borde);padding:8px 10px;text-align:left;vertical-align:top}
-th{background:#efede8;font-size:13px;text-transform:uppercase;letter-spacing:1px}
-footer{text-align:center;color:var(--gris);font-size:13px;padding:20px}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--papel);color:var(--tinta);font-family:var(--serif);font-size:18px;line-height:1.7}
+h1,h2,h3,h4{font-family:var(--titulo);font-weight:600;line-height:1.2;margin:0}
+.banda{background:linear-gradient(100deg,var(--acento) 0%,var(--acento) 62%,var(--adm) 100%);color:#fff;padding:2rem 0 1.8rem}
+.banda-int,.hoja{max-width:1080px;margin:0 auto;padding:0 1.1rem}
+.hoja{padding-bottom:5rem}
+.emisor{font-family:var(--titulo);font-size:.7rem;letter-spacing:.2em;text-transform:uppercase;color:#f0d9dc;margin:0 0 .5rem}
+.rotulo{font-size:clamp(1.5rem,4.5vw,2.4rem);color:#fff;margin:0 0 .8rem}
+.datos{display:flex;flex-wrap:wrap;gap:.4rem 1.6rem;font-family:var(--titulo);font-size:.84rem;color:#f0d9dc}
+.datos b{color:#fff;font-weight:600}
+.lema{font-family:var(--serif);font-style:italic;color:#fbeff1;margin:.9rem 0 0;font-size:1rem}
+.intro{background:var(--blanco);border:1px solid var(--linea);border-left:4px solid var(--acento);border-radius:3px;padding:1.3rem 1.5rem;margin:2rem 0}
+.intro p{margin:0 0 .7rem}.intro p:last-child{margin:0}
+.bloque{margin:3rem 0 0;--c:var(--acento);--c2:var(--acento-claro);--ct:var(--acento-tenue)}
+.bloque.b2{--c:var(--adm);--c2:var(--adm-claro);--ct:var(--adm-tenue)}
+.bloque.b0{--c:var(--final);--c2:#46505e;--ct:var(--final-tenue)}
+.bloque-cab{display:flex;align-items:baseline;gap:1rem;flex-wrap:wrap;border-bottom:2px solid var(--c);padding-bottom:.6rem;margin-bottom:.4rem}
+.bloque-cab h2{font-size:1.45rem;color:var(--c)}
+.bloque-cab .rango{font-family:var(--titulo);font-size:.85rem;color:var(--nota)}
+.bloque-sub{color:var(--nota);font-size:.98rem;margin:.5rem 0 1.4rem}
+.rejilla{display:grid;gap:1rem;grid-template-columns:repeat(auto-fill,minmax(300px,1fr))}
+.pieza{background:var(--blanco);border:1px solid var(--linea);border-radius:3px;padding:1.1rem 1.2rem;display:flex;flex-direction:column;gap:.6rem;border-top:3px solid var(--c)}
+.pieza.lectura{border-top-color:var(--nota)}
+.pieza.pendiente{background:var(--papel-alt);border-style:dashed;border-top-style:solid}
+.etq{font-family:var(--titulo);font-size:.66rem;letter-spacing:.14em;text-transform:uppercase;color:var(--nota);display:flex;gap:.5rem;flex-wrap:wrap;align-items:center}
+.etq .pts{background:var(--c);color:#fff;border-radius:2px;padding:.05rem .4rem;font-weight:700;letter-spacing:.06em}
+.pieza h3{font-size:1.08rem}
+.pieza p{margin:0;font-size:.94rem;color:var(--tinta-suave)}
+.fechas{font-family:var(--titulo);font-size:.8rem;color:var(--nota);border-top:1px solid var(--linea);padding-top:.6rem;margin-top:auto}
+.fechas b{color:var(--tinta)}
+.estado{display:inline-block;font-family:var(--titulo);font-size:.7rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;border-radius:2px;padding:.1rem .45rem;margin-top:.35rem}
+.estado.abierta{background:var(--ct);color:var(--c);border:1px solid var(--c2)}
+.estado.proxima{background:#fdf6e3;color:#6b4a00;border:1px solid #e0cd93}
+.estado.urgente{background:#f4e7e7;color:#8a2b2b;border:1px solid #8a2b2b}
+.estado.cerrada{background:var(--papel-alt);color:var(--nota);border:1px solid var(--linea)}
+.btn{display:inline-block;font-family:var(--titulo);font-size:.9rem;font-weight:600;background:var(--c);color:#fff;border:1px solid var(--c);border-radius:3px;padding:.6rem 1.1rem;text-decoration:none;text-align:center}
+.btn:hover{background:var(--c2)}
+.btn.muerto{background:var(--papel-alt);color:var(--nota);border-color:var(--linea);cursor:not-allowed;pointer-events:none}
+table{width:100%;border-collapse:collapse;background:var(--blanco);font-family:var(--titulo);font-size:.88rem;border:1px solid var(--linea)}
+td,th{border-bottom:1px solid var(--linea);padding:.5rem .7rem;text-align:left;vertical-align:top}
+th{background:var(--papel-alt);font-size:.7rem;text-transform:uppercase;letter-spacing:.12em;color:var(--nota)}
+.pie{margin-top:3.5rem;border-top:1px solid var(--linea);padding-top:1.4rem;font-size:.9rem;color:var(--nota)}
+.pie h4{font-size:.72rem;letter-spacing:.14em;text-transform:uppercase;color:var(--acento);margin:0 0 .6rem}
+.pie p{margin:0 0 .7rem}
+@media (max-width:620px){body{font-size:17px}.rejilla{grid-template-columns:1fr}}
 </style>
 </head>
 <body>
-<header>
-  <div class="ante">UCACUE · Derecho en línea · 8.º ciclo · 3 créditos</div>
-  <h1>Prácticas Jurídicas en Materia Constitucional y Administrativa</h1>
-  <p>Módulo del 21/12/2026 al 17/02/2027 · Prof. Carlos Eduardo Chica Villacís</p>
-</header>
-<main>
+<header class="banda"><div class="banda-int">
+  <p class="emisor">Universidad Católica de Cuenca · Carrera de Derecho en línea · Octavo ciclo</p>
+  <h1 class="rotulo">Prácticas Jurídicas en Materia Constitucional y Administrativa</h1>
+  <div class="datos">
+    <span><b>Docente:</b> Ab. Carlos Eduardo Chica-Villacís, Mgtr.</span>
+    <span><b>Créditos:</b> 3</span><span><b>Modalidad:</b> En línea</span>
+    <span><b>Módulo:</b> 21 de diciembre de 2026 – 17 de febrero de 2027</span>
+  </div>
+  <p class="lema">La Constitución es el sistema operativo; la norma que la contradice, un virus. Aquí se aprende a detectarlo, a elegir la vía y a defender a quien lo sufre.</p>
+</div></header>
+<div class="hoja">
+  <div class="intro">
+    <p><b>Esta es la segunda aula.</b> Aquí están el material de lectura y las actividades que corren fuera de Moodle. Todo se lee y se trabaja en su navegador.</p>
+    <p><b>Las entregas siguen siendo en el aula virtual.</b> Esta página no recibe nada: al terminar una actividad, descargue el archivo que le entrega y súbalo a la tarea correspondiente en Moodle.</p>
+    <p>Las fechas de cada tarjeta son las del sílabo. Si alguna cambia, manda la del aula virtual.</p>
+  </div>
   <div id="bloques"></div>
-  <h2>Sesiones sincrónicas (19:00 a 21:00) y tutorías</h2>
-  <table><thead><tr><th>Fecha</th><th>Sesión</th><th>Tema</th></tr></thead><tbody id="sesiones"></tbody></table>
-</main>
-<footer>Las fechas de esta página salen de <code>fechas.json</code>, la misma fuente que usan las actividades.</footer>
+  <section class="bloque b0"><div class="bloque-cab"><h2>Sesiones sincrónicas y tutorías</h2><span class="rango">Clases de 19:00 a 21:00 · tutorías los miércoles a las 20:00</span></div>
+  <table><thead><tr><th>Fecha</th><th>Sesión</th><th>Tema</th></tr></thead><tbody id="sesiones"></tbody></table></section>
+  <div class="pie"><h4>Cómo se usa esta aula</h4>
+  <p>Cada actividad registra el tiempo, las salidas de la página y los intentos, y entrega un PDF con código de verificación. Se puede usar inteligencia artificial donde la actividad lo declara; la IA ayuda, el trabajo lo termina usted.</p>
+  <p>Las fechas salen de <code>fechas.json</code>, la misma fuente que usan las actividades.</p></div>
+</div>
 <script>
 (function(){
+  /* Qué abre cada tarjeta. Sin "url" la tarjeta sale como "En preparación". */
+  var PIEZAS={
+    'contenido-b1':{tipo:'lectura',etq:'Contenido científico',nombre:'Instrumento de estudio del Bloque 1',desc:'Supremacía constitucional, garantías jurisdiccionales, acción de protección, hábeas corpus y hábeas data. Es la fuente del autocontrol del bloque.'},
+    'contenido-b2':{tipo:'lectura',etq:'Contenido científico',nombre:'Instrumento de estudio del Bloque 2',desc:'Administración pública, control de legalidad, sumario administrativo y contencioso. Es la fuente del autocontrol del bloque.'},
+    'taller-1':{desc:'Organizador gráfico de la audiencia de una acción de protección, a partir de la clase magistral #1.'},
+    'demanda-ap':{desc:'Redacción de la demanda de acción de protección del caso de Lucía Sarmiento.'},
+    'autocontrol-b1':{desc:'Control de lectura atado al instrumento del Bloque 1, con preguntas incrustadas y constancia en PDF.'},
+    'audiencia-ap':{desc:'Simulación de la audiencia de la acción de protección.'},
+    'autocontrol-b2':{desc:'Control de lectura atado al instrumento del Bloque 2, con preguntas incrustadas y constancia en PDF.'},
+    'taller-2':{desc:'El interrogatorio al funcionario virtual sobre la clase magistral #2: una variante del foro socrático.'},
+    'panel-legalidad':{desc:'Video-debate sobre el control de legalidad de un acto administrativo.'},
+    'contestacion-sumario':{desc:'Contestación del servidor sumariado, con prueba y fundamentos.'},
+    'audiencia-sumario':{desc:'Simulación de la audiencia del sumario administrativo.'},
+    'caso-harvard':{url:'caso-harvard/',boton:'Entrar al despacho',desc:'«La receta, la sentencia y el sumario». Despacho por niveles: recepción, archivo, biblioteca, redacción y audiencia. Entrega el acta en PDF y se sustenta el 12/02.'}
+  };
+  var SUB={1:'Garantías jurisdiccionales en la práctica: de la norma que enferma al sistema a la acción que lo repara. Hilo del bloque: el expediente de Lucía Sarmiento.',
+           2:'La administración pública bajo control: legalidad, sumario y contencioso. Hilo del bloque: el servidor del hospital sometido a sumario.',
+           0:'Caso integrador por el método Harvard: une la parte constitucional y la administrativa.'};
+  var MES=['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'];
   var DIAS=['dom','lun','mar','mié','jue','vie','sáb'];
-  function f(iso){var p=iso.split('-');var d=new Date(+p[0],p[1]-1,+p[2]);return DIAS[d.getDay()]+' '+p[2]+'/'+p[1]+'/'+p[0];}
-  function estado(t){var hoy=new Date();hoy.setHours(0,0,0,0);var a=new Date(t.abre+'T00:00'),c=new Date(t.cierra+'T23:59');
-    if(hoy<a)return['proxima','Abre '+f(t.abre)];if(hoy>c)return['cerrada','Cerrada'];return['abierta','Abierta'];}
-  function esc(s){return String(s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});}
+  function d(iso){var p=iso.split('-');return new Date(+p[0],p[1]-1,+p[2]);}
+  function c(iso){var p=iso.split('-');return p[2]+'-'+p[1]+'-'+p[0];}
+  function largo(iso){var x=d(iso);return x.getDate()+' de '+MES[x.getMonth()]+' de '+x.getFullYear();}
+  function corto(iso){var x=d(iso);return DIAS[x.getDay()]+' '+c(iso).replace(/-/g,'/');}
+  function esc(s){return String(s).replace(/[&<>"]/g,function(k){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[k];});}
+  function estado(t){var hoy=new Date();hoy.setHours(0,0,0,0);var a=d(t.abre),ci=d(t.cierra);
+    if(hoy<a)return['proxima','Abre el '+c(t.abre)];if(hoy>ci)return['cerrada','Cerrada'];
+    var dias=Math.round((ci-hoy)/864e5);return dias<=2?['urgente','Cierra en '+dias+' día'+(dias===1?'':'s')]:['abierta','Abierta'];}
+  function tarjeta(t){var P=PIEZAS[t.id]||{},e=estado(t),sigla={'Contacto con el docente':'AD','Autónomo':'AA','Práctico-experimental':'AP','Evaluación final':'EF'}[t.comp]||'';
+    return '<article class="pieza'+(P.url?'':' pendiente')+'"><div class="etq"><span>'+sigla+' · '+esc(t.comp)+'</span><span class="pts">'+t.pts+' pts</span></div><h3>'+esc(t.nombre)+'</h3><p>'+esc(P.desc||'')+'</p><div class="fechas"><b>Asignada:</b> '+c(t.abre)+' · <b>Entrega:</b> '+c(t.cierra)+'<br><span class="estado '+e[0]+'">'+e[1]+'</span></div>'+(P.url?'<a class="btn" href="'+P.url+'">'+(P.boton||'Entrar')+'</a>':'<span class="btn muerto">En preparación</span>')+'</article>';}
+  function lectura(id){var P=PIEZAS[id];return '<article class="pieza lectura'+(P.url?'':' pendiente')+'"><div class="etq"><span>'+P.etq+'</span><span class="pts" style="background:var(--nota)">Lectura</span></div><h3>'+P.nombre+'</h3><p>'+P.desc+'</p>'+(P.url?'<a class="btn" href="'+P.url+'">Leer el instrumento</a>':'<span class="btn muerto">En preparación</span>')+'</article>';}
   fetch('fechas.json',{cache:'no-store'}).then(function(r){return r.json();}).then(function(D){
     var html='';
     D.bloques.concat([{n:0,titulo:'Evaluación final'}]).forEach(function(b){
-      html+='<h2>'+(b.n?'Bloque '+b.n+' · ':'')+esc(b.titulo)+(b.inicio?' <small style="font-weight:400;color:#6b6b68">('+f(b.inicio)+' a '+f(b.fin)+')</small>':'')+'</h2>';
-      D.tareas.filter(function(t){return t.bloque===b.n;}).sort(function(x,y){return x.cierra<y.cierra?-1:1;}).forEach(function(t){
-        var e=estado(t);
-        html+='<div class="tarjeta"><span class="pts">'+t.pts+' pts</span><div class="cuerpo"><div class="comp">'+esc(t.comp)+'</div><div class="nombre">'+esc(t.nombre)+'</div><div class="fechas">Abre '+f(t.abre)+' · cierra '+f(t.cierra)+' a las 23:59</div></div><span class="estado '+e[0]+'">'+e[1]+'</span></div>';
-      });
+      html+='<section class="bloque b'+b.n+'"><div class="bloque-cab"><h2>'+(b.n?'Bloque '+b.n+' · ':'')+esc(b.titulo)+'</h2>'+(b.inicio?'<span class="rango">'+largo(b.inicio)+' – '+largo(b.fin)+'</span>':'<span class="rango">Entrega 07/02 · sustentación 12/02/2027</span>')+'</div><p class="bloque-sub">'+SUB[b.n]+'</p><div class="rejilla">';
+      if(b.n) html+=lectura('contenido-b'+b.n);
+      D.tareas.filter(function(t){return t.bloque===b.n;}).sort(function(x,y){return x.cierra<y.cierra?-1:1;}).forEach(function(t){html+=tarjeta(t);});
+      html+='</div></section>';
     });
     document.getElementById('bloques').innerHTML=html;
-    document.getElementById('sesiones').innerHTML=D.sesiones.map(function(s){return '<tr><td>'+f(s.fecha)+'</td><td>'+esc(s.tipo)+'</td><td>'+esc(s.tema)+'</td></tr>';}).join('');
+    document.getElementById('sesiones').innerHTML=D.sesiones.map(function(s){return '<tr><td>'+corto(s.fecha)+'</td><td>'+esc(s.tipo)+'</td><td>'+esc(s.tema)+'</td></tr>';}).join('');
   });
 })();
 </script>
