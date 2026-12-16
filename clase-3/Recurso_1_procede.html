@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>¿Procede?</title>
+<style>
+:root{--dec:#2d3a8c;--decb:#eef1fb;--ok:#14603a;--okb:#e6f0ea;--err:#8a2b2b;--errb:#f7eaea;--norma:#5b2d82;--normab:#f2ebf8;--aviso:#7a5200;--avisob:#fdf6e3;--piz:#2f3e46;--pizb:#e9eeef}
+*{box-sizing:border-box}body{margin:0;font:20px/1.5 Calibri,"Segoe UI",Arial,sans-serif;color:#1b1b1b;background:#fafafa}
+header{background:var(--piz);color:#fff;padding:14px 22px}header h1{margin:0;font-size:26px}header p{margin:4px 0 0;font-size:16px;opacity:.9}
+main{max-width:900px;margin:0 auto;padding:18px}
+.caso{background:var(--pizb);border-left:8px solid var(--piz);padding:12px 16px;border-radius:6px;margin-bottom:14px}
+.card{background:#fff;border:2px solid #ccd;border-radius:10px;padding:18px;margin-bottom:14px}
+.prog{font-size:16px;color:var(--piz);font-weight:bold}
+.q{font-size:23px;font-weight:bold;margin:8px 0 14px}
+.op{display:block;width:100%;text-align:left;margin:8px 0;padding:12px 14px;font:inherit;border:2px solid var(--dec);background:var(--decb);color:var(--dec);border-radius:8px;cursor:pointer}
+.op:disabled{cursor:default;opacity:.85}.op.ok{background:var(--okb);border-color:var(--ok);color:var(--ok)}.op.err{background:var(--errb);border-color:var(--err);color:var(--err)}
+textarea{width:100%;font:inherit;padding:10px;border:2px solid var(--dec);border-radius:8px;min-height:70px}
+.lbl{font-size:16px;color:var(--dec);font-weight:bold}
+.fb{margin-top:12px;padding:12px 14px;border-radius:8px}.fb.ok{background:var(--okb);color:var(--ok)}.fb.err{background:var(--errb);color:var(--err)}
+.norma{margin-top:10px;padding:10px 14px;background:var(--normab);color:var(--norma);border-left:6px solid var(--norma);border-radius:6px}
+.aviso{margin-top:10px;padding:10px 14px;background:var(--avisob);color:var(--aviso);border-left:6px solid var(--aviso);border-radius:6px}
+.nav{display:flex;gap:10px;justify-content:flex-end}.btn{font:inherit;padding:10px 18px;border-radius:8px;border:0;background:var(--piz);color:#fff;cursor:pointer}.btn:disabled{opacity:.4}
+.res{background:var(--pizb);padding:16px;border-radius:10px}
+@media(max-width:600px){body{font-size:18px}.q{font-size:20px}}
+</style></head><body>
+<header><h1>¿Procede?</h1><p>Prácticas Jurídicas en Materia Constitucional y Administrativa · DER-08-3 · Bloque 1 · Clase 3</p></header>
+<main><div class="caso" id="caso"></div><div id="app"></div></main>
+<script>
+const D={"caso": "<b>EL EXPEDIENTE.</b> Lucía Sarmiento, 41 años, docente en Azogues, tiene esclerosis múltiple. El hospital público le negó el fármaco «porque no consta en el cuadro básico». Su abogada presentó una acción de protección.<br><b>LA TAREA.</b> Seis supuestos. ¿Procede la acción de protección? Y si procede, ¿contra quién?", "pideRazon": false, "cierre": "Dos filtros: ¿hay un derecho en riesgo o solo un cobro? ¿y contra quién va? El que salta el primero disfraza un cobro de garantía.", "items": [{"q": "Un contratista del hospital interpone acción de protección porque no le pagan tres planillas de obra.", "ops": ["Procede contra el Ministerio de Finanzas", "Procede contra el hospital", "No procede: conflicto contractual de mera legalidad"], "ok": 2, "exp": "Es un incumplimiento contractual con vía propia en lo contencioso administrativo.", "norma": "Art. 42 LOGJCC.", "trampa": "Invocar el derecho al trabajo o a la propiedad no convierte un cobro en vulneración constitucional."}, {"q": "Una clínica privada retiene a un paciente en emergencias y no lo opera hasta que la familia firme un pagaré.", "ops": ["No procede: es un particular", "Procede contra la clínica: servicio público impropio e indefensión", "Solo procede la vía civil por el pagaré"], "ok": 1, "exp": "La salud privada es un servicio público impropio y la familia está en indefensión frente a una emergencia vital.", "norma": "Art. 88 CRE; art. 41 LOGJCC."}, {"q": "Lucía pierde la acción de protección en primera instancia. ¿Qué queda?", "ops": ["Otra acción de protección ante otro juez", "Apelación ante la Corte Provincial", "Acción extraordinaria de protección de inmediato"], "ok": 1, "exp": "La sentencia de primera instancia se apela ante la Corte Provincial. La extraordinaria llega después, contra la decisión firme.", "norma": "Art. 24 LOGJCC; art. 94 CRE."}, {"q": "Lucía quiere presentar la acción un 25 de diciembre. ¿Puede?", "ops": ["Sí: para las garantías todos los días y horas son hábiles", "Solo si tiene abogado de turno", "No, es feriado"], "ok": 0, "exp": "Las garantías no conocen feriados.", "norma": "Art. 86.2 CRE."}, {"q": "Lucía no tiene abogado y va a la unidad judicial a contar su caso de palabra.", "ops": ["Debe volver con un abogado", "No procede sin escrito", "Procede: la acción puede presentarse de forma verbal y sin patrocinio"], "ok": 2, "exp": "La legitimación es amplia y la forma es sencilla: se puede proponer oralmente.", "norma": "Art. 86.2 CRE; arts. 9 y 10 LOGJCC."}, {"q": "La demanda de Lucía no dice si ya presentó otra garantía por los mismos hechos.", "ops": ["El juez la rechaza", "El juez da término para completarla, o subsana si la vulneración es grave", "Se archiva sin más"], "ok": 1, "exp": "La falta de un requisito no es motivo de rechazo inmediato.", "norma": "Art. 10 LOGJCC."}]};
+document.getElementById('caso').innerHTML=D.caso;
+let i=0,aciertos=0,registro=[];
+function pinta(){
+ const a=document.getElementById('app');
+ if(i>=D.items.length){
+  let h='<div class="res"><div class="q">Resultado: '+aciertos+' de '+D.items.length+'</div><p>'+D.cierre+'</p>';
+  if(D.pideRazon){h+='<p class="lbl">Razones escritas (cópielas al foro si el docente lo pide):</p><ol>'+registro.map(r=>'<li>'+r+'</li>').join('')+'</ol>';}
+  h+='<button class="btn" onclick="i=0;aciertos=0;registro=[];pinta()">Volver a empezar</button></div>';a.innerHTML=h;return;}
+ const it=D.items[i];
+ let h='<div class="card"><div class="prog">'+(it.rotulo||('Tarjeta '+(i+1)+' de '+D.items.length))+'</div><div class="q">'+it.q+'</div>';
+ if(D.pideRazon){h+='<p class="lbl">DECIDIR · Antes de elegir, escriba su razón con una norma dentro:</p><textarea id="raz" oninput="hab()"></textarea>';}
+ it.ops.forEach((o,k)=>{h+='<button class="op" data-k="'+k+'" onclick="elige('+k+')" '+(D.pideRazon?'disabled':'')+'>'+String.fromCharCode(65+k)+'. '+o+'</button>';});
+ h+='<div id="fb"></div><div class="nav"><button class="btn" id="sig" disabled onclick="i++;pinta()">Siguiente</button></div></div>';
+ a.innerHTML=h;}
+function hab(){const t=document.getElementById('raz').value.trim();document.querySelectorAll('.op').forEach(b=>b.disabled=t.length<15);}
+function elige(k){
+ const it=D.items[i],ok=k===it.ok;if(ok)aciertos++;
+ if(D.pideRazon)registro.push(it.q.replace(/<[^>]+>/g,'').slice(0,60)+'… → '+it.ops[k]+' · Razón: '+document.getElementById('raz').value.trim());
+ document.querySelectorAll('.op').forEach(b=>{b.disabled=true;const j=+b.dataset.k;if(j===it.ok)b.classList.add('ok');else if(j===k)b.classList.add('err');});
+ if(D.pideRazon)document.getElementById('raz').disabled=true;
+ let f='<div class="fb '+(ok?'ok':'err')+'"><b>'+(ok?'ACIERTO. ':'NO RESISTE EL TEXTO. ')+'</b>'+it.exp+'</div><div class="norma"><b>LA NORMA · </b>'+it.norma+'</div>';
+ if(it.trampa)f+='<div class="aviso"><b>LA TRAMPA · </b>'+it.trampa+'</div>';
+ document.getElementById('fb').innerHTML=f;document.getElementById('sig').disabled=false;}
+pinta();
+</script></body></html>
