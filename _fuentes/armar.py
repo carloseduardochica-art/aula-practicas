@@ -436,6 +436,7 @@ def contenido(bloque, doc):
 </section>
 <section class="final" id="final"><header class="parte"><span class="num">Cláusula final</span><h2>De la verificación del estudio</h2></header>
 <p>Este instrumento es la fuente del <b>Autocontrol del Bloque {c['n']}</b>, que cierra el {c['cierre']}. Las normas y sentencias citadas se verificaron con los cuadernos de NotebookLM de la asignatura; donde el texto advierte una reforma, consulte la versión vigente antes de litigar.</p>
+<p class="despedida">Este es uno de los últimos instrumentos de estudio de su carrera. Léalo como lo que es: el puente entre el aula y el despacho donde pronto litigará con su propio nombre.</p>
 <p class="firma">Hecho en Cuenca, el 16 de diciembre de 2026.<b>Abg. Carlos Eduardo Chica-Villacís, Mgs. · Docente de la asignatura</b></p>
 </section>
 </main>

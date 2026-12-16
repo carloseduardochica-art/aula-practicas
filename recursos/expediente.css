@@ -133,3 +133,5 @@ figure.esquema figcaption{font:13px var(--mono);color:var(--gris);margin-top:10p
   .esq-fila{grid-template-columns:minmax(0,1fr)}
 }
 @media print{body{display:none}}
+
+p.despedida{font-style:italic;font-size:1.05em;color:var(--verde);max-width:56ch;margin:14px auto}

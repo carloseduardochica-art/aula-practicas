@@ -106,6 +106,26 @@ body{background:#ece7dc}
 .bloque.b2 .btn{font:600 14px var(--sans);text-transform:uppercase;letter-spacing:.06em;border-radius:0}
 @media (max-width:760px){.portadas{grid-template-columns:1fr}}
 </style>
+<style>
+.tramo{margin:2.4rem 0 0;background:var(--blanco);border:1px solid var(--linea);border-radius:4px;overflow:hidden}
+.tramo-cab{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:.5rem 1rem;padding:1.1rem 1.4rem;background:linear-gradient(100deg,var(--acento),var(--adm));color:#fff}
+.tramo-cab h2{font-family:var(--sans);font-size:1.5rem;text-transform:uppercase;letter-spacing:.02em}
+.tramo-cab .cuenta{font-family:var(--mono);font-size:1rem}
+.tramo-cab .cuenta b{font-size:1.6rem}
+.tramo p.intro-t{margin:1rem 1.4rem;color:var(--tinta-suave)}
+.logros{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:1rem;padding:0 1.4rem 1.2rem}
+.logro{border:2px dashed var(--linea);border-radius:6px;padding:.8rem;text-align:center;font-family:var(--sans);color:var(--nota);transition:all .3s}
+.logro .ic{display:grid;place-items:center;width:64px;height:64px;margin:0 auto .5rem;border-radius:50%;border:3px solid currentColor;font:700 1.4rem var(--sans);opacity:.45}
+.logro b{display:block;color:var(--tinta);font-size:1rem}
+.logro small{display:block;font-family:var(--mono);font-size:.8rem;margin-top:.2rem}
+.logro.hecho{border-style:solid;border-color:var(--c,#1d5752);color:var(--c,#1d5752);background:var(--ct,#e2efed)}
+.logro.hecho .ic{opacity:1;transform:rotate(-10deg)}
+.logro.b1{--c:var(--acento);--ct:var(--acento-tenue)} .logro.b2{--c:var(--adm);--ct:var(--adm-tenue)} .logro.b0{--c:var(--final);--ct:var(--final-tenue)}
+.carta{margin:0 1.4rem 1.4rem;border:1px solid var(--linea);border-radius:4px;background:#fffdf7}
+.carta summary{cursor:pointer;padding:.8rem 1rem;font-family:var(--sans);font-weight:600;letter-spacing:.04em}
+.carta .texto{padding:0 1.4rem 1.2rem;font-family:var(--serif2);font-size:1.05rem;line-height:1.75}
+.carta .cerrada{padding:0 1.4rem 1.2rem;font-style:italic;color:var(--nota)}
+</style>
 </head>
 <body>
 <header class="banda"><div class="banda-int">
@@ -132,6 +152,12 @@ body{background:#ece7dc}
     <p><b>Las entregas siguen siendo en el aula virtual.</b> Esta página no recibe nada: al terminar una actividad, descargue el archivo que le entrega y súbalo a la tarea correspondiente en Moodle.</p>
     <p>Las fechas de cada tarjeta son las del sílabo. Si alguna cambia, manda la del aula virtual.</p>
   </div>
+  <section class="tramo" aria-labelledby="tramo-t">
+    <div class="tramo-cab"><h2 id="tramo-t">Tu último tramo de la carrera</h2><span class="cuenta" id="cuenta"></span></div>
+    <p class="intro-t">Esta es una de las últimas aulas de tu pregrado. Aquí se va llenando tu bitácora de cierre: cada sello se enciende cuando terminas una pieza en este navegador.</p>
+    <div class="logros" id="logros"></div>
+    <details class="carta" id="carta"><summary>✉ Carta del docente para el día de tu exposición final</summary><div id="carta-cuerpo"></div></details>
+  </section>
   <div id="bloques"></div>
   <section class="bloque b0"><div class="bloque-cab"><h2>Sesiones sincrónicas y tutorías</h2><span class="rango">Clases de 19:00 a 21:00 · tutorías los miércoles a las 20:00</span></div>
   <table><thead><tr><th>Fecha</th><th>Sesión</th><th>Tema</th></tr></thead><tbody id="sesiones"></tbody></table></section>
@@ -183,6 +209,25 @@ body{background:#ece7dc}
     document.getElementById('bloques').innerHTML=html;
     document.getElementById('sesiones').innerHTML=D.sesiones.map(function(s){return '<tr><td>'+corto(s.fecha)+'</td><td>'+esc(s.tipo)+'</td><td>'+esc(s.tema)+'</td></tr>';}).join('');
   });
+})();
+</script>
+<script>
+(function(){
+  var FIN=new Date(2027,1,17), INI=new Date(2026,11,21), CARTA=new Date(2027,1,12), hoy=new Date();
+  var dia=864e5, el=document.getElementById('cuenta');
+  if(hoy<INI) el.innerHTML='El módulo abre en <b>'+Math.ceil((INI-hoy)/dia)+'</b> días';
+  else if(hoy<=FIN) el.innerHTML='Faltan <b>'+Math.ceil((FIN-hoy)/dia)+'</b> días para cerrar el módulo';
+  else el.innerHTML='Módulo cumplido. <b>¡Felicidades!</b>';
+  function leer(k){try{return JSON.parse(localStorage.getItem(k)||'null')}catch(e){return null}}
+  function ac(b,total){var e=leer('control-lectura::'+b+'::pjca-v1');var n=e&&e.respuestas?Object.keys(e.respuestas).length:0;return {n:n,ok:n>=total,txt:n+' de '+total+' preguntas'};}
+  var desp=null;for(var i=0;i<localStorage.length;i++){var k=localStorage.key(i);if(k&&k.indexOf('despacho-')===0){desp=leer(k);break;}}
+  var a1=ac('B1',17),a2=ac('B2',12),d={ok:!!(desp&&desp.fin),txt:desp?(desp.fin?'Acta emitida':'En la sala '+((desp.sala||0)+1)+' de 5'):'Sin empezar'};
+  var L=[['b1','B·I','Antivirus instalado','Autocontrol del Bloque 1',a1],['b2','B·II','Expediente despachado','Autocontrol del Bloque 2',a2],
+         ['b0','⚖','Caso resuelto','Despacho del caso Harvard',d],['b0','🎓','Toga puesta','Exposición final · 12 de febrero',{ok:hoy>=CARTA,txt:hoy>=CARTA?'¡Llegó el día!':'12/02/2027'}]];
+  document.getElementById('logros').innerHTML=L.map(function(x){return '<div class="logro '+x[0]+(x[4].ok?' hecho':'')+'"><span class="ic">'+x[1]+'</span><b>'+x[2]+'</b>'+x[3]+'<small>'+x[4].txt+'</small></div>';}).join('');
+  var c=document.getElementById('carta-cuerpo');
+  if(hoy>=CARTA){c.className='texto';c.innerHTML='<p>Querida colega, querido colega:</p><p>Llegaste a esta carrera con preguntas. Hoy te vas con algo más valioso: sabes elegir la vía, sostener un argumento con la norma en la mano y defender a quien no tiene voz.</p><p>Este fue tu último expediente en el aula. Los próximos tendrán nombre y apellido de verdad, y alguien confiará en ti su libertad, su salud o su trabajo. Litiga con rigor, con ética y con humanidad.</p><p>La universidad te despide, pero la Constitución te acompaña. Ha sido un honor ser tu docente.</p><p><i>Abg. Carlos Eduardo Chica-Villacís, Mgs.</i></p>';}
+  else {c.className='cerrada';c.textContent='Esta carta está sellada. Se abre el 12 de febrero de 2027, el día de tu exposición final.';}
 })();
 </script>
 </body>

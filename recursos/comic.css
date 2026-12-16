@@ -9,9 +9,9 @@
 }
 *{box-sizing:border-box}
 html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
-body{margin:0;color:var(--tinta);font:19px/1.6 var(--cuerpo);font-weight:400;
+body{margin:0;color:var(--tinta);font:19px/1.7 var(--cuerpo);font-weight:400;
   background-color:#f4e3c1;
-  background-image:radial-gradient(rgba(110,20,35,.18) 1.4px,transparent 1.6px);
+  background-image:radial-gradient(rgba(110,20,35,.12) 1.3px,transparent 1.5px);
   background-size:14px 14px}
 a{color:var(--guinda);font-weight:700}
 #progreso{position:fixed;top:0;left:0;height:6px;width:0;background:repeating-linear-gradient(90deg,var(--guinda) 0 14px,var(--amarillo) 14px 28px);z-index:30;border-bottom:2px solid var(--tinta)}
@@ -61,7 +61,7 @@ main{min-width:0}
 .parte h2{font:clamp(28px,4.2vw,42px)/1 var(--titulo);letter-spacing:.03em;margin:8px 0 0;-webkit-text-stroke:1px var(--tinta);text-shadow:3px 3px 0 var(--tinta)}
 .onomatopeya{position:absolute;right:16px;top:-26px;font:clamp(30px,4vw,44px)/1 var(--titulo);color:var(--amarillo);-webkit-text-stroke:2px var(--tinta);
   text-shadow:4px 4px 0 var(--tinta);transform:rotate(8deg);pointer-events:none}
-h3.articulo{font:26px/1.1 var(--titulo);letter-spacing:.03em;margin:34px 0 12px;padding:8px 14px;background:var(--amarillo);border:var(--borde);box-shadow:4px 4px 0 var(--tinta);display:inline-block;max-width:100%;transform:rotate(-.6deg)}
+h3.articulo{font:26px/1.1 var(--titulo);letter-spacing:.03em;margin:34px 0 12px;padding:8px 14px;background:var(--amarillo);border:var(--borde);box-shadow:4px 4px 0 var(--tinta);display:inline-block;max-width:100%}
 h3.articulo .n{display:block;font:700 12px var(--cuerpo);letter-spacing:.18em;text-transform:uppercase;color:var(--guinda)}
 h4{font:22px var(--titulo);letter-spacing:.04em;color:var(--guinda);margin:24px 0 6px}
 h5{font:700 16px var(--cuerpo);text-transform:uppercase;letter-spacing:.06em;margin:14px 0 4px}
@@ -102,7 +102,6 @@ figure.esquema figcaption{font-size:14px;font-style:italic;margin-top:10px;text-
 .esq-tit{font:24px var(--titulo);letter-spacing:.04em;text-align:center;margin:0 0 10px}
 .esq-fila{display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr));gap:10px}
 .esq-nodo{background:#fff;border:var(--borde);padding:10px;box-shadow:4px 4px 0 var(--tinta)}
-.esq-nodo:nth-child(odd){transform:rotate(-1deg)} .esq-nodo:nth-child(even){transform:rotate(1deg)}
 .esq-nodo b{display:block;font:19px/1.05 var(--titulo);letter-spacing:.03em;color:var(--guinda);margin-bottom:4px}
 .esq-flecha{text-align:center;font:28px var(--titulo)}
 .esq-nota{text-align:center;font-weight:700;margin:12px 0 0}
@@ -127,3 +126,8 @@ figure.esquema figcaption{font-size:14px;font-style:italic;margin-top:10px;text-
   .esq-fila{grid-template-columns:minmax(0,1fr)}
 }
 @media print{body{display:none}}
+
+/* legibilidad: el texto de estudio va en bloques de lectura cómoda, sin adornos encima */
+.capitulo > p,.capitulo > ul,.capitulo > ol{max-width:68ch}
+
+p.despedida{font-style:italic;font-size:1.05em;color:var(--guinda);max-width:56ch;margin:14px auto}
