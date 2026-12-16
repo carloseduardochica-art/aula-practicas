@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Mesa del docente · Prácticas Jurídicas</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;700&family=IBM+Plex+Sans+Condensed:wght@400;600;700&family=Source+Serif+4:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../recursos/expediente.css">
+<style>
+.marco{display:block;max-width:1060px;margin:0 auto;counter-reset:foja}
+label{display:block;font:600 12px var(--sans);letter-spacing:.12em;text-transform:uppercase;color:var(--verde);margin:14px 0 4px}
+input[type=text],textarea{width:100%;font:16px/1.5 var(--cuerpo);border:1px solid var(--tinta);padding:8px 10px;background:#fbfaf4}
+textarea{min-height:90px;resize:vertical}
+button{font:600 15px var(--sans);letter-spacing:.06em;text-transform:uppercase;background:var(--verde);color:#fff;border:0;padding:10px 18px;cursor:pointer;margin-top:12px}
+button.sec{background:#fff;color:var(--verde);border:1px solid var(--verde)}
+.aviso{font-weight:700;color:var(--rojo);min-height:1.4em}
+.marco{max-width:1180px}
+.timbre{top:132px;width:130px;height:130px}@media(max-width:760px){.timbre{display:none}}
+.zona{border:3px dashed var(--verde);background:#f6f3ea;padding:28px;text-align:center;cursor:pointer;font-family:'IBM Plex Sans Condensed',sans-serif}
+.zona.sobre{background:#e3efe9}
+.filtros{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0}
+.filtros button{padding:6px 12px;font-size:13px;margin-top:0}
+.filtros button.on{outline:3px solid #f2c200}
+table.mesa{width:100%;border-collapse:collapse;font-size:14px;font-family:'IBM Plex Sans Condensed',sans-serif}
+table.mesa th,table.mesa td{border-bottom:1px solid #d8d2c2;padding:7px 6px;text-align:left;vertical-align:top}
+table.mesa th{background:var(--verde);color:#fff;position:sticky;top:0;cursor:pointer}
+.luz{display:inline-block;width:16px;height:16px;border-radius:50%;vertical-align:middle;margin-right:6px;border:1px solid #0003}
+.verde{background:#2f8f4e}.ambar{background:#f2b400}.rojo{background:#b3261e}
+.motivo{font-size:12px;color:#5c574c;display:block}
+.resumen{display:flex;gap:14px;flex-wrap:wrap;margin:10px 0}
+.resumen div{border:2px solid var(--verde);padding:8px 14px;font-family:'IBM Plex Mono',monospace}
+.resumen b{font-size:22px;display:block}
+textarea#codigos{min-height:110px;font-family:'IBM Plex Mono',monospace;font-size:13px}
+.oculto{display:none}
+</style>
+</head>
+<body class="b2">
+<header class="portada">
+  <div class="caratula">
+    <div class="membrete"><div class="escudo">UC</div><div>Universidad Católica de Cuenca<span>Prácticas Jurídicas · Uso exclusivo del docente</span></div></div>
+    <div class="franja"></div>
+    <h1>Mesa del docente</h1>
+    <p class="sub">Verifica las actas, mira el semáforo y exporta las notas. Nada sale de este navegador.</p>
+    <div class="campos">
+      <div><b>Docente</b>Abg. Carlos Chica-Villacís</div><div><b>Periodo</b>Sept. 2026 · Feb. 2027</div><div><b>Revisa</b>Actas y códigos</div>
+    </div>
+    <a class="volver" href="../">← Volver al aula</a>
+    <div class="timbre" aria-hidden="true">Mesa<i>DOCENTE</i>Reservado</div>
+  </div>
+</header>
+<div class="marco">
+
+<section class="capitulo"><header class="parte"><span class="num">Foja 1 · Recepción</span><h2>Entrega aquí las actas</h2></header>
+  <p>Arrastra a la caja los PDF que los estudiantes subieron al aula (Taller 1, Taller 2 y el acta del Despacho del caso Harvard). Puedes soltar muchos a la vez: descárgalos de Moodle con <b>«Descargar todas las entregas»</b>, descomprime el ZIP y suelta los PDF.</p>
+  <label class="zona" id="zona" for="arch">Suelta aquí los PDF o haz clic para elegirlos<input type="file" id="arch" accept="application/pdf" multiple class="oculto"></label>
+  <label for="codigos" style="margin-top:18px">Códigos de los autocontroles (uno por línea, tal como los pegó el estudiante)</label>
+  <textarea id="codigos" placeholder="B1|0102030400|NOMBRE APELLIDO|17/17|15A|4.50N|38M|2027-01-10 21:14|1A2B3C"></textarea>
+  <button id="leer">Verificar códigos</button> <button class="sec" id="limpiar">Vaciar la mesa</button>
+  <p class="aviso" id="av"></p>
+</section>
+<section class="capitulo"><header class="parte"><span class="num">Foja 2 · Semáforo</span><h2>Lo que dicen las actas</h2></header>
+  <div class="resumen" id="resumen"></div>
+  <p><span class="luz verde"></span>Auténtica y sin alertas · <span class="luz ambar"></span>Auténtica, pero mírala antes de calificar · <span class="luz rojo"></span>No coincide el código, o no se puede leer</p>
+  <div class="filtros" id="filtros"></div>
+  <div style="overflow:auto;max-height:70vh"><table class="mesa"><thead><tr><th data-k="luz">Luz</th><th data-k="act">Actividad</th><th data-k="nom">Estudiante</th><th data-k="ced">Cédula</th><th data-k="fecha">Cierre</th><th>Indicadores</th><th data-k="nota">Nota sugerida</th></tr></thead><tbody id="filas"></tbody></table></div>
+  <p><button id="csv">Exportar a Excel (CSV)</button></p>
+  <p style="font-size:14px">La nota sugerida solo aparece donde el instrumento la calcula (autocontroles) o donde un criterio es objetivo (vicios descubiertos del Taller 2). El resto de la rúbrica es tuyo: los indicadores te dicen dónde mirar.</p>
+</section>
+</div>
+<script>
+const TIPOS={
+  'PJCA-T1':{act:'Taller 1',sal:'PJCA-T1-organizador-v1',cierra:'2027-01-05',min:15*60,
+    campos:['tipo','ced','nom','fin','seg','salidas','pegados','pal1','pal','normas','minutos','rondas','corregidos','debiles','ia'],
+    ind:c=>`${c.pal1}→${c.pal} palabras · norma ${c.normas}/8 · minuto ${c.minutos}/8 · ${c.rondas} rondas · ${c.corregidos} nodos corregidos · ${c.debiles} débiles al cierre · IA: ${c.ia}`,
+    alertas:c=>[+c.debiles>=3&&'quedan '+c.debiles+' nodos débiles',+c.normas<8&&'faltan normas en el mapa']},
+  'PJCA-T2':{act:'Taller 2',sal:'PJCA-T2-interrogatorio-v1',cierra:'2027-02-01',min:10*60,
+    campos:['tipo','ced','nom','fin','seg','salidas','pegados','preg','vagas','repetidas','vicios','pal','citas'],
+    ind:c=>{const v=c.vicios?c.vicios.split(',').length:0; return `${v}/5 vicios · ${c.preg} preguntas (${c.vagas} vagas, ${c.repetidas} repetidas) · alegato ${c.pal} palabras · ${c.citas} artículos`;},
+    nota:c=>{const v=c.vicios?c.vicios.split(',').length:0; return (3*v/5).toFixed(1)+' / 3 (vicios)';},
+    alertas:c=>[+c.preg&&(+c.vagas/+c.preg)>.4&&'muchas preguntas vagas']},
+  'PJCA-HV':{act:'Despacho · caso Harvard',sal:'PJCA-2026C2-despacho',cierra:'2027-02-07',min:30*60,
+    campos:['tipo','ced','nom','rol','fin','seg','salidas','pegados','recep','archivo','biblio','pal','citas','aud','ia'],
+    ind:c=>`rol ${c.rol} · archivo ${c.archivo} aciertos · biblioteca ${c.biblio} a la primera · escrito ${c.pal} palabras, ${c.citas} artículos · audiencia ${c.aud} palabras · IA: ${c.ia}`,
+    alertas:c=>[]}
+};
+const AC={B1:{act:'Autocontrol B1',sal:'PJCA-AC1-lectura-v1',cierra:'2027-01-14',min:15},B2:{act:'Autocontrol B2',sal:'PJCA-AC2-lectura-v1',cierra:'2027-01-31',min:12}};
+let R=JSON.parse(localStorage.getItem('mesa-docente-v1')||'[]'), filtro='todas', orden=null;
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const guardar=()=>localStorage.setItem('mesa-docente-v1',JSON.stringify(R));
+async function sha256(t){ const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(t)); return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join(''); }
+function djb2(s){ let h=5381; for(let i=0;i<s.length;i++) h=((h*33)+s.charCodeAt(i))>>>0; return h; }
+function cedulaValida(c){ if(!/^\d{10}$/.test(c)) return false; const p=+c.slice(0,2); if(p<1||(p>24&&p!==30)) return false; let s=0; for(let i=0;i<9;i++){ let d=+c[i]*(i%2?1:2); if(d>9) d-=9; s+=d; } return (10-s%10)%10===+c[9]; }
+const mmss=s=>Math.floor(s/60)+' min';
+
+/* Lee las líneas de texto de un PDF del aula (sin compresión, operadores Tj). */
+function lineasPDF(bytes){
+  let s=''; for(let i=0;i<bytes.length;i++) s+=String.fromCharCode(bytes[i]);
+  const out=[]; const re=/\(((?:\\.|[^\\)])*)\)\s*Tj/g; let m;
+  while((m=re.exec(s))) out.push(m[1].replace(/\\([()\\])/g,'$1'));
+  return out;
+}
+async function leerPDF(nombre,bytes){
+  const L=lineasPDF(bytes);
+  const i=L.findIndex(x=>/^Cadena verificable/.test(x));
+  if(i<0) return {luz:'rojo',act:'?',nom:nombre,ced:'',fecha:'',ind:'',motivos:['no es un acta del aula o el PDF fue rehecho'],archivo:nombre};
+  const partes=[]; for(let j=i+1;j<L.length&&!/ - pagina \d+ de \d+$/.test(L[j]);j++) partes.push(L[j]);
+  const cad=partes.join(' ').trim().replace(/\s+/g,' ');
+  const cod=((L.join('\n').match(/codigo ([0-9A-F]{16})/)||[])[1])||((L.join('\n').match(/verificacion:\s*([0-9A-F]{16})/i)||[])[1])||'';
+  const tipo=cad.split('|')[0], T=TIPOS[tipo];
+  if(!T) return {luz:'rojo',act:tipo||'?',nom:nombre,ced:'',fecha:'',ind:'',motivos:['tipo de acta desconocido'],archivo:nombre};
+  const h=(await sha256(cad+'|'+T.sal)).slice(0,16).toUpperCase();
+  const v=cad.split('|'), c={}; T.campos.forEach((k,n)=>c[k]=v[n]);
+  const motivos=[]; let luz='verde';
+  if(!cod||h!==cod){ luz='rojo'; motivos.push('el código no coincide: acta alterada'); }
+  const ext=evaluar(T.act,c.ced,c.fin,+c.seg,T.min,T.cierra,+c.salidas,+c.pegados,T.alertas(c));
+  if(luz!=='rojo'&&ext.length) luz='ambar'; motivos.push(...ext);
+  return {luz,act:T.act,nom:c.nom,ced:c.ced,fecha:c.fin,ind:T.ind(c)+` · ${mmss(+c.seg)} · salidas ${c.salidas} · pegar ${c.pegados}`,nota:T.nota?T.nota(c):'',motivos,archivo:nombre,firma:tipo+'|'+v.slice(4).join('|'),cod};
+}
+function evaluar(act,ced,fin,seg,min,cierra,salidas,pegados,extra){
+  const m=[];
+  if(!cedulaValida(ced)) m.push('cédula no válida');
+  if(fin&&new Date(fin)>new Date(cierra+'T23:59:59-05:00')) m.push('cerrada después del '+cierra.split('-').reverse().join('/'));
+  if(seg<min) m.push('muy rápido: '+mmss(seg));
+  if(salidas>=3) m.push(salidas+' salidas de la página');
+  if(pegados>=1) m.push(pegados+' intentos de pegar');
+  return m.concat(extra.filter(Boolean));
+}
+function leerCodigo(linea){
+  const t=linea.trim(); if(!t) return null;
+  const p=t.split('|'); const hash=p.pop(), cuerpo=p.join('|');
+  const A=AC[p[0]];
+  if(!A||p.length<8) return {luz:'rojo',act:'Autocontrol',nom:t.slice(0,40),ced:'',fecha:'',ind:'',motivos:['código incompleto o de otra materia'],archivo:'código pegado'};
+  const ok=(djb2(A.sal+cuerpo).toString(36).toUpperCase())===hash.toUpperCase();
+  const [,ced,nom,hechos,aci,nota,mins,fecha]=p;
+  const motivos=[]; let luz='verde';
+  if(!ok){ luz='rojo'; motivos.push('el código no coincide: alterado'); }
+  const ext=evaluar(A.act,ced,fecha.replace(' ','T')+':00Z',parseInt(mins)*60,A.min*60,A.cierra,0,0,[hechos.split('/')[0]!==hechos.split('/')[1]&&'no terminó todos los apartados']);
+  if(luz!=='rojo'&&ext.length) luz='ambar'; motivos.push(...ext);
+  return {luz,act:A.act,nom,ced,fecha:fecha.replace(' ','T')+':00Z',ind:`${hechos} apartados · ${parseInt(aci)} aciertos · ${parseInt(mins)} min`,nota:parseFloat(nota).toFixed(2)+' / 5',motivos,archivo:'código pegado',firma:p[0]+'|'+[hechos,aci,nota,mins].join('|'),cod:hash};
+}
+function agregar(r){
+  if(!r) return;
+  if(R.some(x=>x.act===r.act&&x.cod===r.cod&&x.firma===r.firma&&x.ced===r.ced)) return;
+  if(r.luz==='rojo'){ R.push(r); return; }
+  const i=R.findIndex(x=>x.act===r.act&&x.ced&&x.ced===r.ced&&x.luz!=='rojo');
+  if(i>=0){ r.motivos.push('reemplaza un acta anterior del mismo estudiante'); if(r.luz==='verde') r.luz='ambar'; R.splice(i,1); }
+  R.push(r);
+}
+function cruzar(){
+  /* Dos estudiantes distintos con indicadores idénticos en la misma actividad: posible copia. */
+  R.forEach(r=>{ r.motivos=r.motivos.filter(m=>!m.startsWith('indicadores idénticos')); });
+  R.forEach(a=>R.forEach(b=>{ if(a!==b&&a.act===b.act&&a.ced!==b.ced&&a.firma&&a.firma.split('|').slice(1).join('|')===b.firma.split('|').slice(1).join('|')&&!/Autocontrol/.test(a.act)){ a.motivos.push('indicadores idénticos a '+b.nom); if(a.luz==='verde') a.luz='ambar'; } }));
+}
+const PESO={rojo:0,ambar:1,verde:2};
+function pintar(){
+  cruzar(); guardar();
+  const acts=[...new Set(R.map(r=>r.act))];
+  $('#filtros').innerHTML=['todas',...acts].map(a=>`<button class="sec ${a===filtro?'on':''}" data-f="${esc(a)}">${a==='todas'?'Todas':esc(a)}</button>`).join('');
+  document.querySelectorAll('[data-f]').forEach(b=>b.onclick=()=>{filtro=b.dataset.f;pintar();});
+  let F=R.filter(r=>filtro==='todas'||r.act===filtro);
+  F=F.slice().sort(orden?(a,b)=>String(a[orden]).localeCompare(String(b[orden])):(a,b)=>PESO[a.luz]-PESO[b.luz]||a.nom.localeCompare(b.nom));
+  const n=k=>F.filter(r=>r.luz===k).length;
+  $('#resumen').innerHTML=`<div><b>${F.length}</b>actas</div><div><b>${n('verde')}</b>verdes</div><div><b>${n('ambar')}</b>ámbar</div><div><b>${n('rojo')}</b>rojas</div>`;
+  $('#filas').innerHTML=F.map(r=>`<tr><td><span class="luz ${r.luz}"></span></td><td>${esc(r.act)}</td><td>${esc(r.nom)}<span class="motivo">${esc(r.archivo)}</span></td><td>${esc(r.ced)}</td><td>${r.fecha?new Date(r.fecha).toLocaleString('es-EC',{timeZone:'America/Guayaquil',dateStyle:'short',timeStyle:'short'}):''}</td><td>${esc(r.ind)}${r.motivos.length?`<span class="motivo">⚑ ${esc(r.motivos.join(' · '))}</span>`:''}</td><td>${r.luz==="rojo"?"—":esc(r.nota||"")}</td></tr>`).join('')||'<tr><td colspan="7"><i>La mesa está vacía.</i></td></tr>';
+}
+async function archivos(fs){
+  $('#av').textContent='Leyendo '+fs.length+' archivo(s)…';
+  for(const f of fs){ try{ agregar(await leerPDF(f.name,new Uint8Array(await f.arrayBuffer()))); }catch(e){ agregar({luz:'rojo',act:'?',nom:f.name,ced:'',fecha:'',ind:'',motivos:['no se pudo leer'],archivo:f.name}); } }
+  $('#av').textContent='Listo: '+fs.length+' archivo(s) revisados.'; pintar();
+}
+const z=$('#zona');
+z.addEventListener('dragover',e=>{e.preventDefault();z.classList.add('sobre');});
+z.addEventListener('dragleave',()=>z.classList.remove('sobre'));
+z.addEventListener('drop',e=>{e.preventDefault();z.classList.remove('sobre');archivos([...e.dataTransfer.files].filter(f=>/pdf$/i.test(f.name)));});
+$('#arch').onchange=e=>archivos([...e.target.files]);
+$('#leer').onclick=()=>{ $('#codigos').value.split('\n').forEach(l=>agregar(leerCodigo(l))); $('#codigos').value=''; pintar(); };
+$('#limpiar').onclick=()=>{ if(!R.length) return; R=[]; pintar(); $('#av').textContent='La mesa quedó vacía.'; };
+document.querySelectorAll('th[data-k]').forEach(th=>th.onclick=()=>{ orden=th.dataset.k==='luz'?null:th.dataset.k; pintar(); });
+$('#csv').onclick=()=>{
+  const q=s=>'"'+String(s??'').replace(/"/g,'""')+'"';
+  const filas=[['Semaforo','Actividad','Estudiante','Cedula','Cierre','Indicadores','Alertas','Nota sugerida','Archivo'].map(q).join(';')]
+    .concat(R.map(r=>[r.luz,r.act,r.nom,"'"+r.ced,r.fecha,r.ind,r.motivos.join(' · '),r.nota,r.archivo].map(q).join(';')));
+  const a=document.createElement('a'); a.href=URL.createObjectURL(new Blob(['﻿'+filas.join('\r\n')],{type:'text/csv'})); a.download='mesa_docente_PJCA.csv'; a.click();
+};
+pintar();
+</script>
+</body>
+</html>
