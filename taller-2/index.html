@@ -63,6 +63,7 @@ button.sec{background:#fff;color:var(--verde);border:1px solid var(--verde)}
   <div id="vista"></div>
 </div>
 <script src="../recursos/acta-pdf.js"></script>
+<script src="../recursos/ia.js"></script>
 <script>
 'use strict';
 /* =====================================================================
@@ -162,6 +163,12 @@ function vExpediente(){
   <button id="sig">Entrar a la entrevista</button>`);
   $('#sig').onclick=()=>ir(2);
 }
+const VOZ_ROSA=`Eres la Ing. Rosa Peralta, analista de Talento Humano de un hospital público de Ecuador. Sustanciaste el sumario administrativo que terminó con la destitución de la tecnóloga Diana Guamán. Te entrevista su abogado defensor.
+Reglas estrictas:
+- Recibirás la pregunta del abogado y el DATO que puedes revelar. Responde SOLO con ese dato, en primera persona, con tono formal, algo defensivo y breve (máximo 3 frases).
+- No añadas fechas, documentos, nombres ni hechos que no estén en el DATO. Si el DATO dice que no entiendes o que no te corresponde, dilo así.
+- Nunca digas que hubo un vicio, una nulidad, una prescripción ni un error; no opines sobre plazos ni sobre normas.
+- No des consejos al abogado ni salgas del personaje. Sin listas ni formato: solo tu respuesta hablada.`;
 function responder(q){
   const n=norm(q); let r=null;
   const orden=['d5','V5','V2','p1','p2','p3','d1','d2','d3','h0','p4'];
@@ -170,7 +177,15 @@ function responder(q){
   if(!r){ E.vagas++; r=[DEFECTO[E.vagas%DEFECTO.length],null]; }
   else if(r[1]&&E.hechos[r[1]]) E.repetidas++;
   if(r[1]) E.hechos[r[1]]=E.dialogo.length+1;
-  E.dialogo.push({q,r:r[0],t:Math.round((Date.now()-E.inicio)/1000)});
+  const d={q,r:r[0],t:Math.round((Date.now()-E.inicio)/1000),ia:false};
+  E.dialogo.push(d);
+  guardar();
+  return d;
+}
+async function vozIA(d){
+  if(!window.PJCA_IA) return;
+  const txt=await PJCA_IA.pedir(VOZ_ROSA,[{text:'Pregunta del abogado: '+d.q+'\nDATO que puedes revelar: '+d.r}],0.5);
+  if(txt&&txt.length<700){ d.r=txt; d.ia=true; E.iaOk=(E.iaOk||0)+1; } else { E.iaFallo=(E.iaFallo||0)+1; }
   guardar();
 }
 function vSala(){
@@ -186,7 +201,7 @@ function vSala(){
     <p>Se marca sola cuando tus preguntas reúnen los hechos que prueban un vicio.</p>
     <ul style="list-style:none;padding:0">${Object.entries(VICIOS).map(([k,x])=>`<li class="hallazgo ${v.includes(k)?'ok':''}"><span class="s">${v.includes(k)?'✓':'?'}</span><span><b>${v.includes(k)?esc(x.t):'Vicio por descubrir'}</b><br><small>${v.includes(k)?'':esc(x.ayuda)}</small></span></li>`).join('')}</ul></div></div>`);
   const a=$('#acta'); a.scrollTop=a.scrollHeight;
-  $('#preg').onclick=()=>{ const q=$('#q').value.trim(); if(palabras(q)<3) return $('#av').textContent='Formula una pregunta completa.'; responder(q); vSala(); $('#q')&&$('#q').focus(); };
+  $('#preg').onclick=async()=>{ const q=$('#q').value.trim(); if(palabras(q)<3) return $('#av').textContent='Formula una pregunta completa.'; $('#preg').disabled=true; $('#q').disabled=true; $('#av').textContent='La funcionaria revisa el expediente…'; const d=responder(q); await vozIA(d); vSala(); $('#q')&&$('#q').focus(); };
   $('#q').addEventListener('keydown',e=>{ if(e.key==='Enter'&&!e.shiftKey){ e.preventDefault(); $('#preg').click(); } });
   $('#fin').onclick=()=>{ if(!vicios().length) return $('#av').textContent='Aún no tienes ningún hallazgo. Pregunta por fechas, notificación, prueba o la resolución.'; ir(3); };
 }
@@ -235,6 +250,7 @@ async function vActa(){
     T(`Codigo de verificacion: ${h}`,12,true); B();
     T('INDICADORES',12,true);
     T(`Tiempo: ${mmss(E.seg)}. Salidas: ${E.salidas}. Intentos de pegar: ${E.pegados}. Preguntas: ${ind.preg} de ${TOPE}; vagas: ${E.vagas}; repetidas: ${E.repetidas}; precision: ${ind.precision}%.`);
+    T(`Voz de la funcionaria: IA del aula en ${E.iaOk||0} respuestas; reglas en ${(E.iaFallo||0)}. Los hallazgos los deciden siempre las reglas.`);
     T(`Vicios descubiertos (${ind.v.length}/5): ${ind.v.map(k=>VICIOS[k].t).join('; ')||'ninguno'}. Palabras del alegato: ${ind.pal}. Articulos citados: ${ind.citas}.`);
     B(); T('TRANSCRIPCION DE LA ENTREVISTA',12,true);
     E.dialogo.forEach((d,i)=>{ T(`${i+1}. Abogado (min ${Math.floor(d.t/60)}): ${d.q}`,10,true); T('Funcionaria: '+d.r); });

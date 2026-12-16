@@ -65,6 +65,7 @@ button[disabled]{opacity:.45;cursor:not-allowed}
   <div class="pasos" id="pasos"></div>
   <div id="vista"></div>
 </div>
+<script src="../recursos/ia.js"></script>
 <script>
 'use strict';
 /* =====================================================================
@@ -188,6 +189,21 @@ const PREG={
   vago:'Usas una expresión vaga («etc.», «entre otros»). ¿Qué cosas concretas quieres decir?'
 };
 function preguntas(i){ const f=diagnostico(i); const q=[]; if(f.includes('concepto')) q.push(NODOS[i].q); f.filter(x=>x!=='concepto').forEach(x=>q.push(PREG[x])); return q; }
+const VOZ_CRITICO=`Eres un crítico socrático de Derecho Procesal Constitucional ecuatoriano que revisa el organizador gráfico de un estudiante de octavo ciclo sobre la audiencia de una Acción de Protección.
+Reglas estrictas:
+- Nunca des la respuesta, nunca corrijas ni reescribas el texto del estudiante y nunca menciones un artículo que él no haya escrito.
+- Haz UNA sola pregunta breve (máximo 35 palabras) que lo obligue a precisar: la norma exacta (CRE o LOGJCC), el hecho concreto o la consecuencia procesal.
+- Si el nodo contradice lo que dice otro nodo, pregúntale por esa contradicción.
+- Tutea. Sin saludos, sin listas, sin comillas: solo la pregunta, terminada en signo de interrogación.`;
+async function criticoIA(ronda){
+  if(!window.PJCA_IA) return;
+  const mapa=E.mapa.map((m,i)=>`${i+1}. ${NODOS[i].t}: ${m.texto} [norma: ${m.norma||'—'}] [minuto: ${m.min||'—'}]`).join('\n');
+  await Promise.all(ronda.nodos.map(async i=>{
+    const txt=await PJCA_IA.pedir(VOZ_CRITICO,[{text:`Mapa completo del estudiante:\n${mapa}\n\nNodo que debes cuestionar: ${i+1}. ${NODOS[i].t}\nDebilidades que detectaron las reglas: ${diagnostico(i).join(', ')||'ninguna evidente'}.\nHaz tu única pregunta.`}],0.4);
+    if(txt&&txt.length<400&&/\?/.test(txt)){ ronda.preg[i]=[txt.replace(/^["«]|["»]$/g,'')].concat(ronda.preg[i]).slice(0,2); ronda.ia=(ronda.ia||0)+1; E.iaOk=(E.iaOk||0)+1; }
+    else E.iaFallo=(E.iaFallo||0)+1;
+  }));
+}
 function vCritico(){
   const r=E.rondas.length;
   // elige los nodos más débiles (hasta 3) en esta ronda
@@ -198,6 +214,11 @@ function vCritico(){
     ronda={n:r+1,nodos:peso.map(x=>x[0]),preg:{},resp:{},antes:{},cerrada:false};
     ronda.nodos.forEach(i=>{ ronda.preg[i]=preguntas(i).slice(0,2); ronda.antes[i]=E.mapa[i].texto; ronda.resp[i]=''; });
     E.rondas.push(ronda); guardar();
+  }
+  if(!ronda.iaHecha){
+    $('#vista').innerHTML='<div class="panel"><h2>El crítico socrático está leyendo tu mapa…</h2><p>Tarda unos segundos.</p></div>';
+    criticoIA(ronda).then(()=>{ ronda.iaHecha=true; guardar(); vCritico(); });
+    return;
   }
   $('#vista').innerHTML=`<div class="panel"><h2>Ronda ${ronda.n} del crítico socrático</h2>
   <p>El crítico leyó tu mapa entero y eligió los nodos más débiles. No te dice la respuesta: te pregunta. Para cerrar la ronda, <b>corrige cada nodo marcado</b> (el texto debe cambiar) y <b>responde al crítico</b> con al menos 15 palabras.</p></div>
@@ -282,6 +303,7 @@ function descargarPDF(ind,cad,h){
   T(`Codigo de verificacion: ${h}`,12,true); B();
   T('INDICADORES',12,true);
   T(`Tiempo de trabajo: ${mmss(E.seg)}. Salidas de la pagina: ${E.salidas}. Intentos de pegar: ${E.pegados}.`);
+  T(`Crítico socrático: preguntas de la IA del aula en ${E.iaOk||0} nodos; reglas en ${E.iaFallo||0}. La IA no califica.`);
   T(`Palabras: ${ind.pal1} en la primera version y ${ind.pal} en la final. Nodos con norma: ${ind.normas}/8. Nodos anclados a la clase: ${ind.minutos}/8. Rondas del critico: ${ind.rondas}. Nodos corregidos: ${ind.corregidos}. Nodos que siguen debiles: ${ind.debiles}.`);
   B(); T('MAPA FINAL',12,true);
   E.mapa.forEach((m,i)=>{ T(`${i+1}. ${NODOS[i].t}  [${m.norma} · min ${m.min}]`,10,true); T(m.texto); B(); });
