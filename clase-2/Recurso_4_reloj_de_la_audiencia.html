@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>El reloj de la audiencia · Prácticas Jurídicas</title>
+<style>
+:root{--decidir:#3730a3;--acierto:#166534;--error:#7f1d1d;--norma:#6d28d9;--aviso:#b45309;--llevar:#334155;--fondo:#f8fafc}
+*{box-sizing:border-box}body{margin:0;font:18px/1.5 system-ui,Segoe UI,Arial,sans-serif;background:var(--fondo);color:#0f172a}
+header{background:var(--llevar);color:#fff;padding:18px 24px}header h1{margin:0;font-size:26px}header p{margin:4px 0 0;opacity:.85;font-size:15px}
+main{max-width:1100px;margin:0 auto;padding:20px}
+.fila{display:flex;gap:18px;flex-wrap:wrap}.col{flex:1 1 320px}
+.caja{background:#fff;border:1px solid #cbd5e1;border-radius:10px;padding:16px;margin-bottom:16px}
+.reloj{font:700 84px/1 ui-monospace,Consolas,monospace;text-align:center;margin:8px 0}
+.reloj.tarde{color:var(--error)}
+.turno{font-size:22px;font-weight:700;text-align:center;color:var(--decidir)}
+.quien{text-align:center;color:#475569}
+.barra{height:12px;background:#e2e8f0;border-radius:6px;overflow:hidden}.barra i{display:block;height:100%;background:var(--decidir);width:0}
+button{font:600 16px system-ui,sans-serif;border:0;border-radius:8px;padding:10px 16px;cursor:pointer;margin:4px 4px 4px 0;background:var(--decidir);color:#fff}
+button.sec{background:#fff;color:var(--decidir);border:2px solid var(--decidir)}
+button.poder{background:var(--norma)}
+button:disabled{opacity:.4;cursor:default}
+ol.pasos{padding-left:22px;margin:0}ol.pasos li{padding:3px 0;color:#64748b}ol.pasos li.ya{color:var(--acierto)}ol.pasos li.ahora{color:var(--decidir);font-weight:700}
+.norma{color:var(--norma);font-size:14px}
+select{font-size:16px;padding:6px}
+.registro{font-size:15px;max-height:220px;overflow:auto}.registro p{margin:3px 0}
+.aviso{color:var(--aviso);font-weight:600}
+table{border-collapse:collapse;width:100%;font-size:16px}td,th{border-bottom:1px solid #e2e8f0;padding:6px;text-align:left}
+</style>
+</head>
+<body>
+<header><h1>El reloj de la audiencia</h1><p>Audiencia de acción de protección · Lucía Sarmiento contra el hospital público · art. 14 LOGJCC</p></header>
+<main>
+<div class="fila">
+ <div class="col">
+  <div class="caja">
+   <label>Escala del reloj: <select id="escala">
+    <option value="1">Real (20 y 10 minutos)</option>
+    <option value="0.15" selected>Clase (3 min y 1,5 min)</option>
+    <option value="0.05">Demostración rápida (1 min y 30 s)</option>
+   </select></label>
+   <div class="turno" id="turno">Audiencia de Lucía</div>
+   <div class="quien" id="quien">Pulse «Empezar» para instalar la audiencia</div>
+   <div class="reloj" id="reloj">00:00</div>
+   <div class="barra"><i id="barra"></i></div>
+   <p class="norma" id="norma"></p>
+   <button id="empezar">Empezar</button><button class="sec" id="pausa" disabled>Pausar</button><button class="sec" id="siguiente" disabled>Siguiente turno</button>
+  </div>
+  <div class="caja">
+   <b>Los poderes del juez</b> <span class="norma">(el estudiante que hace de juez los pulsa cuando los usa)</span><br>
+   <button class="poder" data-p="Interrumpe para encauzar el debate">Interrumpir</button>
+   <button class="poder" data-p="Pide una aclaración a una parte">Pedir aclaración</button>
+   <button class="poder" data-p="Pregunta directamente a Lucía">Escuchar a Lucía</button>
+   <button class="poder" data-p="Ordena prueba o informe de oficio">Pedir prueba de oficio</button>
+   <button class="poder" data-p="Aplica la presunción del art. 16 LOGJCC">Presumir ciertos los hechos</button>
+   <button class="poder" data-p="Acorta una intervención">Acortar tiempo</button>
+  </div>
+ </div>
+ <div class="col">
+  <div class="caja"><b>Orden de la audiencia</b><ol class="pasos" id="pasos"></ol></div>
+  <div class="caja"><b>Registro de la audiencia</b><div class="registro" id="registro"><p><i>Vacío.</i></p></div></div>
+ </div>
+</div>
+<div class="caja" id="acta" hidden></div>
+</main>
+<script>
+const TURNOS=[
+ {t:'Instalación',q:'El juez instala, verifica quién comparece y explica las reglas',min:2,n:'Art. 14 LOGJCC: el juez dirige la audiencia.'},
+ {t:'Intervención de la accionante',q:'Abogada de Lucía: hechos, daño, derecho y pretensión',min:20,n:'Hasta 20 minutos para fundamentar la acción.'},
+ {t:'Intervención de la accionada',q:'Abogado del hospital: contestación y prueba',min:20,n:'Hasta 20 minutos para contestar. Si no comparece, la audiencia sigue.'},
+ {t:'Réplica de la accionante',q:'Abogada de Lucía responde',min:10,n:'Hasta 10 minutos de réplica.'},
+ {t:'Réplica de la accionada',q:'Abogado del hospital responde',min:10,n:'Hasta 10 minutos de réplica.'},
+ {t:'Preguntas del juez',q:'El juez pregunta a las partes y, si lo considera, a Lucía',min:5,n:'El juez puede preguntar directamente y pedir aclaraciones.'},
+ {t:'Sentencia verbal',q:'El juez decide en la misma audiencia',min:5,n:'La sentencia se dicta de forma verbal en la audiencia, salvo que se necesite prueba nueva.'}
+];
+const $=s=>document.querySelector(s);
+let i=-1,rest=0,dur=0,tic=null,corre=false,log=[],usado=[];
+const fmt=s=>{s=Math.max(0,Math.round(s));return String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0');};
+function pasos(){ $('#pasos').innerHTML=TURNOS.map((x,k)=>`<li class="${k<i?'ya':k===i?'ahora':''}">${x.t} · ${fmt(x.min*60*+$('#escala').value)}</li>`).join(''); }
+function anota(t){ const m=i>=0?TURNOS[i].t:'—'; log.push({m,t,h:new Date().toLocaleTimeString()}); $('#registro').innerHTML=log.map(x=>`<p><b>${x.h}</b> · ${x.m}: ${x.t}</p>`).join(''); $('#registro').scrollTop=1e6; }
+function entrar(k){
+  if(i>=0&&i<TURNOS.length){ usado[i]=dur-rest; }
+  i=k; if(i>=TURNOS.length) return acta();
+  const T=TURNOS[i]; dur=T.min*60*+$('#escala').value; rest=dur;
+  $('#turno').textContent=T.t; $('#quien').textContent=T.q; $('#norma').textContent=T.n; pasos(); pinta(); anota('empieza el turno');
+}
+function pinta(){ $('#reloj').textContent=(rest<0?'+':'')+fmt(Math.abs(rest)); $('#reloj').classList.toggle('tarde',rest<0); $('#barra').style.width=Math.min(100,100*(dur-rest)/dur)+'%'; }
+function correr(){ clearInterval(tic); tic=setInterval(()=>{ rest--; if(rest===0) anota('se acabó el tiempo'); pinta(); },1000); corre=true; $('#pausa').textContent='Pausar'; }
+$('#empezar').onclick=()=>{ log=[];usado=[]; $('#acta').hidden=true; entrar(0); correr(); $('#empezar').disabled=true; $('#pausa').disabled=false; $('#siguiente').disabled=false; $('#escala').disabled=true; };
+$('#pausa').onclick=()=>{ if(corre){ clearInterval(tic); corre=false; $('#pausa').textContent='Seguir'; anota('pausa'); } else { correr(); anota('sigue'); } };
+$('#siguiente').onclick=()=>{ if(rest<0) anota('se excedió '+fmt(-rest)); entrar(i+1); if(i<TURNOS.length&&!corre) correr(); };
+document.querySelectorAll('[data-p]').forEach(b=>b.onclick=()=>{ if(i<0) return; anota('EL JUEZ · '+b.dataset.p); });
+function acta(){
+  clearInterval(tic); corre=false; $('#pausa').disabled=true; $('#siguiente').disabled=true; $('#empezar').disabled=false; $('#escala').disabled=false;
+  $('#turno').textContent='Audiencia terminada'; $('#quien').textContent='Mire el acta abajo'; $('#reloj').textContent='--:--'; pasos();
+  const poderes=log.filter(x=>x.t.startsWith('EL JUEZ')).length;
+  const filas=TURNOS.map((T,k)=>{ const prev=T.min*60*+$('#escala').value, u=usado[k]||0; return `<tr><td>${T.t}</td><td>${fmt(prev)}</td><td>${fmt(u)}</td><td>${u>prev?'<span class="aviso">excedido</span>':''}</td></tr>`; }).join('');
+  $('#acta').hidden=false;
+  $('#acta').innerHTML=`<h2>Acta del ensayo</h2><table><tr><th>Turno</th><th>Previsto</th><th>Usado</th><th></th></tr>${filas}</table>
+  <p><b>Poderes del juez usados:</b> ${poderes}. ${poderes===0?'<span class="aviso">El juez solo miró: esa es la primera devolución.</span>':''}</p>
+  <p><b>Tres preguntas para todos.</b> ¿La abogada de Lucía mostró el daño o recitó artículos? ¿El hospital trajo prueba o solo el acuerdo? ¿El juez dirigió o miró?</p>`;
+}
+$('#escala').onchange=pasos; pasos();
+</script>
+</body>
+</html>
