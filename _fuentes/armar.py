@@ -460,6 +460,98 @@ def contenido(bloque, doc):
 '''
 
 # ---------------------------------------------------------------- autocontrol
+AC_CSS = {
+'B1': """
+body{font-family:var(--cuerpo);color:var(--tinta);padding:0 1rem 4rem}
+.hoja{max-width:1180px}
+.cabecera{position:relative;margin:24px 0 18px;padding:0 0 16px;background:var(--guinda);border:5px solid var(--tinta);box-shadow:10px 10px 0 var(--tinta);color:#fff;overflow:hidden}
+.cabecera::before{content:"";position:absolute;inset:0;background:repeating-conic-gradient(from 0deg at 80% 50%,rgba(255,255,255,.09) 0 9deg,transparent 9deg 18deg);pointer-events:none}
+.cabecera .filete{display:none}
+.cabecera .inst{position:relative;margin:0;background:var(--amarillo);color:var(--tinta);border-bottom:4px solid var(--tinta);padding:6px 14px;font:700 13px var(--cuerpo);letter-spacing:.08em;text-transform:uppercase}
+.sello-fila{display:none}
+h1.rotulo{position:relative;font:clamp(40px,7vw,84px)/.95 var(--titulo);letter-spacing:.02em;color:var(--amarillo);-webkit-text-stroke:2.5px var(--tinta);text-shadow:5px 5px 0 var(--tinta);margin:18px 0 6px;transform:rotate(-1.5deg)}
+h1.rotulo::after{content:"EXPEDIENTE ANTIVIRUS · EL EXAMEN DEL ANTIVIRUS";display:block;font-size:.3em;color:#fff;-webkit-text-stroke:1px var(--tinta);margin-top:6px}
+.subrotulo{position:relative;display:inline-block;background:#fff;color:var(--tinta);border:3px solid var(--tinta);box-shadow:4px 4px 0 var(--tinta);padding:4px 12px;font:700 16px var(--cuerpo);font-style:normal}
+.membrete{position:relative;color:#ffe3e8;border:0;font:700 12px var(--cuerpo)}
+.identificacion{background:#fff;border:4px solid var(--tinta);box-shadow:8px 8px 0 var(--tinta);border-radius:0}
+.identificacion label{font:18px var(--titulo);letter-spacing:.05em;color:var(--guinda)}
+.identificacion input{border:3px solid var(--tinta);font:700 18px var(--cuerpo);border-radius:0}
+.identificacion .nota-id{background:var(--amarillo);border:2px solid var(--tinta);padding:8px 12px}
+.barra-superior{background:#f4e3c1;border-bottom:4px solid var(--tinta)}
+.lectura{background:transparent;border:0}
+.lectura button,.pestanas button{font-family:var(--cuerpo);font-weight:700;border:2px solid var(--tinta);border-radius:0;background:#fff;color:var(--tinta)}
+.pestanas button{font:17px var(--titulo);letter-spacing:.05em}
+.pestanas button[aria-selected="true"]{background:var(--guinda);color:#fff;box-shadow:3px 3px 0 var(--tinta)}
+.seccion{background:#fff;border:4px solid var(--tinta);box-shadow:10px 10px 0 var(--tinta);padding:20px 26px;margin-top:22px}
+.marca-seccion{display:inline-block;font:20px var(--titulo);letter-spacing:.06em;background:var(--amarillo);border:2px solid var(--tinta);padding:2px 12px;color:var(--tinta);transform:rotate(-2deg)}
+.antetitulo{font:700 13px var(--cuerpo);color:var(--guinda)}
+.titular{font:clamp(30px,5vw,50px)/1 var(--titulo);letter-spacing:.02em;color:var(--guinda);-webkit-text-stroke:1px var(--tinta);text-shadow:3px 3px 0 var(--tinta)}
+.entradilla{font-style:normal;background:#e9f9fb;border:3px solid var(--tinta);padding:10px 14px;border-radius:22px}
+.cuerpo{column-rule:3px dotted var(--guinda)}
+.cuerpo h2{font:24px/1.1 var(--titulo);letter-spacing:.04em;color:#fff;background:var(--guinda);border:3px solid var(--tinta);padding:6px 12px;box-shadow:4px 4px 0 var(--tinta)}
+.cuerpo h3.articulo{font-size:22px;display:block}
+.control{background:var(--amarillo);border:4px solid var(--tinta);border-left:4px solid var(--tinta);box-shadow:6px 6px 0 var(--tinta);border-radius:0}
+.control .etiqueta{font:20px var(--titulo);letter-spacing:.06em;color:var(--guinda)}
+.control .etiqueta::before{content:"¡ALTO! "}
+.control .enunciado{font-weight:700}
+.control button.opcion{font-family:var(--cuerpo);background:#fff;border:3px solid var(--tinta);border-radius:18px;color:var(--tinta)}
+.control button.opcion:hover{background:#ffe9ee}
+.control button.opcion.acierto{background:#bff0c8}
+.control button.opcion.fallo{background:#ffc9cf}
+.avance{background:#fff;border:4px solid var(--tinta);box-shadow:8px 8px 0 var(--tinta);border-radius:0}
+.avance .etiqueta{font:22px var(--titulo);letter-spacing:.05em;color:var(--guinda)}
+.avance .barra{border:3px solid var(--tinta);background:#fff;height:22px}
+.avance .barra i{background:repeating-linear-gradient(90deg,var(--guinda) 0 14px,var(--amarillo) 14px 28px)}
+.seccion aside .rotulo{display:inline-block;width:auto}
+.titular{hyphens:none}
+.constancia button{font:18px var(--titulo);letter-spacing:.05em;background:var(--guinda);color:#fff;border:3px solid var(--tinta);box-shadow:4px 4px 0 var(--tinta);border-radius:0}
+""",
+'B2': """
+body{font-family:var(--cuerpo);color:var(--tinta);padding:0 1rem 4rem}
+.hoja{max-width:1180px}
+.cabecera{position:relative;margin:30px 0 18px;padding:0 0 14px;background:var(--hoja);border:2px solid var(--tinta);box-shadow:0 14px 30px rgba(60,40,10,.3);text-align:left}
+.cabecera .filete{display:none}
+.cabecera .inst{margin:0;padding:12px 18px;border-bottom:2px solid var(--tinta);font:600 13px var(--sans);letter-spacing:.1em;text-transform:uppercase;border-image:linear-gradient(90deg,var(--verde) 0 60%,#f2c200 60% 80%,var(--rojo) 80%) 1;border-bottom-width:8px}
+.sello-fila{position:absolute;right:26px;top:70px;margin:0;transform:rotate(-12deg);opacity:.85}
+.sello-fila::before,.sello-fila::after{display:none}
+h1.rotulo{font:700 clamp(28px,5vw,50px)/1.05 var(--sans);letter-spacing:.01em;color:var(--verde);text-align:left;padding:0 18px;margin:18px 0 4px}
+h1.rotulo::after{content:"Expediente N.º PJCA-B2-2027 · Control de lectura";display:block;font:500 15px var(--mono);letter-spacing:0;text-transform:none;color:var(--gris);margin-top:6px}
+.subrotulo{text-align:left;padding:0 18px;font-family:var(--cuerpo)}
+.membrete{display:grid;grid-template-columns:repeat(4,1fr);border-top:2px solid var(--tinta);margin-top:12px;font:14px var(--mono)}
+.membrete span{border-right:1px solid var(--tinta);padding:6px 12px}
+.identificacion{background:var(--hoja);border:2px solid var(--tinta);border-radius:0;box-shadow:0 8px 20px rgba(60,40,10,.2)}
+.identificacion label{font:600 12px var(--sans);letter-spacing:.12em;text-transform:uppercase;color:var(--verde)}
+.identificacion input{font:16px var(--mono);border:1px solid var(--tinta);border-radius:0;background:#fbfaf4}
+.barra-superior{background:var(--kraft);border-bottom:2px solid var(--kraft-2)}
+.lectura{background:transparent;border:0}
+.lectura button,.pestanas button{font-family:var(--sans);border-radius:6px 6px 0 0;border:1px solid var(--kraft-2);background:#efe2c4;color:var(--tinta)}
+.pestanas button{font-weight:600;letter-spacing:.06em}
+.pestanas button[aria-selected="true"]{background:var(--hoja);border-bottom-color:var(--hoja);color:var(--verde)}
+.seccion{background:var(--hoja);padding:30px 34px 20px 60px;margin-top:0;box-shadow:0 10px 24px rgba(60,40,10,.25);
+  background-image:linear-gradient(90deg,transparent 42px,rgba(163,38,42,.35) 42px 43px,transparent 43px)}
+.marca-seccion{font:600 12px var(--sans);letter-spacing:.2em;color:var(--verde)}
+.marca-seccion::before{content:"CUADERNO · "}
+.antetitulo{font:13px var(--mono);color:var(--gris);letter-spacing:.04em}
+.titular{font:700 clamp(26px,4vw,40px)/1.1 var(--sans);text-transform:uppercase;color:var(--tinta)}
+.entradilla{border:1px solid var(--tinta);background:#fbfaf4;padding:10px 14px;font-style:normal}
+.cuerpo{column-rule:1px solid var(--linea)}
+.cuerpo h2{font:700 17px/1.3 var(--sans);text-transform:uppercase;letter-spacing:.04em;color:var(--verde);border-bottom:2px solid var(--verde);padding-bottom:4px}
+.control{background:#f4faf8;border:2px solid var(--verde);border-left:6px solid var(--verde);border-radius:0;position:relative}
+.control::after{content:"PROVEER";position:absolute;right:10px;top:8px;font:700 11px var(--sans);letter-spacing:.14em;color:var(--rojo);border:2px solid var(--rojo);padding:0 6px;transform:rotate(4deg);opacity:.8}
+.control .etiqueta{font:600 12px var(--sans);letter-spacing:.16em;color:var(--verde)}
+.control .etiqueta::before{content:"DILIGENCIA · "}
+.control button.opcion{font-family:var(--cuerpo);background:#fff;border:1px solid var(--tinta);border-radius:0;color:var(--tinta)}
+.control button.opcion:hover{background:var(--verde-tenue)}
+.control button.opcion.acierto{background:#d7efe4;border-color:var(--verde)}
+.control button.opcion.fallo{background:#f6dcdc;border-color:var(--rojo)}
+.avance{background:var(--hoja);border:2px solid var(--tinta);border-radius:0}
+.avance .etiqueta{font:600 13px var(--sans);letter-spacing:.16em;color:var(--verde)}
+.avance .barra{border:1px solid var(--tinta);background:#fff}
+.avance .barra i{background:var(--verde)}
+.cabecera .sello{display:block;width:120px;height:120px}
+.titular{hyphens:none}
+.constancia button{font:600 15px var(--sans);letter-spacing:.06em;text-transform:uppercase;background:var(--verde);color:#fff;border:0;border-radius:0}
+"""}
 def djb2(t):
   h = 5381
   for ch in t: h = ((h * 33) + ord(ch)) & 0xffffffff
@@ -562,6 +654,9 @@ def autocontrol(bloque, doc, P, plantilla):
   s = s.replace('#8e1f1f', c['color'])
   s = s.replace('Instrumento de Estudio de Derecho Internacional', 'Instrumento de Estudio de Prácticas Jurídicas')
   s = s.replace('</style>', EXTRA_CSS.replace('VAR_COLOR', c['color']) + '\n</style>', 1)
+  s = s.replace('</head>', PIEL[bloque]['fuentes'] + '\n<link rel="stylesheet" href="../recursos/%s">\n<style>%s</style>\n</head>'
+                % (PIEL[bloque]['css'], AC_CSS[bloque]), 1)
+  s = s.replace('<body', '<body data-piel="%s"' % bloque.lower(), 1)
   return s, total
 
 EXTRA_CSS = '''
