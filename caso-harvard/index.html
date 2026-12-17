@@ -332,6 +332,15 @@ function fichaSustentacion(ind){
   q.push(`Al juez le respondiste con ${ind.audPal[corta]} palabras: «${AUDIENCIA[E.rol][corta]}». Amplía la respuesta con la norma exacta.`);
   return q;
 }
+function q4(x){ return Math.round(Math.max(0,x)*4)/4; }
+function sugerida(ind){
+  const r=E.recep.intentos||1;
+  const c=[ ['Garantia y via',2,r<=1?2:(r===2?1:0.5)],
+            ['Argumentacion normativa',3,q4(1.5*ind.biblioPrimera/BIBLIO.length+Math.min(1.5,0.25*ind.citas))],
+            ['Prueba y pretension',2,q4(ind.archivoAciertos/3+Math.min(1,ind.palabrasEscrito/400))],
+            ['Declaracion de IA e integridad',1,(E.ia.uso&&!E.pegados)?1:0.5] ];
+  return {c,total:q4(c.reduce((a,x)=>a+x[2],0))};
+}
 async function sha256(t){ const b=await crypto.subtle.digest('SHA-256', new TextEncoder().encode(t)); return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join(''); }
 function cadena(ind){
   return ['PJCA-HV',E.ced,E.nom,E.rol,new Date(E.fin).toISOString(),ind.tiempoTotal,E.salidas,E.pegados,E.recep.intentos,ind.archivoAciertos,ind.biblioPrimera,ind.palabrasEscrito,ind.citas,ind.audPal.join('/'),E.ia.uso].join('|');
@@ -341,12 +350,16 @@ async function vActa(){
   if(!E.fin){ acumular(); E.fin=Date.now(); guardar(); }
   const ind=indicadores(); const cad=cadena(ind); const h=(await sha256(cad+'|'+SAL)).slice(0,16).toUpperCase();
   const ficha=fichaSustentacion(ind);
+  const sg=sugerida(ind);
   $('#vista').innerHTML = `<div class="tarjeta"><h2>Acta del despacho</h2>
   <p>Terminaste las cinco salas. Descarga el acta en PDF, súbela a la tarea <b>«EF | Entrega de la resolución del caso»</b> y tráela a la exposición oral.</p>
   <div class="norma">Código de verificación: <b>${h}</b></div>
   <ul><li>Tiempo en el despacho: ${mmss(ind.tiempoTotal)}</li><li>Salidas de la página: ${E.salidas} · pegados bloqueados: ${E.pegados}</li>
   <li>Recepción: ${E.recep.intentos} intento(s)</li><li>Archivo: ${ind.archivoAciertos} de 3 anexos clave</li>
   <li>Biblioteca: ${ind.biblioPrimera} de ${BIBLIO.length} normas al primer intento</li><li>Escrito: ${ind.palabrasEscrito} palabras, ${ind.citas} citas de artículos</li></ul>
+  <h3>Precalificación del agente: ${sg.total} / 8</h3>
+  <p>Nota <b>referencial</b>, calculada con tu recorrido. La definitiva la pone el docente al leer el acta y en la exposición.</p>
+  <ul>${sg.c.map(x=>`<li>${x[0]}: ${x[2]} de ${x[1]}</li>`).join('')}</ul>
   <h3>Tu ficha para la sustentación</h3><ol>${ficha.map(f=>`<li>${esc(f)}</li>`).join('')}</ol>
   <button id="pdf">Descargar acta en PDF</button></div>`;
   $('#pdf').onclick=()=>descargarPDF(ind,cad,h,ficha);
@@ -377,6 +390,7 @@ function descargarPDF(ind,cad,h,ficha){
   T(`Salidas de la pagina: ${E.salidas}. Intentos de pegar texto: ${E.pegados}. Intentos en recepcion: ${E.recep.intentos}.`);
   T(`Archivo: ${ind.archivoAciertos} de 3 anexos clave. Biblioteca: ${ind.biblioPrimera} de ${BIBLIO.length} al primer intento. Escrito: ${ind.palabrasEscrito} palabras y ${ind.citas} citas de articulos. Uso de IA declarado: ${E.ia.uso==='si'?'si':'no'}.`);
   B();
+  { const sg=sugerida(ind); T(`Precalificacion del agente (referencial): ${sg.total}/8 · `+sg.c.map(x=>`${x[0]} ${x[2]}/${x[1]}`).join(' · ')+'. La nota definitiva la pone el docente.',10,true); B(); }
   T('ARCHIVO · anexos elegidos',12,true);
   E.archivo.sel.forEach(id=>{ const a=ANEXOS.find(x=>x.id===id); T(`${id} · ${a.t}`,10,true); T(E.archivo.razones[id]); });
   B();

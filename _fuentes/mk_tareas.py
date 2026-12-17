@@ -279,6 +279,7 @@ TAREAS = {
             ('Argumentación normativa y jurisprudencial', '3 pts', ['Cada decisión cita el artículo o el precedente que la sostiene. (3)', 'Normas citadas sin aplicarlas al caso. (1,5)', 'Sin normas. (0)']),
             ('Prueba y pretensión', '2 pts', ['Prueba pertinente y pretensión coherente con la reparación. (2)', 'Incompletas. (1)', 'Ausentes. (0)']),
             ('Declaración de IA e integridad del acta', '1 pt', ['Declaración honesta y acta verificable. (1)', 'Declaración incompleta. (0,5)', 'Acta alterada. (0)'])],
+   precal='El Despacho calcula una nota sugerida con estos criterios (intentos en recepción, normas acertadas en la biblioteca, artículos citados, anexos clave, extensión del escrito, declaración de IA) y la imprime en el acta. Es <span style="font-weight:700">referencial</span>: la calificación definitiva la pone el docente al leer el acta.',
    ia='permitida para estudiar, con declaración en el Despacho. El razonamiento y las normas que cite son suyos.',
    entrega='el acta en PDF que entrega el Despacho.'),
 
@@ -311,6 +312,7 @@ TAREAS = {
             ('Argumentación normativa y jurisprudencial', '3 pts', ['Cada decisión con su norma. (3)', 'Normas sin aplicar. (1,5)', 'Sin normas. (0)']),
             ('Prueba y pretensión', '2 pts', ['Pertinentes y coherentes. (2)', 'Incompletas. (1)', 'Ausentes. (0)']),
             ('Declaración de IA e integridad del acta', '1 pt', ['Honesta y verificable. (1)', 'Incompleta. (0,5)', 'Acta alterada. (0)'])],
+   precal='El Despacho calcula una nota sugerida con estos criterios (intentos en recepción, normas acertadas en la biblioteca, artículos citados, anexos clave, extensión del escrito, declaración de IA) y la imprime en el acta. Es <span style="font-weight:700">referencial</span>: la calificación definitiva la pone el docente al leer el acta.',
    ia='permitida para estudiar, con declaración en el Despacho.',
    entrega='el acta en PDF que entrega el Despacho.'),
 
