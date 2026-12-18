@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Expediente Antivirus · Episodio 1 · El virus está en una línea</title>
+<style>
+:root{--g:#6e1423;--g2:#8f2234;--oro:#c9a227;--papel:#f6f5f2;--tinta:#17181a;--pizarra:#1d2026;
+  --titulo:"Segoe UI",system-ui,-apple-system,"Helvetica Neue",sans-serif;--comic:"Comic Neue","Segoe Print","Trebuchet MS",system-ui,sans-serif}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%}
+body{background:var(--pizarra);color:var(--tinta);font-family:var(--titulo);display:flex;flex-direction:column;min-height:100vh}
+header{background:linear-gradient(100deg,var(--g),var(--g2));color:#fff;padding:.6rem 1rem;display:flex;align-items:center;gap:1rem;flex-wrap:wrap}
+header h1{font-size:1rem;margin:0;letter-spacing:.04em}
+header .ep{font-size:.78rem;color:#f0d9dc;letter-spacing:.14em;text-transform:uppercase}
+header .modo{margin-left:auto;display:flex;gap:.4rem}
+button{font:inherit;cursor:pointer;border:0;border-radius:4px}
+.modo button{background:rgba(255,255,255,.15);color:#fff;padding:.35rem .7rem;font-size:.8rem}
+.modo button[aria-pressed=true]{background:var(--oro);color:#1d1d1d;font-weight:600}
+main{flex:1;display:flex;flex-direction:column;align-items:center;padding:1rem .6rem 5.5rem}
+.vineta{background:#fff;width:min(100%,1100px);border:5px solid #111;box-shadow:0 10px 30px rgba(0,0,0,.45);margin:0 auto 1.6rem;position:relative}
+.vineta .cartela{background:#fff6cf;border-bottom:4px solid #111;padding:.55rem .9rem;font-weight:600;font-size:clamp(.88rem,1.6vw,1.05rem);line-height:1.4}
+.vineta .cartela.nar{background:#f4e6e8;border-top:4px solid #111;border-bottom:0}
+.vineta .cartela small{display:block;font-weight:500;margin-top:.25rem}
+.vineta img{display:block;width:100%;height:auto}
+.vineta.portada{width:min(100%,640px)}
+.globos{display:flex;flex-direction:column;gap:.7rem;padding:1rem .9rem 1.1rem;background:#fff;border-top:4px solid #111}
+.globo{position:relative;background:#fff;border:3px solid #111;border-radius:22px;padding:.6rem 1rem;max-width:88%;font-family:var(--comic);font-size:clamp(.95rem,1.8vw,1.15rem);line-height:1.4}
+.globo b{display:block;font-family:var(--titulo);font-size:.7rem;letter-spacing:.12em;text-transform:uppercase;color:var(--g);margin-bottom:.1rem}
+.globo::before{content:"";position:absolute;top:-15px;left:28px;border:12px solid transparent;border-bottom-color:#111;border-top:0}
+.globo::after{content:"";position:absolute;top:-10px;left:31px;border:9px solid transparent;border-bottom-color:#fff;border-top:0}
+.globo.der{align-self:flex-end}.globo.der::before{left:auto;right:28px}.globo.der::after{left:auto;right:31px}
+.globo.piensa{border-style:dashed;border-radius:40px;font-style:italic}
+.globo.piensa::before,.globo.piensa::after{display:none}
+.globo.sistema{background:#1d2026;color:#f3dc8a;border-color:var(--oro)}
+.globo.sistema b{color:var(--oro)}.globo.sistema::after{border-bottom-color:#1d2026}.globo.sistema::before{border-bottom-color:var(--oro)}
+.pendiente{aspect-ratio:4/3;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.6rem;background:repeating-linear-gradient(45deg,#ecebe7 0 18px,#f6f5f2 18px 36px);color:#555;text-align:center;padding:2rem}
+.pendiente strong{font-size:1.3rem;color:var(--g)}
+.botones{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:.5rem;padding:.8rem .9rem;background:#1d2026;border-top:4px solid #111}
+.botones span{background:#2a2e36;color:#f3dc8a;border:1px solid var(--oro);border-radius:6px;padding:.45rem .6rem;font-size:.84rem;line-height:1.35}
+.botones span.cerrada{color:#aaa;border-color:#666}
+.cierre{background:#fff;width:min(100%,1100px);border:5px solid #111;padding:1.4rem 1.6rem;margin:0 auto}
+.cierre h2{color:var(--g);margin:0 0 .6rem;font-size:1.3rem}
+.cierre p{font-size:1.05rem;line-height:1.6;margin:.5rem 0}
+.cierre .preg{background:#f4e6e8;border-left:5px solid var(--g);padding:.8rem 1rem;font-weight:600}
+nav.ctrl{position:fixed;left:0;right:0;bottom:0;background:rgba(20,22,26,.96);display:flex;align-items:center;justify-content:center;gap:.8rem;padding:.6rem;border-top:2px solid var(--g)}
+nav.ctrl button{background:var(--g);color:#fff;padding:.55rem 1.2rem;font-weight:600}
+nav.ctrl button:disabled{opacity:.35;cursor:default}
+.puntos{display:flex;gap:.35rem;flex-wrap:wrap;justify-content:center;max-width:50vw}
+.puntos i{width:11px;height:11px;border-radius:50%;background:#555;display:block;cursor:pointer}
+.puntos i.on{background:var(--oro)}
+.puntos i.falta{outline:2px dashed #999;outline-offset:1px}
+body.todas nav.ctrl{display:none}
+body.todas main{padding-bottom:2rem}
+body:not(.todas) .vineta,body:not(.todas) .cierre{display:none}
+body:not(.todas) .actual{display:block}
+body:not(.todas) .vineta img{max-height:calc(100vh - 370px);width:auto;max-width:100%;margin:0 auto;background:#111}
+body:not(.todas) .vineta{background:#111}
+body:not(.todas) .pendiente{max-height:calc(100vh - 370px)}
+@media (max-width:600px){.globo{max-width:100%}header .modo{margin-left:0}}
+</style>
+</head>
+<body>
+<header>
+  <div><div class="ep">Expediente Antivirus · Bloque 1 · Episodio 1</div><h1>El virus está en una línea</h1></div>
+  <div class="modo" role="group" aria-label="Modo de lectura">
+    <button id="m1" aria-pressed="true">Viñeta a viñeta</button>
+    <button id="m2" aria-pressed="false">Ver todas</button>
+  </div>
+</header>
+<main id="tira"></main>
+<nav class="ctrl" aria-label="Navegación">
+  <button id="ant" aria-label="Viñeta anterior">◀ Anterior</button>
+  <div class="puntos" id="puntos"></div>
+  <button id="sig" aria-label="Viñeta siguiente">Siguiente ▶</button>
+</nav>
+<script>
+// Cada viñeta: img (null si todavía no existe), cartela arriba, globos, narrador abajo.
+const V=[
+ {id:"PORTADA",img:"img/PORTADA.jpg",portada:true,cartela:"EXPEDIENTE ANTIVIRUS · Bloque 1 · Las garantías",
+  nar:"La Constitución es el sistema operativo. Encuentra el virus. Llama al héroe correcto."},
+ {id:"E1_V01",img:null,desc:"Farmacia del hospital: Quizhpi entrega la negativa a Lucía.",cartela:"Azogues, octubre de 2026. Hospital público.",
+  g:[["Quizhpi","No consta en el Cuadro Nacional de Medicamentos Básicos. Así lo dispone el acuerdo ministerial. Lo siento."],
+     ["Lucía","Mi neuróloga dice que sin este medicamento puedo tener un brote.","der"]]},
+ {id:"E1_V02",img:null,desc:"De noche, Lucía en su cocina con las facturas de la farmacia.",cartela:"Lucía pagó dos meses de su bolsillo. El tercero ya no puede.",
+  g:[["Lucía","Con mi sueldo no alcanza. ¿Y ahora?","piensa"]]},
+ {id:"E1_V03",img:"img/E1_V03.jpg",cartela:"Consultorio jurídico gratuito, al día siguiente.",
+  g:[["Valeria","Esto no es un problema de plata, Lucía. Es un derecho en riesgo: tu salud."],
+     ["Lucía","Pero el hospital dice que cumple la norma.","der"]]},
+ {id:"E1_V04",img:"img/E1_V04.jpg",
+  g:[["Valeria","Activando modo antivirus.","sistema"]],
+  nar:"La Constitución es el sistema operativo: prevalece sobre cualquier otra norma (art. 424 CRE). Leyes, reglamentos y acuerdos ministeriales son programas que corren encima."},
+ {id:"E1_V05",img:"img/E1_V05.jpg",
+  g:[["Valeria","El acuerdo ministerial no está infectado entero. El virus es una línea: la que no admite ninguna excepción, ni siquiera con informe médico.","sistema"]]},
+ {id:"E1_V06",img:"img/E1_V06.jpg",cartela:"¿La restricción es proporcional? (art. 3.2 LOGJCC)",
+  g:[["Valeria","Fin legítimo: pasa. Idoneidad: pasa. Necesidad: falla. Había una puerta más pequeña, la excepción con informe médico, y el Estado eligió el muro.","sistema"]]},
+ {id:"E1_V07",img:"img/E1_V07.jpg",
+  g:[["Valeria","Primera pregunta: ¿Lucía tiene un juicio? No. Tiene un acto de autoridad que la daña ahora. Entonces no llamo a cualquiera.","sistema"]],
+  botones:[["Protectora · acción de protección (art. 88 CRE)"],["Centinela · acción extraordinaria de protección (art. 94 CRE)"],
+           ["El Administrador · acción pública de inconstitucionalidad ante la Corte (art. 436.2 CRE)"],
+           ["Puerta cerrada · consulta de norma (art. 428 CRE): solo la abre un juez dentro de un juicio","cerrada"]]},
+ {id:"E1_V08",img:"img/E1_V08.jpg",
+  g:[["Valeria","Acción de protección, con medida cautelar: Lucía necesita el fármaco antes de la sentencia."]],
+  nar:"Protectora no borra el virus del sistema: impide que se ejecute contra Lucía. Centella, la medida cautelar, llega antes que la sentencia. Solo el Administrador, la Corte Constitucional, lo desinstala para todos."}
+];
+const tira=document.getElementById('tira'),puntos=document.getElementById('puntos');
+const esc=s=>s.replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
+V.forEach((v,i)=>{
+  const a=document.createElement('article');a.className='vineta'+(v.portada?' portada':'');a.id=v.id;
+  let h='';
+  if(v.cartela)h+=`<div class="cartela">${esc(v.cartela)}</div>`;
+  h+=v.img?`<img src="${v.img}" alt="Viñeta ${i}" loading="${i<2?'eager':'lazy'}">`
+          :`<div class="pendiente"><strong>Viñeta en producción</strong><span>${esc(v.desc)}</span></div>`;
+  if(v.botones)h+='<div class="botones">'+v.botones.map(b=>`<span class="${b[1]||''}">${esc(b[0])}</span>`).join('')+'</div>';
+  if(v.g)h+='<div class="globos">'+v.g.map(g=>`<div class="globo ${g[2]||''}"><b>${esc(g[0])}</b>${esc(g[1])}</div>`).join('')+'</div>';
+  if(v.nar)h+=`<div class="cartela nar">${esc(v.nar)}</div>`;
+  a.innerHTML=h;tira.appendChild(a);
+});
+const fin=document.createElement('section');fin.className='cierre';fin.id='cierre';
+fin.innerHTML=`<h2>Fin del Episodio 1</h2>
+<p>Lo que la metáfora no dice: <b>encontrar el virus</b> es trabajo del abogado; <b>bloquearlo en el caso</b> es trabajo del juez de garantías; <b>desinstalarlo para todos</b> es trabajo de la Corte Constitucional.</p>
+<p class="preg">Pregunta de salida, sin IA y en tres líneas: si fueras el abogado de Lucía mañana a las ocho, ¿qué presentas, con qué norma, y cómo pruebas que no es un simple cobro?</p>
+<p><i>Próximo episodio: la audiencia.</i></p>`;
+tira.appendChild(fin);
+const items=[...tira.children];let n=0;
+items.forEach((el,i)=>{const p=document.createElement('i');p.title=el.id;if(V[i]&&!V[i].img)p.className='falta';p.onclick=()=>ir(i);puntos.appendChild(p)});
+function ir(i){n=Math.max(0,Math.min(items.length-1,i));items.forEach((el,k)=>el.classList.toggle('actual',k===n));
+  [...puntos.children].forEach((p,k)=>p.classList.toggle('on',k===n));
+  document.getElementById('ant').disabled=n===0;document.getElementById('sig').disabled=n===items.length-1;window.scrollTo(0,0)}
+document.getElementById('ant').onclick=()=>ir(n-1);document.getElementById('sig').onclick=()=>ir(n+1);
+document.addEventListener('keydown',e=>{if(document.body.classList.contains('todas'))return;
+  if(e.key==='ArrowRight'||e.key===' '){e.preventDefault();ir(n+1)}if(e.key==='ArrowLeft')ir(n-1)});
+const m1=document.getElementById('m1'),m2=document.getElementById('m2');
+m1.onclick=()=>{document.body.classList.remove('todas');m1.setAttribute('aria-pressed','true');m2.setAttribute('aria-pressed','false');ir(n)};
+m2.onclick=()=>{document.body.classList.add('todas');m2.setAttribute('aria-pressed','true');m1.setAttribute('aria-pressed','false')};
+ir(0);
+</script>
+</body>
+</html>
