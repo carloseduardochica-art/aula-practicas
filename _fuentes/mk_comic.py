@@ -116,13 +116,13 @@ JURIS = {
 VINETAS = {
  'PORTADA': dict(img='img/PORTADA.jpg', cartela='Expediente Antivirus · Bloque 1 · Las garantías',
      nar='La Constitución es el sistema operativo. Encuentra el virus. Llama al héroe correcto.'),
- 'E1_V01': dict(img=None, desc='Farmacia del hospital: Quizhpi entrega la negativa a Lucía.', cartela='Azogues, octubre de 2026. Hospital público.',
+ 'E1_V01': dict(img='img/E1_V01.jpg', cartela='Azogues, octubre de 2026. Hospital público.',
      g=[('Quizhpi', 'No consta en el Cuadro Nacional de Medicamentos Básicos. Así lo dispone el acuerdo ministerial. Lo siento.', ''),
         ('Lucía', 'Mi neuróloga dice que sin este medicamento puedo tener un brote.', 'der')],
      a4=[('pc', 'Azogues, octubre de 2026. Hospital público.', 'left:2mm;top:2mm'),
          ('pg', 'No consta en el Cuadro Nacional de Medicamentos Básicos. Así lo dispone el acuerdo ministerial.', 'left:4mm;bottom:5mm;width:52mm'),
          ('pg', 'Sin este medicamento puedo tener un brote...', 'right:4mm;top:10mm;width:36mm')]),
- 'E1_V02': dict(img=None, desc='De noche, Lucía en su cocina con las facturas de la farmacia.', cartela='Lucía pagó dos meses de su bolsillo. El tercero ya no puede.',
+ 'E1_V02': dict(img='img/E1_V02.jpg', cartela='Lucía pagó dos meses de su bolsillo. El tercero ya no puede.',
      g=[('Lucía', 'Con mi sueldo no alcanza. ¿Y ahora?', 'piensa')],
      a4=[('pc', 'Lucía pagó dos meses de su bolsillo. El tercero ya no puede.', 'left:2mm;top:2mm'),
          ('pg piensa', 'Con mi sueldo no alcanza... ¿y ahora?', 'right:4mm;bottom:5mm;width:34mm')]),
@@ -207,7 +207,7 @@ EP1 = dict(
   n=1, titulo='El virus está en una línea', temas='Temas 1.1.1 a 1.1.3 del sílabo',
   clase='Clase 1 · lunes 21 de diciembre de 2026',
   apertura='<h3 class="articulo"><span class="n">Capítulo 1 · Preámbulo</span>Estrategia y táctica en el litigio</h3>' + preambulo() + INTRO_1,
-  temas_lista=TEMAS_1, conexion=CONEX_1, fuentes=FUENTES_1,
+  temas_lista=TEMAS_1, arts=ARTS_1, conexion=CONEX_1, fuentes=FUENTES_1,
   proximo='Episodio 2 · Derechos constitucionales y su protección (temas 1.2 y 1.3): casos de vulneración, interpretación en conflictos sociales, uso de precedentes y audiencias de garantías.',
   heroes=[('Protectora', 'Acción de protección (art. 88 CRE). Su escudo cubre a la persona frente al acto u omisión de autoridad pública no judicial que vulnera un derecho. Punto débil: la mera legalidad.'),
           ('Centella', 'Medida cautelar (art. 87 CRE). Llega antes que la sentencia para evitar o hacer cesar la violación. Es provisional.'),
@@ -215,6 +215,76 @@ EP1 = dict(
   regla='El abogado encuentra el virus; el juez de garantías impide que se ejecute contra su cliente; solo la Corte Constitucional lo desinstala del sistema para todos.',
   a4=[dict(filas='88mm 92mm minmax(0,1fr)', grid=[['TIT', 'E1_V01', '62mm 1fr'], ['E1_V02', 'E1_V03', '1fr 1fr'], ['E1_V04']]),
       dict(filas='86mm 86mm minmax(0,1fr)', grid=[['E1_V05', 'E1_V06', '1fr 1fr'], ['E1_V07'], ['E1_V08']])],
+)
+
+# ================================================================ episodio 2
+NORMAS.update({
+ 'CRE 50': ('Constitución, art. 50',
+   ['El Estado garantizará a toda persona que sufra de enfermedades catastróficas o de alta complejidad el derecho a la atención especializada y gratuita en todos los niveles, de manera oportuna y preferente.']),
+ 'LOGJCC 40': ('LOGJCC, art. 40',
+   ['Requisitos.- La acción de protección se podrá presentar cuando concurran los siguientes requisitos:',
+    '1. Violación de un derecho constitucional;',
+    '2. Acción u omisión de autoridad pública o de un particular de conformidad con el artículo siguiente; y,',
+    '3. Inexistencia de otro mecanismo de defensa judicial adecuado y eficaz para proteger el derecho violado.']),
+ 'LOGJCC 43': ('LOGJCC, art. 43 (encabezado)',
+   ['Objeto.- La acción de hábeas corpus tiene por objeto proteger la libertad, la vida, la integridad física y otros derechos conexos de la persona privada o restringida de libertad, por autoridad pública o por cualquier persona, tales como: […]']),
+})
+JURIS.update({
+ '679e': dict(n='Sentencia 679-18-JP/20', estado=('vig', 'Vigente · jurisprudencia vinculante'),
+   ratio='La falta de provisión de medicamentos de calidad, seguros y eficaces a personas con enfermedades catastróficas vulnera el derecho a la salud; no se puede negar la protección alegando problemas presupuestarios o «mera legalidad».',
+   cita='«…las personas tienen derecho a recibir medicamentos cuando no consten en el cuadro básico siempre que no sea posible utilizar las alternativas terapéuticas disponibles en el CNMB.» (párr. 149)',
+   uso='Prueba la vulneración estructural y pide, además de la entrega del fármaco, medidas de no repetición.'),
+ '365': dict(n='Sentencia 365-18-JH/21', estado=('vig', 'Vigente · jurisprudencia vinculante'),
+   ratio='El hábeas corpus correctivo procede para hacer cesar la tortura y los tratos crueles, inhumanos o degradantes contra personas privadas de libertad, no solo para recuperar la libertad.',
+   cita='', uso='Si el daño es a la integridad de una persona detenida, el héroe es Custodio (hábeas corpus), no Protectora.'),
+ '1754': dict(n='Sentencia 1754-13-EP/19', estado=('vig', 'Vigente'),
+   ratio='La acción de protección es una garantía directa e independiente: no es residual ni exige agotar otras vías antes de presentarla.',
+   cita='«directa e independiente, que bajo ningún concepto puede ser residual ni exigir el agotamiento de otras vías» (párrs. 31 y 32, citada en la 2951-17-EP/21)',
+   uso='Tu respuesta cuando la defensa exige que el cliente primero reclame en sede administrativa.'),
+})
+VINETAS.update({
+ 'E2_V01': dict(img='img/E2_V01.jpg', cartela='Unidad Judicial de Azogues. Audiencia de acción de protección.',
+     g=[('Jueza Guamán', 'Se instala la audiencia. Tiene la palabra la parte accionante.', '')],
+     a4=[('pc', 'Unidad Judicial de Azogues. Audiencia de acción de protección.', 'left:2mm;top:2mm'),
+         ('pg', 'Se instala la audiencia. Tiene la palabra la parte accionante.', 'right:4mm;top:10mm;width:46mm')]),
+ 'E2_V02': dict(img='img/E2_V02.jpg',
+     g=[('Valeria', 'Hay un derecho vulnerado: la salud (arts. 32 y 50 CRE). Hay un acto de autoridad pública: esta negativa escrita. Y no hay otra vía adecuada y eficaz para Lucía (art. 40 LOGJCC).', '')],
+     a4=[('pg', 'Un derecho vulnerado, un acto de autoridad y ninguna otra vía eficaz (art. 40 LOGJCC).', 'left:4mm;top:4mm;width:58mm')]),
+ 'E2_V03': dict(img='img/E2_V03.jpg',
+     g=[('Ab. León', 'Señora jueza, es improcedente. El hospital aplicó un acuerdo vigente. Si la accionante no está de acuerdo, que vaya a lo contencioso administrativo.', 'der')],
+     a4=[('pg', 'Es improcedente: que vaya a lo contencioso administrativo.', 'right:4mm;top:4mm;width:46mm')]),
+ 'E2_V04': dict(img='img/E2_V04.jpg',
+     g=[('Valeria', 'Un juicio contencioso tarda meses. Un brote de esclerosis múltiple puede llegar en semanas. Una vía que llega tarde no es eficaz.', 'sys')],
+     a4=[('pg sys', 'Un contencioso tarda meses; un brote llega en semanas. Una vía que llega tarde no es eficaz.', 'left:4mm;bottom:4mm;width:58mm')]),
+})
+INTRO_2, ARTS_2, CONEX_2 = capitulo('cap-1-2')
+TEMAS_2_MUESTRA = [
+ dict(id='1.2.1', titulo='Casos prácticos de vulneración', art='art-1-2-1',
+   pregunta='¿Cómo se prueba ante la jueza que a Lucía se le vulneró un derecho, y no solo que «está inconforme»?',
+   problema=['E2_V01', 'E2_V02'], normas=['CRE 50', 'LOGJCC 40', 'LOGJCC 43'], juris=['679e', '365', '1754'], decision=['E2_V03', 'E2_V04'],
+   piensa=['Separo los tres requisitos del art. 40 LOGJCC y los pruebo uno por uno: derecho, acto y falta de otra vía eficaz.',
+           'El derecho: la salud de una persona con enfermedad catastrófica, con atención oportuna y preferente (arts. 32 y 50 CRE).',
+           'El acto: la negativa escrita del hospital, una autoridad pública no judicial (art. 88 CRE).',
+           'La vía: el contencioso llega tarde frente a un brote. No es adecuada ni eficaz para este daño, y la acción de protección no es residual (1754-13-EP/19).',
+           'Muestro el daño material, no un silogismo: la 679-18-JP/20 pide probar la vulneración estructural y pedir medidas de no repetición.',
+           'Si el caso fuera de un detenido torturado, cambiaría de héroe: hábeas corpus correctivo (art. 43 LOGJCC y 365-18-JH/21).'],
+   concluye='La vulneración se demuestra con hechos, derecho y daño. La defensa del hospital no responde al reloj de Lucía.',
+   error=('«Basta con decir que el acuerdo ministerial es injusto: la jueza ya sabe que la salud es un derecho.»',
+          'La acción de protección no se gana con indignación ni con enunciados líricos: hay que acreditar cada requisito del art. 40 LOGJCC y el daño material concreto. Sin informe médico ni prueba del riesgo, la jueza solo tiene una opinión.')),
+]
+EP2_MUESTRA = dict(
+  n=2, titulo='La audiencia (muestra: tema 1.2.1)', temas='Muestra · Tema 1.2.1 del sílabo',
+  clase='Clase 2 · martes 5 de enero de 2027',
+  apertura=INTRO_2, temas_lista=TEMAS_2_MUESTRA, arts=ARTS_2, conexion='', fuentes=[
+   'Asamblea Constituyente. (2008). <i>Constitución de la República del Ecuador</i>. Registro Oficial 449, 20 de octubre de 2008.',
+   'Asamblea Nacional. (2009). <i>Ley Orgánica de Garantías Jurisdiccionales y Control Constitucional</i>. Registro Oficial, Segundo Suplemento 52, 22 de octubre de 2009.',
+   'Corte Constitucional del Ecuador. (2019). <i>Sentencia 1754-13-EP/19</i>.',
+   'Corte Constitucional del Ecuador. (2020). <i>Sentencia 679-18-JP/20</i>.',
+   'Corte Constitucional del Ecuador. (2021). <i>Sentencia 365-18-JH/21</i>.',
+   'Chica Villacís, C. E. (2026). <i>Contenido científico del Bloque 1: Prácticas jurídicas en materia constitucional</i>. Universidad Católica de Cuenca.'],
+  proximo='En el episodio completo siguen los temas 1.2.2, 1.2.3, 1.3.1 y 1.3.2: la carga de la prueba, la sentencia y por qué ganar no es cumplir.',
+  heroes=EP1['heroes'], regla=EP1['regla'],
+  a4=[dict(filas='minmax(0,1fr) minmax(0,1fr)', grid=[['E2_V01', 'E2_V02', '1fr 1fr'], ['E2_V03', 'E2_V04', '1fr 1fr']])],
 )
 
 
@@ -275,6 +345,7 @@ def decision_html(t):
 
 
 def tema_html(t, arts, V, cont):
+    arts = arts
     cab = (f'<header class="dominical" id="tema-{t["id"]}"><span class="dn">Página dominical · Tema {t["id"]}</span>'
            f'<h2>{E(t["titulo"])}</h2><p class="preg">{E(t["pregunta"])}</p></header>')
     h = [cab, paso(1)]
@@ -311,12 +382,14 @@ def armar(ep):
               f'<section class="estudio papel sec" data-min="{seg(ep["apertura"])}" data-rot="el preámbulo">{ep["apertura"]}</section>']
     a4_estudio, total = [f'<div class="est-a4">{ep["apertura"]}</div>'], palabras(ep['apertura'])
     for t in ep['temas_lista']:
-        h, a4, w = tema_html(t, ARTS_1, V, cont)
+        h, a4, w = tema_html(t, ep['arts'], V, cont)
         cuerpo.append(h); a4_estudio.append(a4); total += w
     fuentes = '<section class="bloque fuentes"><h3>Fuentes del episodio</h3><ul>' + ''.join(f'<li>{f}</li>' for f in ep['fuentes']) + '</ul></section>'
-    cuerpo += [f'<section class="estudio papel sec" data-min="{seg(ep["conexion"])}" data-rot="la conexión integradora">{ep["conexion"]}</section>',
-               fuentes, f'<p class="proximo"><b>Próximo episodio</b>{E(ep["proximo"])}</p>']
-    a4_estudio += [f'<div class="est-a4">{ep["conexion"]}</div>', fuentes]
+    if ep['conexion']:
+        cuerpo.append(f'<section class="estudio papel sec" data-min="{seg(ep["conexion"])}" data-rot="la conexión integradora">{ep["conexion"]}</section>')
+        a4_estudio.append(f'<div class="est-a4">{ep["conexion"]}</div>')
+    cuerpo += [fuentes, f'<p class="proximo"><b>Próximo episodio</b>{E(ep["proximo"])}</p>']
+    a4_estudio.append(fuentes)
     total += palabras(ep['conexion'])
     titulo_a4 = (f'<div class="ptit"><div><div class="e">Episodio {n}</div><h1>Expediente Antivirus</h1></div>'
                  f'<div class="e" style="font-size:5mm;color:#f6e7b8">{E(ep["titulo"])}</div>'
@@ -345,3 +418,7 @@ if __name__ == '__main__':
     salida = RAIZ / 'comic' / 'episodio-1.html'
     salida.write_text(armar(EP1), encoding='utf-8')
     print('escrito', salida, len(salida.read_text(encoding='utf-8')), 'bytes')
+    import sys
+    if '--muestra-e2' in sys.argv:   # muestra para el docente, no se publica
+        m = RAIZ / 'comic' / '_muestra-episodio-2.html'
+        m.write_text(armar(EP2_MUESTRA), encoding='utf-8'); print('muestra', m)
