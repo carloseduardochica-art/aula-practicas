@@ -55,6 +55,9 @@ def css_revista():
 
 E = lambda s: html.escape(s, quote=True)
 
+CREADOR = 'Creado por el Prof. Carlos Eduardo Chica Villacís'
+CURSO = 'Prácticas Jurídicas en Materia Constitucional y Administrativa · 8.º ciclo, paralelo 8A · Derecho en línea · UCACUE · septiembre 2026 a febrero 2027'
+
 # ------------------------------------------------------------------ normas
 # Texto literal. Cotejado: arts. 32, 88 y 94 CRE con gob.ec (constitucion_de_bolsillo.pdf);
 # art. 428 CRE con la cita de derechoecuador.com. Arts. 87, 424, 425, 426 CRE y art. 3 LOGJCC:
@@ -745,7 +748,9 @@ def episodio(ep):
     n, V, ctx = ep['n'], VINETAS, Ctx(ep['n'])
     cuerpo, a4 = [], []
     if n == 1:
-        cuerpo += [vineta_html('PORTADA', V['PORTADA'], ctx.num()), estudio(ctx, ep['apertura'], 'el preámbulo')]
+        cuerpo += [vineta_html('PORTADA', V['PORTADA'], ctx.num()),
+                   f'<p class="credito"><b>{E(CREADOR)}</b><br>{E(CURSO)}</p>',
+                   estudio(ctx, ep['apertura'], 'el preámbulo')]
         a4.append(f'<div class="est-a4">{ep["apertura"]}</div>')
     for t in ep['temas_lista']:
         h, x = tema_html(t, ep['arts'], ctx)
@@ -765,7 +770,7 @@ def episodio(ep):
     a4.append(fuentes)
     titulo_a4 = (f'<div class="ptit"><div><div class="e">Episodio {n}</div><h1>Expediente Antivirus</h1></div>'
                  f'<div class="e" style="font-size:5mm;color:#f6e7b8">{E(ep["titulo"])}</div>'
-                 '<div class="u">Prácticas Jurídicas Constitucional y Administrativa · UCACUE<br>Ejemplar de: <b class="pn"></b></div></div>')
+                 f'<div class="u"><b>{E(CREADOR)}</b><br>{E(CURSO)}<br>Ejemplar de: <b class="pn"></b></div></div>')
     pags = []
     for pg in ep['a4']:
         filas = ''
@@ -780,7 +785,7 @@ def episodio(ep):
                 '<div class="cont">' + '\n'.join(cuerpo) + '</div></section>')
     impreso = (f'<div class="imp" data-ep="{n}">' + ''.join(pags) + '<section class="flujo">'
                f'<div class="cabest">Expediente del abogado · Episodio {n}<small>Material de estudio · {E(ep["temas"])} · {E(ep["clase"])}</small>'
-               '<small>Ejemplar de colección de: <b class="pn"></b> · 8.º ciclo · UCACUE</small></div>' + ''.join(a4)
+               f'<small>{E(CREADOR)} · {E(CURSO)}</small><small>Ejemplar de colección de: <b class="pn"></b></small></div>' + ''.join(a4)
                + f'<div class="resumen"><h4>La regla del episodio</h4>{E(ep["regla"])}<div class="heroes">{heroes}</div>'
                f'<p class="nota" style="margin:3mm 0 0">Ejemplar de colección de <b class="pn"></b> · Expediente Antivirus · Episodio {n}</p></div></section></div>')
     indice = f'<a href="#ep{n}"><small></small>Episodio {n} · {E(ep["titulo"])}</a>'
