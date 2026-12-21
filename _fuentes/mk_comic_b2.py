@@ -23,8 +23,9 @@ capitulo, cap_intro = M.capitulo, M.cap_intro
 # Cotejadas: COA 14, 99 y 105 (trabajo.gob.ec, 21/12); CRE 76.7.l y 86.4 (gob.ec);
 # COA 42.8, CRE 233, LOSEP 41 y 43, Reglamento LOSEP 93, 94 y 96 y COGEP 306
 # (cuaderno «Derecho Administrativo Ecuatoriano», VERIFICACION_NORMAS_NOTEBOOKLM.md).
-# PENDIENTES de cotejo del docente: CRE 173 y 226; COA 217 y 224.
-PENDIENTES = ['CRE 173', 'CRE 226', 'COA 217', 'COA 224']
+# CRE 173 y 226 y COA 217 y 224: cotejados el 21/12 con los PDF oficiales del docente
+# (Ediciones Legales: CRE con reforma R.O. 568, 30-V-2024; COA con reforma R.O. 149, 13-I-2026).
+PENDIENTES = []
 M.NORMAS = {
  'CRE 226': ('Constitución, art. 226',
    ['Las instituciones del Estado, sus organismos, dependencias, las servidoras o servidores públicos y las personas que actúen en virtud de una potestad estatal ejercerán solamente las competencias y facultades que les sean atribuidas en la Constitución y la ley. Tendrán el deber de coordinar acciones para el cumplimiento de sus fines y hacer efectivo el goce y ejercicio de los derechos reconocidos en la Constitución.']),
@@ -45,11 +46,11 @@ M.NORMAS = {
     '2. Viole los fines para los que el ordenamiento jurídico ha otorgado la competencia al órgano o entidad que lo expide.',
     '3. Se dictó sin competencia por razón de la materia, territorio o tiempo. […]']),
  'COA 217': ('Código Orgánico Administrativo, art. 217 (numerales 1 a 3)',
-   ['1. Solo el acto administrativo puede ser impugnado en vía administrativa por las personas interesadas, con independencia de que hayan comparecido o no en el procedimiento, mediante el recurso de apelación.',
+   ['Impugnación. En la impugnación se observarán las siguientes reglas:', '1. Solo el acto administrativo puede ser impugnado en vía administrativa por las personas interesadas, con independencia de que hayan comparecido o no en el procedimiento, mediante el recurso de apelación.',
     '2. El recurso extraordinario de revisión cabe, exclusivamente, respecto del acto administrativo que ha causado estado en vía administrativa en los supuestos previstos en este Código.',
-    '3. La elección de la vía judicial impedirá la impugnación en vía administrativa.']),
- 'COA 224': ('Código Orgánico Administrativo, art. 224 (primera oración)',
-   ['El término para la interposición del recurso de apelación es de diez días contados a partir del día siguiente al de su notificación.']),
+    '3. La elección de la vía judicial impide la impugnación en vía administrativa.']),
+ 'COA 224': ('Código Orgánico Administrativo, art. 224',
+   ['Oportunidad. El término para la interposición del recurso de apelación es de diez días contados a partir de la notificación del acto administrativo, objeto de la apelación.']),
  'LOSEP 41': ('Ley Orgánica del Servicio Público, art. 41 (fragmento)',
    ['La sanción administrativa se aplicará conforme a las garantías básicas del derecho a la defensa y el debido proceso.']),
  'LOSEP 43': ('Ley Orgánica del Servicio Público, art. 43 (sanciones)',
