@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex">
+<title>Control de cinco minutos · Prácticas Jurídicas</title>
+<style>
+:root{--v:#1d5752;--t:#1d2321;--r:#a3262a;--h:#fffefa;--l:#c9cfc6}
+*{box-sizing:border-box}body{margin:0;background:#e9e4d6;color:var(--t);font:20px/1.55 Georgia,'Source Serif 4',serif}
+main{max-width:780px;margin:0 auto;padding:22px 16px 80px}
+.hoja{background:var(--h);border-top:8px solid var(--v);padding:24px 26px;margin-bottom:18px}
+h1{font-size:32px;line-height:1.15;margin:0 0 10px;color:var(--v)}h2{font-size:22px;line-height:1.4;margin:0 0 14px}
+label.c{display:block;font-weight:700;margin:16px 0 4px}
+input[type=text],textarea{width:100%;font:inherit;padding:11px 12px;border:2px solid var(--t);background:#fff;border-radius:3px}
+textarea{min-height:110px}
+.op{display:block;border:2px solid var(--l);border-radius:4px;padding:12px 14px;margin:9px 0;cursor:pointer}
+.op:has(input:checked){border-color:var(--v);background:#e2efed}.op input{width:20px;height:20px;margin-right:10px;vertical-align:-2px;accent-color:var(--v)}
+:focus-visible{outline:4px solid #f2c200;outline-offset:2px}
+button{font:700 19px Georgia,serif;background:var(--v);color:#fff;border:0;border-radius:4px;padding:14px 24px;margin:18px 10px 0 0;cursor:pointer}
+button:disabled{opacity:.6}
+.barra{position:sticky;top:0;background:var(--v);color:#fff;padding:10px 16px;font-weight:700;margin:0 -16px 16px;z-index:2;display:flex;justify-content:space-between}
+.mal{color:var(--r);font-weight:700;min-height:1.5em}.cod{font:17px/1.5 'Courier New',monospace;word-break:break-all;border:2px dashed var(--v);padding:12px;background:#fff;user-select:all}
+.si{color:var(--v);font-weight:700}.no{color:var(--r);font-weight:700}
+</style></head><body><main id="v"></main>
+<script src="../recursos/normas.js"></script>
+<script>
+/* Control breve sin IA. No tiene puntaje. Las preguntas viajan cifradas y se
+   abren con la clave que el docente dicta en clase. Uso: ?n=1 · ?n=1&min=8 (más tiempo). */
+const Q=new URLSearchParams(location.search), N=['1','2','3'].includes(Q.get('n'))?Q.get('n'):null;
+const MIN=Math.min(30,Math.max(3,+Q.get('min')||5)), SAL='PJCA-CTL-v1', LL='pjca-control-'+N;
+const $=s=>document.querySelector(s), v=$('#v');
+const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const limpio=(s,n)=>String(s||'').replace(/[|~:\s]+/g,' ').trim().slice(0,n);
+const nombre=s=>limpio(s,80).normalize('NFD').replace(/[\u0300-\u036f]/g,'').toUpperCase();
+function djb2(s){let h=5381;for(let i=0;i<s.length;i++)h=((h*33)+s.charCodeAt(i))>>>0;return h}
+function cedulaValida(c){ if(!/^\d{10}$/.test(c)) return false; const p=+c.slice(0,2); if(p<1||(p>24&&p!==30)) return false; let s=0; for(let i=0;i<9;i++){ let d=+c[i]*(i%2?1:2); if(d>9) d-=9; s+=d; } return (10-s%10)%10===+c[9]; }
+let E=null, P=null, reloj=null; try{E=JSON.parse(localStorage.getItem(LL))}catch(e){}
+const guardar=()=>localStorage.setItem(LL,JSON.stringify(E));
+async function abrir(clave){
+  const r=await fetch(`c${N}.json`,{cache:'no-store'}); if(!r.ok) throw Error('red'); const j=await r.json(), b=x=>Uint8Array.from(atob(x),c=>c.charCodeAt(0));
+  const base=await crypto.subtle.importKey('raw',new TextEncoder().encode(clave.trim().toUpperCase()),'PBKDF2',false,['deriveKey']);
+  const k=await crypto.subtle.deriveKey({name:'PBKDF2',salt:b(j.sal),iterations:600000,hash:'SHA-256'},base,{name:'AES-GCM',length:256},false,['decrypt']);
+  try{ return JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:b(j.iv)},k,b(j.x)))); }catch(e){ throw Error('clave'); }
+}
+function entrada(){
+  if(!N){ v.innerHTML='<div class="hoja"><h1>Control de cinco minutos</h1><p>Abre el enlace que el docente comparte en clase.</p></div>'; return; }
+  v.innerHTML=`<div class="hoja"><h1>Control de ${MIN} minutos</h1>
+  <p><b>No tiene puntaje.</b> Sirve para que el docente sepa qué explicar otra vez y a quién acompañar. Respóndelo sin IA, sin apuntes y sin ayuda: si te sale mal, también ayuda.</p>
+  <p>Al terminar verás la explicación de cada pregunta y un código para enviar al docente. El código lleva tu nombre, tu cédula, tus respuestas, el tiempo y las veces que saliste de la página.</p>
+  <label class="c" for="nom">Nombres y apellidos</label><input type="text" id="nom" autocomplete="name">
+  <label class="c" for="ced">Cédula</label><input type="text" id="ced" inputmode="numeric" maxlength="10" autocomplete="off">
+  <label class="c" for="cla">Clave que dicta el docente</label><input type="text" id="cla" autocomplete="off" autocapitalize="characters" spellcheck="false">
+  <p class="mal" id="m" role="alert"></p><button id="go">Empezar</button></div>`;
+  $('#go').onclick=async()=>{ const nom=nombre($('#nom').value), ced=$('#ced').value.replace(/\D/g,''), m=$('#m');
+    if(nom.split(' ').length<2) return m.textContent='Escribe tu nombre y tu apellido.';
+    if(!cedulaValida(ced)) return m.textContent='Revisa la cédula: algún dígito no es correcto.';
+    $('#go').disabled=true; m.textContent='Abriendo…';
+    try{ P=await abrir($('#cla').value); }catch(e){ $('#go').disabled=false; return m.textContent=e.message==='clave'?'La clave no es correcta. Revisa el guion y las letras.':'No se pudo cargar. Revisa tu conexión e inténtalo otra vez.'; }
+    E={nom,ced,banco:P,ini:Date.now(),min:MIN,res:P.items.map(()=>''),ord:P.items.map(x=>x.o?x.o.map((_,i)=>i).sort(()=>Math.random()-.5):null),sal:0,peg:0,fin:0}; guardar(); prueba(); };
+}
+function prueba(){
+  P=E.banco; const I=P.items;
+  v.innerHTML=`<div class="barra"><span>${esc(P.titulo)}</span><span id="rel" role="timer"></span></div>`+I.map((x,i)=>`<div class="hoja"><h2 id="q${i}">${i+1}. ${esc(x.q)}</h2>${x.o?`<div role="radiogroup" aria-labelledby="q${i}">`+E.ord[i].map(k=>`<label class="op"><input type="radio" name="r${i}" value="${k}" ${E.res[i]===String(k)?'checked':''}>${esc(x.o[k])}</label>`).join('')+'</div>':x.d==='abierta'?`<textarea data-i="${i}" aria-labelledby="q${i}" maxlength="280">${esc(E.res[i])}</textarea>`:`<input type="text" data-i="${i}" aria-labelledby="q${i}" maxlength="80" autocomplete="off" value="${esc(E.res[i])}">`}</div>`).join('')+'<p class="mal" id="m" role="alert"></p><button id="fin">Terminar</button>';
+  v.querySelectorAll('input[type=radio]').forEach(e=>e.onchange=()=>{E.res[+e.name.slice(1)]=e.value;guardar()});
+  v.querySelectorAll('[data-i]').forEach(e=>{ e.oninput=()=>{E.res[+e.dataset.i]=e.value;guardar()};
+    e.addEventListener('paste',z=>{z.preventDefault();E.peg++;guardar();$('#m').textContent='Aquí se escribe a mano: pegar está bloqueado.'}); e.addEventListener('drop',z=>z.preventDefault()); });
+  let avisado=false; $('#fin').onclick=()=>{ const f=E.res.map((r,i)=>r.trim()?0:i+1).filter(Boolean); if(f.length&&!avisado){ avisado=true; return $('#m').textContent=`Te falta la ${f.join(', ')}. Complétala o pulsa «Terminar» otra vez para dejarla en blanco.`; } cerrar(); };
+  const tic=()=>{ const q=E.ini+E.min*60000-Date.now(); if(q<=0) return cerrar(); $('#rel').textContent=Math.floor(q/60000)+':'+String(Math.floor(q%60000/1000)).padStart(2,'0'); };
+  clearInterval(reloj); reloj=setInterval(tic,500); tic();
+}
+document.addEventListener('visibilitychange',()=>{ if(document.hidden&&E&&E.ini&&!E.fin){E.sal++;guardar()} });
+/* Resultado de cada pregunta: 1, 0, o vacío si no se corrige sola. */
+function acierto(x,r){ if(!r.trim()) return 0; if(x.o) return +r===x.c?1:0; if(x.d==='norma') return PJCA_NORMAS.campo(r,x.tema)==='corresponde'?1:0; return ''; }
+function cerrar(){ clearInterval(reloj); if(!E.fin){ E.fin=Math.min(Date.now(),E.ini+E.min*60000); guardar(); } final(); }
+function codigo(){
+  const items=E.banco.items.map((x,i)=>[x.d,x.o?E.res[i]:limpio(E.res[i],x.d==='abierta'?280:80),acierto(x,E.res[i])].join(':')).join('~');
+  const c=['C'+N,E.ced,E.nom,items,Math.round((E.fin-E.ini)/1000),E.sal,E.peg,new Date(E.fin).toISOString().slice(0,16)].join('|'); return c+'|'+djb2(SAL+c).toString(36).toUpperCase();
+}
+function final(){
+  P=E.banco; const c=codigo();
+  v.innerHTML=`<div class="hoja"><h1>Listo, ${esc(E.nom)}</h1><p><b>Falta un paso:</b> copia el código y envíaselo al docente por el chat privado de la clase.</p><p class="cod" id="cod">${esc(c)}</p><button id="cp">Copiar código</button><p id="m" role="status"></p></div>`+
+  P.items.map((x,i)=>{ const a=acierto(x,E.res[i]); return `<div class="hoja"><h2>${i+1}. ${esc(x.q)}</h2><p>${a===''?'':a?'<span class="si">✓ Correcto.</span> ':'<span class="no">✗ Para repasar.</span> '}Tu respuesta: ${esc(x.o?(E.res[i]===''?'en blanco':x.o[+E.res[i]]):E.res[i]||'en blanco')}</p>${x.o&&!a?`<p><b>Correcta:</b> ${esc(x.o[x.c])}</p>`:''}<p>${esc(x.x)}</p></div>`; }).join('');
+  $('#cp').onclick=async()=>{ try{await navigator.clipboard.writeText(c);$('#m').textContent='Copiado. Pégalo en el chat privado con el docente.'}catch(e){getSelection().selectAllChildren($('#cod'));$('#m').textContent='Está seleccionado: cópialo con Ctrl+C o manteniendo pulsado.'} }; scrollTo(0,0);
+}
+if(!N||!E) entrada(); else if(E.fin||Date.now()>E.ini+E.min*60000) cerrar(); else prueba();
+</script></body></html>

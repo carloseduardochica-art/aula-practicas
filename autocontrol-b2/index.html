@@ -1065,7 +1065,15 @@ document.head.appendChild(css);
   }
 
   /* ---------- avance ---------- */
+  /* Tiempo con la página a la vista mientras faltan respuestas, y salidas.
+     Un avance traído con pase no conoce el tiempo del otro equipo: va marcado. */
+  function trabajando(){ var n = Object.keys(estado.respuestas).length; return identificado() && n < TOTAL_AP; }
+  setInterval(function(){ if (trabajando() && !document.hidden) { estado.seg = (estado.seg || 0) + 5; guardar(); } }, 5000);
+  document.addEventListener('visibilitychange', function(){
+    if (document.hidden && trabajando()) { estado.salidas = (estado.salidas || 0) + 1; guardar(); }
+  });
   function minutos(){
+    if (estado.seg) return Math.max(1, Math.round(estado.seg / 60));
     if (!estado.inicio) return 0;
     return Math.max(0, Math.round(((estado.ultima || Date.now()) - estado.inicio) / 60000));
   }
@@ -1105,7 +1113,8 @@ document.head.appendChild(css);
       r.aciertos + 'A',
       r.nota.toFixed(2) + 'N',
       minutos() + 'M',
-      new Date().toISOString().slice(0, 16).replace('T', ' ')
+      new Date().toISOString().slice(0, 16).replace('T', ' '),
+      'R' + letras(), 'S' + (estado.salidas || 0) + (estado.pase ? 'P' : '')
     ].join('|');
     return cuerpo + '|' + b36(djb2(SAL + cuerpo));
   }
@@ -1188,12 +1197,16 @@ document.head.appendChild(css);
     return lista;
   }
 
-  function serializar(){
+  function letras(){
     var orden = ordenApartados(), respuestas = '';
     for (var i = 0; i < orden.length; i++) {
       var v = estado.respuestas[orden[i]];
       respuestas += (v === undefined) ? '-' : String(v);
     }
+    return respuestas;
+  }
+  function serializar(){
+    var respuestas = letras();
     var cuerpo = ['PASE', BANCO.bloque, soloDigitos(estado.cedula),
                   normNombre(estado.nombre), respuestas,
                   Math.round((estado.inicio || Date.now()) / 60000)].join('|');
@@ -1213,7 +1226,7 @@ document.head.appendChild(css);
       if (marcas[i] !== '-') resp[orden[i]] = parseInt(marcas[i], 10);
     }
     return { nombre: p[3], cedula: p[2], respuestas: resp,
-             inicio: parseInt(p[5], 10) * 60000, ultima: Date.now() };
+             inicio: parseInt(p[5], 10) * 60000, ultima: Date.now(), pase: true };
   }
 
   function alPortapapeles(texto){
