@@ -683,6 +683,9 @@ p.transferencia{font-style:italic} p.transferencia b{display:block;font-style:no
 @media (max-width:700px){.esq-fila{grid-template-columns:minmax(0,1fr)}}
 '''
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from parche_codigo_ac import aplicar
+
 def main():
   ruta_p, ruta_t = sys.argv[1], sys.argv[2]
   spec = importlib.util.spec_from_file_location('preguntas', ruta_p)
@@ -694,7 +697,7 @@ def main():
     (d / 'index.html').write_text(contenido(b, doc), encoding='utf-8')
     a, total = autocontrol(b, doc, mod.P, plantilla)
     d = RAIZ / ('autocontrol-b%d' % BLOQUES[b]['n']); d.mkdir(exist_ok=True)
-    (d / 'index.html').write_text(a, encoding='utf-8')
+    (d / 'index.html').write_text(aplicar(a), encoding='utf-8')
     print(b, 'secciones', len(doc['secciones']), 'apartados', total)
 
 if __name__ == '__main__':

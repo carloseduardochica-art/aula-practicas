@@ -53,6 +53,7 @@ blockquote{margin:8px 0;padding:6px 12px;border-left:4px solid #999;background:#
 <!-- campos que lee la marca de agua de proteccion.js -->
 <input type="hidden" id="id-nom"><input type="hidden" id="id-ced">
 
+<script src="../recursos/normas.js"></script>
 <script>
 'use strict';
 /* =====================================================================
@@ -335,8 +336,9 @@ function fichaSustentacion(ind){
 function q4(x){ return Math.round(Math.max(0,x)*4)/4; }
 function sugerida(ind){
   const r=E.recep.intentos||1;
+  const validas=PJCA_NORMAS.citas(Object.values(E.red).join(' . '),PJCA_NORMAS.TEMAS.HV).filter(c=>c.estado==='corresponde'||c.estado==='mirar').length;
   const c=[ ['Garantia y via',2,r<=1?2:(r===2?1:0.5)],
-            ['Argumentacion normativa',3,q4(1.5*ind.biblioPrimera/BIBLIO.length+Math.min(1.5,0.25*ind.citas))],
+            ['Argumentacion normativa',3,q4(1.5*ind.biblioPrimera/BIBLIO.length+Math.min(1.5,0.25*validas))],
             ['Prueba y pretension',2,q4(ind.archivoAciertos/3+Math.min(1,ind.palabrasEscrito/400))],
             ['Declaracion de IA e integridad',1,(E.ia.uso&&!E.pegados)?1:0.5] ];
   return {c,total:q4(c.reduce((a,x)=>a+x[2],0))};

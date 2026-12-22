@@ -64,6 +64,7 @@ button.sec{background:#fff;color:var(--verde);border:1px solid var(--verde)}
 </div>
 <script src="../recursos/acta-pdf.js"></script>
 <script src="../recursos/ia.js"></script>
+<script src="../recursos/normas.js"></script>
 <script>
 'use strict';
 /* =====================================================================
@@ -229,9 +230,11 @@ function cadena(ind){ return ['PJCA-T2',E.ced,E.nom,new Date(E.fin).toISOString(
 function q4(x){ return Math.round(Math.max(0,x)*4)/4; }
 function sugerida(ind){
   const nv=ind.v.length;
+  /* Cuenta vicios cuyo argumento cita al menos una norma identificada y existente. */
+  const validas=ind.v.filter(k=>PJCA_NORMAS.citas(E.alegato[k],PJCA_NORMAS.TEMAS.T2).some(c=>c.estado==='corresponde'||c.estado==='mirar')).length;
   const c=[ ['Estrategia del interrogatorio',3,q4(3*ind.precision/100-0.25*E.repetidas)],
             ['Vicios descubiertos',3,q4(3*nv/5)],
-            ['Alegato con norma',3,nv?q4(3*Math.min(1,ind.citas/nv)):0],
+            ['Alegato con norma',3,nv?q4(3*Math.min(1,validas/nv)):0],
             ['Pretensión y vía',1,palabras(E.pretension)>=40?1:0] ];
   return {c,total:q4(c.reduce((a,x)=>a+x[2],0))};
 }

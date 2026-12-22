@@ -22,3 +22,6 @@ Las clases magistrales son del docente y no se modifican aquí.
 Diseño y decisiones: `DISENO.md`.
 
 | caso-harvard/ | Despacho por niveles del caso Harvard: 5 salas y acta PDF verificable (`#verificar` para la Mesa) |
+| `controles/` | Controles breves sin IA y sin puntaje (`?n=1`, `&min=8` para dar más tiempo). Preguntas cifradas con `_fuentes/mk_controles.mjs`; el banco y las claves los guarda el docente |
+| `mesa/` | Mesa del docente: verifica actas y códigos, lee el ZIP de entregas de Moodle y arma la hoja «Antes de la clase» (`metricas.js`). PDF.js en `mesa/lib/` (Apache 2.0) |
+| `recursos/normas.js` | Lector de citas: reconoce artículos y sentencias y dice cuáles corresponden, cuáles hay que mirar y cuáles no pueden existir |
