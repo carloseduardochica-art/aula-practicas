@@ -88,12 +88,38 @@ const MES={ene:0,feb:1,mar:2,abr:3,may:4,jun:5,jul:6,ago:7,sep:8,oct:9,nov:10,di
 function fechaMoodle(s){ let m=/(\d{1,2})\/(\d{1,2})\/(\d{2,4})\D+(\d{1,2}):(\d\d)/.exec(s); if(m) return new Date((+m[3]<100?2000:0)+ +m[3],m[2]-1,+m[1],+m[4],+m[5]).getTime();
   m=/(\d{1,2})\s*(?:de\s+)?([a-z]{3})[a-z]*\.?\s*(?:de\s+)?(\d{4})\D+(\d{1,2}):(\d\d)/i.exec(s); return m&&MES[m[2].toLowerCase()]!==undefined?new Date(+m[3],MES[m[2].toLowerCase()],+m[1],+m[4],+m[5]).getTime():NaN; }
 function csv(t){ const F=[[]]; let c='',q=false; const sep=(t.split('\n')[0].match(/;/g)||[]).length>(t.split('\n')[0].match(/,/g)||[]).length?';':','; for(let i=0;i<t.length;i++){ const x=t[i]; if(q){ if(x==='"'){ if(t[i+1]==='"'){c+='"';i++} else q=false; } else c+=x; } else if(x==='"') q=true; else if(x===sep){F[F.length-1].push(c);c=''} else if(x==='\n'){F[F.length-1].push(c.replace(/\r$/,''));c='';F.push([])} else c+=x; } if(c||F[F.length-1].length) F[F.length-1].push(c); return F.filter(f=>f.length>1); }
+/* Lo que cuenta como recurso. Tareas y cuestionarios quedan fuera: son obligatorios. */
+const RECURSO=/^(archivo|carpeta|foro|libro|p[áa]gina|url|file|folder|forum|book|page|h5p|glosario|etiqueta|[áa]rea de texto)\b[^:]*:/i;
 function leerRegistro(t){
   t=t.replace(/^\ufeff/,''); let F; if(/^\s*[\[{]/.test(t)){ F=JSON.parse(t); while(Array.isArray(F)&&Array.isArray(F[0])&&typeof F[0][0]==='object') F=F[0]; } else { const c=csv(t), h=c.shift(); F=c.map(f=>Object.fromEntries(h.map((k,i)=>[k,f[i]]))); }
-  const ks=Object.keys(F[0]||{}), n=k=>k.normalize('NFD').replace(/[\u0300-\u036f\s]/g,'').toLowerCase(), kh=ks.find(k=>/^(hora|time)/.test(n(k))), kn=ks.find(k=>/^(nombrecompleto|userfullname)/.test(n(k)));
-  if(!kh||!kn) throw Error('registro'); const u={}; let max=0;
-  F.forEach(f=>{ const h=fechaMoodle(f[kh]), q=f[kn]; if(!h||!q||q==='-') return; u[q]=Math.max(u[q]||0,h); max=Math.max(max,h); });
-  if(!max) throw Error('registro'); LOG={u,max}; localStorage.setItem('mesa-log',JSON.stringify(LOG));
+  const ks=Object.keys(F[0]||{}), n=k=>k.normalize('NFD').replace(/[\u0300-\u036f\s]/g,'').toLowerCase(), kh=ks.find(k=>/^(hora|time)/.test(n(k))), kn=ks.find(k=>/^(nombrecompleto|userfullname)/.test(n(k))), kc=ks.find(k=>/^(contextodelevento|eventcontext)/.test(n(k)));
+  if(!kh||!kn) throw Error('registro'); const u={}, rec={}; let max=0, min=Infinity;
+  F.forEach(f=>{ const h=fechaMoodle(f[kh]), q=f[kn]; if(!h||!q||q==='-') return; u[q]=Math.max(u[q]||0,h); max=Math.max(max,h); min=Math.min(min,h);
+    const c=String(kc?f[kc]:'').replace(/\s+/g,' ').trim(); if(!RECURSO.test(c)) return; const x=(rec[c]=rec[c]||{})[q]=(rec[c][q]||[]), dia=new Date(h).toLocaleDateString('en-CA'); if(!x.includes(dia)) x.push(dia); });
+  if(!max) throw Error('registro'); LOG={u,max,min,rec}; localStorage.setItem('mesa-log',JSON.stringify(LOG));
+}
+
+/* ---- uso de los recursos: no pide nada al estudiante, sale del registro ---- */
+let HIST=JSON.parse(localStorage.getItem('mesa-historia')||'[]');
+const ALTO=.6, BAJO=.25, SALTO=.1;
+function recursos(P){
+  const L=P.filter(p=>p.lista); if(!LOG?.rec||!L.length) return [];
+  const nota=p=>{ const n=p.tc.n+p.ts.n; return n>=4?(p.tc.ok+p.ts.ok)/n:null; }, med=a=>a.reduce((x,y)=>x+y,0)/a.length;
+  return Object.entries(LOG.rec).map(([c,q])=>{ const dias=p=>new Set(Object.keys(q).filter(n=>mismo(n,p.nom)).flatMap(n=>q[n])).size, si=L.filter(p=>dias(p)>0), no=L.filter(p=>!dias(p));
+    const a=si.map(nota).filter(x=>x!==null), b=no.map(nota).filter(x=>x!==null), uso=si.length/L.length;
+    return {c,uso,n:si.length,vuelven:si.filter(p=>dias(p)>1).length,dif:a.length>=MIN_PAR&&b.length>=MIN_PAR?med(a)-med(b):null}; }).sort((a,b)=>b.uso-a.uso);
+}
+/* Guarda una lectura por día de registro, para ver si el uso sube, baja o se estabiliza. */
+function anotarUso(){ const u=recursos(personas()); if(!u.length) return; HIST=HIST.filter(h=>h.f!==LOG.max).concat({f:LOG.max,n:LISTA.length,uso:Object.fromEntries(u.map(x=>[x.c,x.uso]))}).sort((a,b)=>a.f-b.f).slice(-12); localStorage.setItem('mesa-historia',JSON.stringify(HIST)); }
+function hojaRecursos(P){
+  const u=recursos(P), H=['<h3>Qué recursos usan y cuáles no</h3>'];
+  if(!u.length) return H[0]+'<p>Suelta arriba el registro de Moodle (Informes, Registros) y guarda la lista de matriculados. El estudiante no tiene que hacer nada.</p>';
+  const N=P.filter(p=>p.lista).length, ant=HIST.filter(h=>h.f<LOG.max).pop(), F=x=>new Date(x).toLocaleDateString('es-EC'), g=(f)=>u.filter(f).map(x=>x.c);
+  H.push(`<p>Registro del ${F(LOG.min)} al ${F(LOG.max)}, ${N} matriculados.</p><div style="overflow:auto"><table class="mesa hoja3"><thead><tr><th>Recurso</th><th>Lo abrieron</th><th>Volvieron otro día</th><th>Cambio</th><th>A quienes lo abren</th></tr></thead><tbody>`+u.map(x=>{ const v=ant?.uso[x.c], d=v===undefined?null:x.uso-v; return `<tr><td>${esc(x.c)}</td><td>${x.n} de ${N}</td><td>${x.vuelven}</td><td>${d===null?'primera lectura':Math.abs(d)<SALTO?'estable':(d>0?'sube':'baja')+', antes '+pct(v)}</td><td>${x.dif===null?'faltan datos':x.dif>=.15?'les va mejor':x.dif<=-.15?'les va peor':'les va igual'}</td></tr>`; }).join('')+'</tbody></table></div>');
+  const plan=[['Mantener',x=>x.uso>=ALTO,'La mayoría lo usa.'],['Darle entrada',x=>x.uso<ALTO&&x.uso>=BAJO,'Úsalo dos minutos en clase o enlázalo desde la tarea que lo necesita.'],['Revisar',x=>x.uso<BAJO,'Pregunta a dos estudiantes por qué no lo abren antes de retirarlo. Si aún no toca ese tema, espera.']];
+  H.push('<p><b>Plan de ajuste</b></p><ul>'+plan.map(([t,f,q])=>{ const l=g(f); return l.length?`<li><b>${t} (${l.length}):</b> ${lee(l,6)}. ${q}</li>`:''; }).join('')+'</ul>');
+  H.push('<p>Abrir no es aprender: quizá los más aplicados abren todo. El registro tampoco ve lo que está dentro de una tarjeta, como la revista, los videos o los mundos 3D, porque Moodle no anota esos clics.</p>');
+  return H.join('');
 }
 
 /* ---- reunir a cada persona ---- */
@@ -134,12 +160,13 @@ function pintarHoja(){
   if(LISTA.length){ const L=P.filter(p=>p.lista), sin=L.filter(p=>!p.reg.length).map(p=>p.nom); H.push(`<h3>5. Quién no aparece</h3>`);
     if(LOG){ const no=L.filter(p=>!p.ult||LOG.max-p.ult>7*864e5).map(p=>p.nom); H.push(`<p><b>Sin entrar en los 7 días previos al ${new Date(LOG.max).toLocaleDateString('es-EC')} (${no.length}):</b> ${no.length?lee(no,30):'nadie'}.</p>`); }
     H.push(`<p><b>Sin ninguna evidencia en la Mesa (${sin.length}):</b> ${sin.length?lee(sin,30):'nadie'}.</p>`); const f=P.filter(p=>!p.lista).map(p=>p.nom); if(f.length) H.push(`<p><b>No coinciden con la lista, revisa el nombre:</b> ${lee(f,30)}.</p>`); }
+  H.push(hojaRecursos(P));
   const ab=R.filter(r=>r.d?.abiertas?.length&&r.luz!=='rojo'); 
   H.push('<details><summary>Ver estudiante por estudiante</summary><div style="overflow:auto"><table class="mesa hoja3"><thead><tr><th>Estudiante</th><th>En casa</th><th>Sin IA</th><th>Lectura</th><th>IA declarada</th></tr></thead><tbody>'+con.sort((a,b)=>a.nom.localeCompare(b.nom)).map(p=>`<tr><td>${esc(p.nom)}</td><td>${p.tc.n?p.tc.ok+' de '+p.tc.n:'—'}</td><td>${p.ts.n?p.ts.ok+' de '+p.ts.n:'—'}</td><td>${p.perfil?PERFIL[p.perfil][0]:'Aún sin datos para comparar'}</td><td>${p.reg.some(r=>r.d.ia==='si')?'Sí':p.reg.some(r=>r.d.ia==='no')?'No':'—'}</td></tr>`).join('')+'</tbody></table></div></details>');
   if(ab.length) H.push('<details><summary>Leer cómo comprobaría cada uno una sentencia</summary>'+ab.map(r=>`<p><b>${esc(r.nom)}:</b> ${esc(r.d.abiertas.join(' '))}</p>`).join('')+'</details>');
   $('#hoja').innerHTML=H.join('');
 }
 $('#lista').value=LISTA.join('\n');
-$('#glista').onclick=()=>{ LISTA=$('#lista').value.split('\n').map(x=>x.replace(/[^\p{L} .'-]/gu,' ').replace(/\s+/g,' ').trim()).filter(x=>pals(x).length>1); localStorage.setItem('mesa-lista',JSON.stringify(LISTA)); $('#av2').textContent=LISTA.length+' estudiantes en la lista.'; pintarHoja(); };
+$('#glista').onclick=()=>{ LISTA=$('#lista').value.split('\n').map(x=>x.replace(/[^\p{L} .'-]/gu,' ').replace(/\s+/g,' ').trim()).filter(x=>pals(x).length>1); localStorage.setItem('mesa-lista',JSON.stringify(LISTA)); $('#av2').textContent=LISTA.length+' estudiantes en la lista.'; anotarUso(); pintarHoja(); };
 $('#imp').onclick=()=>{ document.body.classList.add('solo-hoja'); print(); document.body.classList.remove('solo-hoja'); };
 pintar();
