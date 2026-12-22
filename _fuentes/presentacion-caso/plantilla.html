@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>La ruta del caso · Caso Harvard · Prácticas Jurídicas</title>
+<meta name="author" content="Prof. Carlos Eduardo Chica Villacís">
+<style>
+:root{--z:1;--g:#8b1a2b;--g2:#5e1220;--papel:#fffaf0;--tinta:#2a2024;--linea:#e3d5bf;--ser:Georgia,"Times New Roman",serif;--san:"Segoe UI",Calibri,system-ui,Arial,sans-serif}
+*{box-sizing:border-box}[hidden]{display:none!important}
+html,body{margin:0;height:100%}body{font-family:var(--san);color:var(--tinta);background:#c98a72;overflow:hidden}
+#mundo{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none;cursor:grab}#mundo.ag{cursor:grabbing}
+button{font:inherit;cursor:pointer}button:focus-visible,a:focus-visible{outline:3px solid #ffb84d;outline-offset:2px}
+#barra{position:fixed;top:14px;left:16px;display:flex;gap:8px;flex-wrap:wrap;z-index:4;max-width:calc(100% - 520px)}
+#barra button{background:rgba(42,20,26,.78);color:#fff;border:0;border-radius:8px;padding:9px 14px;font-size:16px}#barra button:hover{background:var(--g2)}
+#panel{position:fixed;top:16px;right:16px;bottom:16px;width:min(470px,42vw);background:var(--papel);border-radius:14px;box-shadow:0 18px 50px rgba(30,10,20,.42);display:flex;flex-direction:column;overflow:hidden;z-index:3}
+#cont{flex:1;overflow:auto;padding:26px 26px 14px;font-size:calc(19.5px*var(--z));line-height:1.5}
+.k{margin:0 0 6px;color:var(--g);font-weight:600;font-size:.82em;line-height:1.35}
+h1{font:700 1.72em/1.12 var(--ser);margin:0 0 14px;color:var(--g2);text-wrap:balance}
+p{margin:0 0 .8em}ul,ol{margin:0 0 .8em;padding-left:1.25em}li{margin:0 0 .35em}
+.preg{font:italic 1.08em/1.4 var(--ser);color:var(--g2)}.nota{font-size:.9em;color:#5d4a4f}.firma{font:italic 1.05em var(--ser);color:var(--g2)}
+.items{margin-top:16px;border-top:1px solid var(--linea)}.item{border-bottom:1px solid var(--linea)}
+.ab{width:100%;text-align:left;background:none;border:0;padding:12px 4px;font-weight:600;color:var(--tinta);display:flex;justify-content:space-between;gap:10px}
+.ab::after{content:"+";color:var(--g);font-size:1.3em;line-height:.9}.ab[aria-expanded=true]::after{content:"–"}.ab:hover,.ab[aria-expanded=true]{color:var(--g)}
+.cu{padding:2px 4px 10px}
+.doc{background:#fff;border:1px solid var(--linea);padding:12px 14px;margin:0 0 .8em}.doc b{display:block;color:var(--g);font-size:.86em;margin-bottom:4px}.doc p{font-family:var(--ser);margin:0}
+.comp{display:grid;gap:8px;margin:0 0 .8em}.comp div{padding:10px 13px;border-radius:8px}.comp b{font-size:.86em}.comp p{margin:2px 0 0;font-family:var(--ser)}.deb{background:#f6e4e2;color:#6d1b20}.sol{background:#e1efe4;color:#154a2c}
+.linea{list-style:none;padding:0}.linea li{padding:5px 0;display:grid;grid-template-columns:5.2em 1fr;gap:8px}.linea b{color:var(--g)}.linea .rojo{background:#f8e7e5;margin:0 -8px .35em;padding:5px 8px;border-radius:6px}
+.rub{list-style:none;padding:0}.rub li{display:grid;grid-template-columns:2em 1fr;align-items:baseline}.rub b{font:700 1.4em var(--ser);color:var(--g)}
+.dig{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin:4px 0 14px}.dig button{padding:10px 0;font:700 1.25em var(--ser);background:#fff;border:2px solid var(--linea);border-radius:8px;color:var(--tinta)}.dig button:hover{border-color:var(--g)}.dig button[aria-pressed=true]{background:var(--g);color:#fff;border-color:var(--g)}
+.rol:empty{display:none}.rol{padding:12px 14px;border-radius:8px;margin-bottom:.8em}.rol.par{background:#e0edf5;color:#143f5c}.rol.impar{background:#faeed4;color:#5f3d08}
+.acc{display:grid;gap:8px;margin:14px 0}.btn{display:block;text-align:center;background:var(--g);color:#fff;text-decoration:none;font-weight:600;padding:13px;border-radius:8px}.btn.sec{background:#fff;color:var(--g);box-shadow:inset 0 0 0 2px var(--g)}
+#nav{display:flex;gap:10px;padding:12px 18px 16px;border-top:1px solid var(--linea);background:#fff6e6}
+#nav button{border:0;border-radius:8px;padding:13px 16px;font-size:18px;font-weight:600}#ant{background:#eadcc4;color:var(--tinta)}#ant:disabled{opacity:.4;cursor:default}#sig{flex:1;background:var(--g);color:#fff}#sig:hover{background:var(--g2)}
+#ruta{align-items:flex-start;position:fixed;left:16px;bottom:16px;right:calc(min(470px,42vw) + 32px);display:flex;z-index:3;background:rgba(42,20,26,.74);border-radius:12px;padding:10px 6px 8px}
+#ruta button{flex:1;min-width:0;background:none;border:0;color:#f2dfc8;padding:2px;font-size:14px;line-height:1.2;position:relative}
+#ruta i{display:block;width:15px;height:15px;border-radius:50%;background:#6d5559;margin:0 auto 5px;position:relative;z-index:1}#ruta button+button::before{content:"";position:absolute;top:8.5px;right:50%;width:100%;height:2px;background:#6d5559}
+#ruta .ya i,#ruta .es i{background:#ffc766;box-shadow:0 0 12px #ffb347}#ruta .ya+button::before{background:#ffc766}#ruta .es{color:#fff;font-weight:700}#ruta .es i{transform:scale(1.3)}
+#donde{display:none}
+@media(max-width:1180px){#ruta button:not(.es) span{visibility:hidden}#ruta button span{white-space:nowrap;display:block}#ruta .es span{position:relative;left:50%;transform:translateX(-50%);width:max-content}}
+body.sintexto #panel{display:none}body.sintexto #ruta{right:16px}
+#lectura{display:none}
+body.texto{overflow:auto;background:var(--papel)}body.texto #mundo,body.texto #panel,body.texto #ruta,body.texto #ver,body.texto #son{display:none}body.texto #barra{position:sticky;top:0;max-width:none;left:0;padding:12px 16px;background:var(--papel)}
+body.texto #lectura{display:block;max-width:760px;margin:0 auto;padding:10px 20px 60px;font-size:calc(20px*var(--z));line-height:1.55}#lectura section{padding:26px 0;border-bottom:1px solid var(--linea)}#lectura h2{font:700 1.6em/1.15 var(--ser);color:var(--g2);margin:0 0 12px}#lectura h3{font-size:1.05em;color:var(--g);margin:1.1em 0 .4em}
+@media(max-width:819px){#panel{left:8px;right:8px;top:auto;bottom:8px;width:auto;height:54%}#cont{padding:16px 18px 10px;font-size:calc(17.5px*var(--z))}#nav{padding:9px 12px 11px}#nav button{font-size:16.5px;padding:11px 12px}#ruta{display:none}#donde{display:block;position:fixed;left:10px;top:calc(46% - 46px);z-index:4;background:rgba(42,20,26,.78);color:#fff;border-radius:8px;padding:5px 11px;font-size:15px}
+ #barra{top:8px;left:8px;right:8px;max-width:none;gap:6px}#barra button{padding:8px 7px;font-size:13px}body.sintexto #donde{top:auto;bottom:14px}body.texto #donde{display:none}}
+@media print{body{overflow:visible}#barra,#mundo,#panel,#ruta,#donde{display:none!important}#lectura{display:block!important}}
+</style></head><body>
+<canvas id="mundo" aria-label="Campus en tres dimensiones. Arrastre para mirar alrededor."></canvas>
+<div id="barra"><button type="button" id="ver">Ocultar texto</button><button type="button" id="letra">Agrandar letra</button><button type="button" id="son" aria-pressed="false">Sonido: no</button><button type="button" id="modo">Leer sin 3D</button></div>
+<div id="donde"></div>
+<nav id="ruta" aria-label="Paradas del recorrido"></nav>
+<main id="panel"><div id="cont" tabindex="-1"></div><div id="nav"><button type="button" id="ant">Atrás</button><button type="button" id="sig"></button></div></main>
+<div id="lectura"></div>
+<script>/*APP*/</script>
+</body></html>
