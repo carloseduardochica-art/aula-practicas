@@ -192,7 +192,7 @@ async function uno(nombre,bytes){
   const x=(/\.(\w+)$/.exec(nombre)||[])[1]?.toLowerCase(), t=()=>new TextDecoder().decode(bytes);
   if(x==='zip'){ let n=0; for(const f of await abrirZip(bytes)) if(/\.(pdf|docx|zip)$/i.test(f.name)&&!/__MACOSX/.test(f.name)) n+=await seguro(f.name,f.leer); return n; }
   if(x==='pdf') agregar(await leerPDF(nombre,bytes)); else if(x==='docx') agregar(await leerDocumento(nombre,bytes,await textoDocx(bytes)));
-  else if(x==='txt') await codigos(t()); else if(x==='csv'||x==='json') leerRegistro(t()); else return 0;
+  else if(x==='txt') await codigos(t()); else if(x==='csv'||x==='json') { leerRegistro(t()); anotarUso(); } else return 0;
   return 1;
 }
 async function seguro(nombre,leer){ try{ return await uno(nombre,await leer()); }catch(e){ console.warn(nombre,e); agregar({luz:'rojo',act:'?',nom:nombre.split('/').pop(),ced:'',fecha:'',ind:'',motivos:['no se pudo leer'],archivo:nombre}); return 1; } }
@@ -205,7 +205,7 @@ const z=$('#zona');
 z.addEventListener('dragover',e=>{e.preventDefault();z.classList.add('sobre');});
 z.addEventListener('dragleave',()=>z.classList.remove('sobre'));
 z.addEventListener('drop',e=>{e.preventDefault();z.classList.remove('sobre');archivos([...e.dataTransfer.files]);});
-$('#arch').onchange=e=>archivos([...e.target.files]);
+$('#arch').onchange=async e=>{ const f=[...e.target.files]; await archivos(f); e.target.value=''; };
 $('#leer').onclick=async()=>{ const n=await codigos($('#codigos').value); $('#av').textContent=n?n+' código(s) leídos.':'No encontré ningún código en ese texto.'; if(n) $('#codigos').value=''; pintar(); };
 $('#limpiar').onclick=()=>{ R=[]; LOG=null; localStorage.removeItem('mesa-log'); pintar(); $('#av').textContent='La mesa quedó vacía.'; };
 document.querySelectorAll('th[data-k]').forEach(th=>th.onclick=()=>{ orden=th.dataset.k==='luz'?null:th.dataset.k; pintar(); });
