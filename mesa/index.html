@@ -88,7 +88,7 @@ const TIPOS={
   'PJCA-T2':{act:'Taller 2',sal:'PJCA-T2-interrogatorio-v1',cierra:'2027-02-01',min:10*60,
     campos:['tipo','ced','nom','fin','seg','salidas','pegados','preg','vagas','repetidas','vicios','pal','citas'],
     ind:c=>{const v=c.vicios?c.vicios.split(',').length:0; return `${v}/5 vicios · ${c.preg} preguntas (${c.vagas} vagas, ${c.repetidas} repetidas) · alegato ${c.pal} palabras · ${c.citas} artículos`;},
-    nota:c=>{const v=c.vicios?c.vicios.split(',').length:0; return (3*v/5).toFixed(1)+' / 3 (vicios)';},
+    nota:c=>{const v=c.vicios?c.vicios.split(',').length:0; return Math.round(3*v/5*2)/2+' / 3 (vicios)';},
     alertas:c=>[+c.preg&&(+c.vagas/+c.preg)>.4&&'muchas preguntas vagas']},
   'PJCA-HV':{act:'Despacho · caso Harvard',sal:'PJCA-2026C2-despacho',cierra:'2027-02-07',min:30*60,
     campos:['tipo','ced','nom','rol','fin','seg','salidas','pegados','recep','archivo','biblio','pal','citas','aud','ia'],
@@ -130,9 +130,10 @@ async function leerPDF(nombre,bytes){
   if(c.huella&&luz!=='rojo'){ /* el texto del acta, sin la línea del código ni los pies de página */
     const texto=L.slice(0,i).filter(x=>!RE_PIE.test(x)&&!/^Código de verificación: /.test(x)).join('').replace(/\s+/g,'');
     if((await sha256(texto)).slice(0,16).toUpperCase()!==c.huella){ luz='rojo'; motivos.push('el texto del acta fue cambiado después de cerrarla'); } }
-  const ext=evaluar(T.act,c.ced,c.fin,+c.seg,T.min,T.cierra,+c.salidas,+c.pegados,T.alertas(c));
+  if(L.some(x=>/^AVISO DE INTEGRIDAD/.test(x))) motivos.push('el borrador fue modificado por fuera del taller');
+  const ext=motivos.splice(0).concat(evaluar(T.act,c.ced,c.fin,+c.seg,T.min,T.cierra,+c.salidas,+c.pegados,T.alertas(c)));
   if(luz!=='rojo'&&ext.length) luz='ambar'; motivos.push(...ext);
-  return {luz,act:T.act,nom:c.nom,ced:c.ced,fecha:c.fin,ind:T.ind(c)+` · ${mmss(+c.seg)} · salidas ${c.salidas} · pegar ${c.pegados}`,nota:T.nota?T.nota(c):'',motivos,archivo:nombre,firma:tipo+'|'+v.slice(4,c.huella?-1:undefined).join('|'),cod,d:detalleActa(tipo,c,L)};
+  return {luz,act:T.act,nom:c.nom,ced:c.ced,fecha:c.fin,ind:T.ind(c)+(L.some(x=>/^Comodín: (?!no lo)/.test(x))?' · usó el comodín':'')+` · ${mmss(+c.seg)} · salidas ${c.salidas} · pegar ${c.pegados}`,nota:T.nota?T.nota(c):c.huella?(L.join('\n').match(/Nota previa del agente \(referencial\): ([\d.]+\/10)/)||[])[1]||'':'',motivos,archivo:nombre,firma:tipo+'|'+v.slice(4,c.huella?-1:undefined).join('|'),cod,d:detalleActa(tipo,c,L)};
 }
 function evaluar(act,ced,fin,seg,min,cierra,salidas,pegados,extra){
   const m=[];
@@ -154,7 +155,7 @@ async function leerCodigo(linea){
   if(!ok){ luz='rojo'; motivos.push('el código no coincide: alterado'); }
   const ext=evaluar(A.act,ced,fecha.replace(' ','T')+':00Z',parseInt(mins)*60,A.min*60,A.cierra,sals,0,[/P$/.test(sal||'')&&'siguió en otro equipo: el tiempo es parcial',hechos.split('/')[0]!==hechos.split('/')[1]&&'no terminó todos los apartados']);
   if(luz!=='rojo'&&ext.length) luz='ambar'; motivos.push(...ext);
-  return {luz,act:A.act,nom,ced,fecha:fecha.replace(' ','T')+':00Z',ind:`${hechos} apartados · ${parseInt(aci)} aciertos · ${parseInt(mins)} min${sal?' · salidas '+sals:''}`,nota:parseFloat(nota).toFixed(2)+' / 5',motivos,archivo:'código pegado',firma:p[0]+'|'+[hechos,aci,nota,mins].join('|'),cod:hash,d:ok&&resp?await detalleAC(p[0],resp.slice(1),ced):undefined};
+  return {luz,act:A.act,nom,ced,fecha:fecha.replace(' ','T')+':00Z',ind:`${hechos} apartados · ${parseInt(aci)} aciertos · ${parseInt(mins)} min${sal?' · salidas '+sals:''}`,nota:Math.round(parseFloat(nota)*2)/2+' / 5',motivos,archivo:'código pegado',firma:p[0]+'|'+[hechos,aci,nota,mins].join('|'),cod:hash,d:ok&&resp?await detalleAC(p[0],resp.slice(1),ced):undefined};
 }
 function agregar(r){
   if(!r) return;

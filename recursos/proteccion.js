@@ -65,7 +65,8 @@
   v.textContent = 'Vuelva a la actividad para seguir leyendo.';
   document.body.appendChild(v);
   function velo(on){ v.style.display = on ? 'flex' : 'none'; }
-  window.addEventListener('blur', function(){ velo(true); });
+  // Pulsar un video incrustado también quita el foco: ahí no se difumina.
+  window.addEventListener('blur', function(){ setTimeout(function(){ var f = document.activeElement; velo(!(f && f.tagName === 'IFRAME') && !document.hasFocus()); }, 0); });
   window.addEventListener('focus', function(){ velo(false); });
   document.addEventListener('visibilitychange', function(){ velo(document.hidden); });
 

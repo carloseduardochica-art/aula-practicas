@@ -14,9 +14,9 @@
   const WORKER_URL = 'https://aula-mercantil-ia.carloseduardochica.workers.dev';
   const ESPERA_MS = 20000;
 
-  async function pedir(sistema, mensajes, temp){
+  async function pedir(sistema, mensajes, temp, espera){
     const ctl = new AbortController();
-    const t = setTimeout(()=>ctl.abort(), ESPERA_MS);
+    const t = setTimeout(()=>ctl.abort(), espera||ESPERA_MS);
     try{
       const r = await fetch(WORKER_URL, {
         method:'POST', signal:ctl.signal,
