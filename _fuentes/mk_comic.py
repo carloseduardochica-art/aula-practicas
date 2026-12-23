@@ -381,7 +381,7 @@ VINETAS.update({
      g=[('Lucía', '¡Se lo llevaron y nadie me dice adónde!', '')],
      a4=[('pc', 'Variante B. Julio fue detenido sin orden judicial. Nadie dice dónde está.', 'left:2mm;top:2mm'),
          ('pg', '¡Se lo llevaron y nadie me dice adónde!', 'right:4mm;bottom:5mm;width:42mm')]),
- 'E3_V04': dict(img=None, desc='Valeria llama a Custodio, el hábeas corpus.',
+ 'E3_V04': dict(img='img/E3_V04.jpg',
      g=[('Valeria', 'Esto es para Custodio: hábeas corpus. La jueza debe convocar a audiencia dentro de las 24 horas, y la autoridad tiene que presentar a Julio y la orden de detención (art. 89 CRE; arts. 43 a 46 LOGJCC).', 'sys')],
      a4=[('pg sys', '¡Llamo a Custodio: hábeas corpus! Audiencia en 24 horas; deben presentar a Julio y la orden (art. 89 CRE).', 'left:4mm;bottom:4mm;width:60mm')]),
  'E3_V05': dict(img='img/E3_V05.jpg', cartela='Variante C. Lucía ya tiene el fármaco. Solo quiere que le devuelvan lo que pagó.',
