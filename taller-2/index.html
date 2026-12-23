@@ -40,6 +40,8 @@ button.sec{background:#fff;color:var(--verde);border:1px solid var(--verde)}
 .ok{color:var(--verde);font-weight:700} .mal{color:var(--rojo);font-weight:700}
 @media (max-width:860px){.sala{grid-template-columns:minmax(0,1fr)}}
 .timbre{top:150px;width:150px;height:150px}@media(max-width:760px){.timbre{display:none}}
+#toast{position:fixed;left:50%;bottom:76px;transform:translateX(-50%);max-width:min(560px,92vw);background:#1b1b1b;color:#fff;border:3px solid #f2c230;padding:12px 18px;font-weight:700;z-index:50}
+#toast[hidden]{display:none}
 </style>
 </head>
 <body class="b2">
@@ -62,7 +64,7 @@ button.sec{background:#fff;color:var(--verde);border:1px solid var(--verde)}
   <div class="pasos" id="pasos"></div>
   <div id="vista"></div>
 </div>
-<script src="../recursos/acta-pdf.js"></script>
+<script src="../recursos/acta-visual.js"></script>
 <script src="../recursos/ia.js"></script>
 <script src="../recursos/normas.js"></script>
 <script>
@@ -122,11 +124,21 @@ function cedulaValida(c){
   return ((10-(s%10))%10)===+c[9];
 }
 function nuevo(nom,ced){ return {v:1,nom,ced,paso:1,inicio:Date.now(),fin:null,seg:0,entrada:Date.now(),salidas:0,pegados:0,dialogo:[],hechos:{},vagas:0,repetidas:0,alegato:{},pretension:''}; }
-function guardar(){ if(E) localStorage.setItem('taller2-'+E.ced,JSON.stringify(E)); }
+/* El borrador guardado lleva un sello: si alguien lo edita por fuera, el acta lo dice. */
+const sello=t=>{ let h=5381; t=SAL+t; for(let i=0;i<t.length;i++) h=((h*33)^t.charCodeAt(i))>>>0; return h.toString(36); };
+function guardar(){ if(E){ const d=JSON.stringify(E); localStorage.setItem('taller2-'+E.ced,JSON.stringify({d,s:sello(d)})); } }
+function abrir(ced){
+  const g=localStorage.getItem('taller2-'+ced); if(!g) return null;
+  let o; try{ o=JSON.parse(g); }catch(e){ return null; }
+  // borrador anterior al sello (24/12/2026): se acepta; uno posterior sin sello fue editado
+  if(!o.d){ if(o.inicio>Date.UTC(2026,11,25,5)) o.alterado=true; return o; }
+  const e=JSON.parse(o.d); if(sello(o.d)!==o.s) e.alterado=true; return e;
+}
+function avisar(t){ let a=document.getElementById('toast'); if(!a){ a=document.createElement('div'); a.id='toast'; a.setAttribute('role','status'); document.body.appendChild(a); } a.textContent=t; a.hidden=false; clearTimeout(avisar.t); avisar.t=setTimeout(()=>{a.hidden=true;},9000); }
 function acumular(){ if(!E||E.fin) return; const n=Date.now(); E.seg+=Math.round((n-E.entrada)/1000); E.entrada=n; }
 setInterval(()=>{acumular();guardar();},5000);
-document.addEventListener('visibilitychange',()=>{ if(E&&!E.fin&&document.hidden){E.salidas++;guardar();} });
-document.addEventListener('paste',e=>{ if(E&&!E.fin){ e.preventDefault(); E.pegados++; guardar(); const a=$('.aviso'); if(a) a.textContent='Aquí se escribe, no se pega. El intento quedó registrado en el acta.'; } });
+document.addEventListener('visibilitychange',()=>{ if(!E||E.fin) return; if(document.hidden){E.salidas++;guardar();} else avisar(`Saliste de la página (${E.salidas}). Queda anotado en el acta.`); });
+['paste','drop'].forEach(ev=>document.addEventListener(ev,e=>{ if(E&&!E.fin){ e.preventDefault(); E.pegados++; guardar(); const a=$('.aviso'); if(a) a.textContent='Aquí se escribe, no se pega ni se arrastra texto. El intento quedó registrado en el acta.'; } }));
 addEventListener('scroll',()=>{const h=document.documentElement;$('#progreso').style.width=(100*h.scrollTop/(h.scrollHeight-h.clientHeight))+'%';},{passive:true});
 
 function vicios(){
@@ -150,10 +162,10 @@ function vInicio(){
   <p class="aviso" id="av"></p><button id="go">Comparecer</button>
   <p style="margin-top:14px"><a href="#verificar">Mesa del docente: verificar un acta</a></p>`);
   $('#go').onclick=()=>{
-    const nom=$('#nom').value.trim(), ced=$('#ced').value.replace(/\D/g,'');
+    const nom=$('#nom').value.normalize('NFC').trim().replace(/\s+/g,' '), ced=$('#ced').value.replace(/\D/g,'');
     if(palabras(nom)<2) return $('#av').textContent='Escribe tus nombres y apellidos completos.';
     if(!cedulaValida(ced)) return $('#av').textContent='Esa cédula no es válida. Revísala.';
-    const prev=localStorage.getItem('taller2-'+ced); E=prev?JSON.parse(prev):nuevo(nom,ced); E.entrada=Date.now(); guardar(); render();
+    E=abrir(ced)||nuevo(nom,ced); E.entrada=Date.now(); guardar(); render();
   };
 }
 function vExpediente(){
@@ -226,7 +238,7 @@ function vAlegato(){
 }
 async function sha256(t){ const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(t)); return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join(''); }
 function indicadores(){ const v=vicios(); const pal=v.reduce((a,k)=>a+palabras(E.alegato[k]),0)+palabras(E.pretension); const citas=(Object.values(E.alegato).join(' ')+' '+E.pretension).match(/art(?:[íi]culo|\.)?\s*\d+/gi)||[]; return {v,pal,citas:citas.length,preg:E.dialogo.length,precision:E.dialogo.length?Math.round(100*(E.dialogo.length-E.vagas)/E.dialogo.length):0}; }
-function cadena(ind){ return ['PJCA-T2',E.ced,E.nom,new Date(E.fin).toISOString(),E.seg,E.salidas,E.pegados,ind.preg,E.vagas,E.repetidas,ind.v.join(','),ind.pal,ind.citas].join('|'); }
+function cadena(ind){ return ['PJCA-T2',E.ced,E.nom,new Date(E.fin).toISOString(),E.seg,E.salidas,E.pegados,ind.preg,E.vagas,E.repetidas,ind.v.join(','),ind.pal,ind.citas,ind.huella].join('|'); }
 /* Las notas cierran en enteros o medios puntos, nunca en cuartos. */
 function medio(x){ return Math.round(Math.max(0,x)*2)/2; }
 function sugerida(ind){
@@ -241,7 +253,8 @@ function sugerida(ind){
 }
 async function vActa(){
   if(!E.fin){ acumular(); E.fin=Date.now(); guardar(); }
-  const ind=indicadores(), cad=cadena(ind), h=(await sha256(cad+'|'+SAL)).slice(0,16).toUpperCase(), sg=sugerida(ind);
+  const ind=indicadores(), sg=sugerida(ind), acta=await armarActa(ind,sg); ind.huella=await acta.huella();
+  const cad=cadena(ind), h=(await sha256(cad+'|'+SAL)).slice(0,16).toUpperCase(); acta.cerrar(cad,h);
   $('#vista').innerHTML=hoja('Foja 4 · Razón de cierre','Acta del interrogatorio',`
   <p>Descarga el acta en PDF y súbela a la tarea <b>«Taller 2»</b> del aula virtual. El acta trae la transcripción completa de tu entrevista y tu alegato.</p>
   <p>Código de verificación: <span class="cod">${h}</span></p>
@@ -252,26 +265,28 @@ async function vActa(){
   <p>Es una nota <b>referencial</b>, calculada con tu entrevista y tu alegato. La calificación definitiva la pone el docente al leer tu acta.</p>
   <div class="cuadro"><table><tr><th>Criterio</th><th>Máximo</th><th>Sugerido</th></tr>
   ${sg.c.map(x=>`<tr><td>${x[0]}</td><td>${x[1]}</td><td>${x[2]}</td></tr>`).join('')}</table></div>`);
-  $('#pdf').onclick=()=>{
-    const A=ActaPDF(), T=A.T, B=A.B;
-    T('ACTA DEL TALLER 2 · EL INTERROGATORIO AL FUNCIONARIO VIRTUAL',13,true,75);
-    T('Clase magistral #2 · Practicas Juridicas en Materia Constitucional y Administrativa · UCACUE');
-    B(); T(`Estudiante: ${E.nom}   Cedula: ${E.ced}`,11,true);
-    T(`Inicio: ${new Date(E.inicio).toLocaleString('es-EC')}   Cierre: ${new Date(E.fin).toLocaleString('es-EC')}`);
-    T(`Codigo de verificacion: ${h}`,12,true); B();
-    T('INDICADORES',12,true);
-    T(`Tiempo: ${mmss(E.seg)}. Salidas: ${E.salidas}. Intentos de pegar: ${E.pegados}. Preguntas: ${ind.preg} de ${TOPE}; vagas: ${E.vagas}; repetidas: ${E.repetidas}; precision: ${ind.precision}%.`);
-    T(`Precalificacion del agente (referencial): ${sg.total}/10 · `+sg.c.map(x=>`${x[0]} ${x[2]}/${x[1]}`).join(' · ')+'. La nota definitiva la pone el docente.',10,true);
-    T(`Voz de la funcionaria: IA del aula en ${E.iaOk||0} respuestas; reglas en ${(E.iaFallo||0)}. Los hallazgos los deciden siempre las reglas.`);
-    T(`Vicios descubiertos (${ind.v.length}/5): ${ind.v.map(k=>VICIOS[k].t).join('; ')||'ninguno'}. Palabras del alegato: ${ind.pal}. Articulos citados: ${ind.citas}.`);
-    B(); T('TRANSCRIPCION DE LA ENTREVISTA',12,true);
-    E.dialogo.forEach((d,i)=>{ T(`${i+1}. Abogado (min ${Math.floor(d.t/60)}): ${d.q}`,10,true); T('Funcionaria: '+d.r); });
-    B(); T('ALEGATO',12,true);
-    ind.v.forEach(k=>{ T(VICIOS[k].t,11,true); T(E.alegato[k]||''); B(); });
-    T('Pretension y via',11,true); T(E.pretension);
-    B(); T('Cadena verificable (la Mesa del docente recalcula el codigo con ella):',9,true); T(cad,8,false,120);
-    A.descargar(`${E.nom} - ${E.ced} - codigo ${h}`,`Taller 2 - ${E.nom}`,`Taller2_interrogatorio_${E.ced}.pdf`);
-  };
+  $('#pdf').onclick=()=>acta.descargar(`Taller2_interrogatorio_${E.ced}.pdf`,'Taller 2 - '+E.nom);
+}
+async function armarActa(ind,sg){
+  const A=await ActaVisual({verde:true,pie:`${E.nom} - ${E.ced}`,corto:'ACTA DEL TALLER 2 · EL INTERROGATORIO'});
+  const hora=t=>new Date(t).toLocaleString('es-EC',{timeZone:'America/Guayaquil',dateStyle:'short',timeStyle:'short'});
+  A.portada({membrete:['Carrera de Derecho · Prácticas Jurídicas en Materia','Constitucional y Administrativa · Bloque II','Docente: Abg. Carlos Eduardo Chica Villacís, Mgs.'],
+    titulo:'ACTA DEL TALLER 2 · EL INTERROGATORIO',subtitulo:'El interrogatorio al funcionario virtual · Clase magistral #2',nota:String(sg.total),
+    datos:[['ESTUDIANTE',E.nom],['CÉDULA',E.ced],['INICIO',hora(E.inicio)],['CIERRE',hora(E.fin)],['TRABAJO',mmss(E.seg)]]});
+  A.rubrica(sg.c);
+  A.titulo('INDICADORES');
+  if(E.alterado) A.parrafo('AVISO DE INTEGRIDAD: el borrador guardado fue modificado por fuera de la actividad.',10,{b:1});
+  A.parrafo(`Nota previa del agente (referencial): ${sg.total}/10. Se calcula con reglas; la IA solo da voz a la funcionaria, no califica.`);
+  A.parrafo(`Salidas de la página: ${E.salidas}. Intentos de pegar: ${E.pegados}.`);
+  A.parrafo(`Preguntas: ${ind.preg} de ${TOPE}; vagas: ${E.vagas}; repetidas: ${E.repetidas}; precisión: ${ind.precision}%.`);
+  A.parrafo(`Vicios descubiertos (${ind.v.length}/5): ${ind.v.map(k=>VICIOS[k].t).join('; ')||'ninguno'}.`);
+  A.parrafo(`Palabras del alegato: ${ind.pal}. Artículos citados: ${ind.citas}. Respuestas con la voz de la IA: ${E.iaOk||0}; con las reglas: ${E.iaFallo||0}.`);
+  A.nueva(); A.titulo('ALEGATO');
+  ind.v.forEach(k=>{ A.sub(VICIOS[k].t); A.parrafo(E.alegato[k]||''); });
+  A.sub('Pretensión y vía'); A.parrafo(E.pretension);
+  A.titulo('TRANSCRIPCIÓN DE LA ENTREVISTA');
+  E.dialogo.forEach((d,i)=>{ A.sub(`${i+1}. Abogado (min ${Math.floor(d.t/60)}): ${d.q}`,9.5); A.parrafo('Funcionaria: '+d.r); });
+  A.reservar(38); return A;
 }
 function vVerificar(){
   $('#vista').innerHTML=hoja('Mesa del docente','Verificar un acta del Taller 2',`<p>Copia la cadena verificable del final del PDF y el código de la primera página.</p>
@@ -282,11 +297,13 @@ function render(){
   if(location.hash==='#verificar'){ $('#pasos').innerHTML=''; return vVerificar(); }
   pintarPasos();
   if(!E) return vInicio();
+  if(window.marcaAgua) marcaAgua(E.nom.replace(/[<>&]/g,'')+' · '+E.ced);
   if(E.fin) return vActa();
   [vInicio,vExpediente,vSala,vAlegato,vActa][E.paso]();
 }
 addEventListener('hashchange',render);
 render();
 </script>
+<script src="../recursos/proteccion.js"></script>
 </body>
 </html>

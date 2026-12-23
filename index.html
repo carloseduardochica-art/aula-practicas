@@ -220,7 +220,7 @@ body{background:#ece7dc}
   else el.innerHTML='Módulo cumplido. <b>¡Felicidades!</b>';
   function leer(k){try{return JSON.parse(localStorage.getItem(k)||'null')}catch(e){return null}}
   function ac(b,total){var e=leer('control-lectura::'+b+'::pjca-v1');var n=e&&e.respuestas?Object.keys(e.respuestas).length:0;return {n:n,ok:n>=total,txt:n+' de '+total+' preguntas'};}
-  var desp=null;for(var i=0;i<localStorage.length;i++){var k=localStorage.key(i);if(k&&k.indexOf('despacho-')===0){desp=leer(k);break;}}
+  var desp=null;for(var i=0;i<localStorage.length;i++){var k=localStorage.key(i);if(k&&k.indexOf('despacho-')===0){desp=leer(k);if(desp&&desp.d)desp=JSON.parse(desp.d);break;}}
   var a1=ac('B1',17),a2=ac('B2',12),d={ok:!!(desp&&desp.fin),txt:desp?(desp.fin?'Acta emitida':'En la sala '+((desp.sala||0)+1)+' de 5'):'Sin empezar'};
   var L=[['b1','B·I','Antivirus instalado','Autocontrol del Bloque 1',a1],['b2','B·II','Expediente despachado','Autocontrol del Bloque 2',a2],
          ['b0','⚖','Caso resuelto','Despacho del caso Harvard',d],['b0','🎓','Toga puesta','Exposición final · 12 de febrero',{ok:hoy>=CARTA,txt:hoy>=CARTA?'¡Llegó el día!':'12/02/2027'}]];
