@@ -43,6 +43,8 @@ button[disabled]{opacity:.45;cursor:not-allowed}
 .metricas b{display:block;font:30px var(--titulo)}
 .rubrica td,.rubrica th{font-size:15px}
 .cod{font:700 22px ui-monospace,Consolas,monospace;background:#111;color:var(--amarillo);padding:6px 12px;display:inline-block}
+#toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);max-width:min(560px,92vw);background:var(--tinta);color:#fff;border:3px solid var(--amarillo);padding:12px 18px;font-weight:700;z-index:50}
+#toast[hidden]{display:none}
 .ok{color:#1d7a3a;font-weight:700} .mal{color:var(--guinda-2);font-weight:700}
 @media (max-width:900px){.mapa{grid-template-columns:minmax(0,1fr)}.nodo::after{content:"⬇";right:auto;left:50%;top:auto;bottom:-26px}.nodo:nth-child(4n)::after{content:"⬇"}}
 </style>
@@ -79,6 +81,7 @@ button[disabled]{opacity:.45;cursor:not-allowed}
    ===================================================================== */
 const SAL='PJCA-T1-organizador-v1';
 const VIDEO_CM1='MHmKpscqLAk';   // Clase magistral 1 Derecho Procesal Constitucional (confirmada 16/12)
+const DURA_CM1=675;             // duración del video en segundos (11:15); cambiarla si cambia el video
 const PASOS=['Identificación','Clase magistral','Tu mapa','Crítico socrático','Uso de IA','Acta'];
 const NODOS=[
  {t:'Hechos y derecho vulnerado',k:[/derech/i,/vulner|amenaz|viol/i],q:'Si quitas el nombre de la víctima, ¿se entiende todavía qué derecho se vulneró y quién lo hizo? Reescribe el hecho decisivo.'},
@@ -91,7 +94,9 @@ const NODOS=[
  {t:'Apelación y cumplimiento',k:[/apela/i,/provincial|cumpl|ejecu/i],q:'Si el Estado apela, ¿se suspende la reparación? ¿Qué haces si no cumple la sentencia?'}
 ];
 const RE_NORMA=/art(?:[íi]culo|\.)?\s*\d+/i;
-const RE_MIN=/^\s*\d{1,3}:\d{2}\s*$/;
+const RE_MIN=/^\s*(\d{1,3}):([0-5]\d)\s*$/;
+/* El minuto vale si tiene forma mm:ss y cae dentro del video. */
+const minValido=t=>{ const m=RE_MIN.exec(t||''); if(!m) return false; const x=+m[1]*60+ +m[2]; return x>0&&x<=DURA_CM1; };
 
 let E=null;
 const $=s=>document.querySelector(s);
@@ -112,8 +117,11 @@ function nuevo(nom,ced){
 function guardar(){ if(E) localStorage.setItem('taller1-'+E.ced,JSON.stringify(E)); }
 function acumular(){ if(!E||E.fin) return; const n=Date.now(); E.seg+=Math.round((n-E.entrada)/1000); E.entrada=n; }
 setInterval(()=>{acumular();guardar();},5000);
-document.addEventListener('visibilitychange',()=>{ if(E&&!E.fin&&document.hidden){E.salidas++;guardar();} });
-document.addEventListener('paste',e=>{ if(E&&!E.fin){ e.preventDefault(); E.pegados++; guardar(); const a=$('.aviso'); if(a) a.textContent='Aquí se escribe, no se pega. El intento quedó registrado en el acta.'; } });
+function avisar(t){ let a=$('#toast'); if(!a){ a=document.createElement('div'); a.id='toast'; a.setAttribute('role','status'); document.body.appendChild(a); } a.textContent=t; a.hidden=false; clearTimeout(avisar.t); avisar.t=setTimeout(()=>{a.hidden=true;},9000); }
+document.addEventListener('visibilitychange',()=>{ if(!E||E.fin) return;
+  if(document.hidden){E.salidas++;guardar();}
+  else avisar(`Saliste de la página (${E.salidas}). Queda anotado en el acta. Si fue para leer la norma, está bien: explícalo en tu reflexión.`); });
+['paste','drop'].forEach(ev=>document.addEventListener(ev,e=>{ if(E&&!E.fin){ e.preventDefault(); E.pegados++; guardar(); const a=$('.aviso'); if(a) a.textContent='Aquí se escribe, no se pega ni se arrastra texto. El intento quedó registrado en el acta.'; } }));
 addEventListener('scroll',()=>{const h=document.documentElement;$('#progreso').style.width=(100*h.scrollTop/(h.scrollHeight-h.clientHeight))+'%';},{passive:true});
 
 function pintarPasos(){
@@ -131,7 +139,7 @@ function vInicio(){
   <p class="aviso" id="av"></p><button id="go">Abrir mi expediente</button>
   <p style="margin-top:14px"><a href="#verificar">Mesa del docente: verificar un acta</a></p></div>`;
   $('#go').onclick=()=>{
-    const nom=$('#nom').value.trim(), ced=$('#ced').value.replace(/\D/g,'');
+    const nom=$('#nom').value.normalize('NFC').trim().replace(/\s+/g,' '), ced=$('#ced').value.replace(/\D/g,'');
     if(palabras(nom)<2) return $('#av').textContent='Escribe tus nombres y apellidos completos.';
     if(!cedulaValida(ced)) return $('#av').textContent='Esa cédula no es válida. Revísala.';
     const prev=localStorage.getItem('taller1-'+ced);
@@ -144,7 +152,7 @@ function vClase(){
   const video=VIDEO_CM1?`<div style="position:relative;padding-top:56.25%;border:4px solid var(--tinta);margin:12px 0"><iframe src="https://www.youtube-nocookie.com/embed/${VIDEO_CM1}" title="Clase magistral #1" style="position:absolute;inset:0;width:100%;height:100%;border:0" allow="encrypted-media; picture-in-picture" allowfullscreen></iframe></div>`
     :`<div class="considerando"><b>La clase está en el aula virtual</b>Mírala en el Bloque 1 del EVEA, en la etiqueta de la clase magistral #1, y vuelve aquí.</div>`;
   $('#vista').innerHTML=`<div class="panel"><h2>Primero, la clase magistral #1</h2>
-  <p>Mira la clase con papel al lado. Por cada idea importante anota <b>el minuto</b> (por ejemplo, 12:40): en tu mapa cada nodo debe decir en qué minuto de la clase se apoya. Así el mapa es tuyo y se puede comprobar.</p>${video}
+  <p>Mira la clase con papel al lado. Por cada idea importante anota <b>el minuto</b> (por ejemplo, 4:30): en tu mapa cada nodo debe decir en qué minuto de la clase se apoya. Así el mapa es tuyo y se puede comprobar.</p>${video}
   <button id="sig">Ya la vi: armar mi mapa</button></div>`;
   $('#sig').onclick=()=>ir(2);
 }
@@ -155,10 +163,10 @@ function nodoHTML(n,i,marcado){
   return `<div class="nodo${marcado?' marcado':''}" id="nodo-${i}"><h3><i>${i+1}</i>${esc(n.t)}</h3>
   <textarea data-i="${i}" data-c="texto" aria-label="${esc(n.t)}" placeholder="Explícalo con tus palabras y con el caso">${esc(m.texto)}</textarea>
   <input type="text" data-i="${i}" data-c="norma" placeholder="Norma: p. ej. art. 14 LOGJCC" value="${esc(m.norma)}">
-  <input type="text" data-i="${i}" data-c="min" placeholder="Minuto de la clase: 12:40" value="${esc(m.min)}">
+  <input type="text" data-i="${i}" data-c="min" placeholder="Minuto de la clase: 4:30" value="${esc(m.min)}">
   <div class="med" id="med-${i}"></div></div>`;
 }
-function medir(i){ const m=E.mapa[i]; const el=$('#med-'+i); if(el) el.textContent=palabras(m.texto)+' palabras'+(RE_NORMA.test(m.norma)?' · norma ✓':'')+(RE_MIN.test(m.min)?' · minuto ✓':''); }
+function medir(i){ const m=E.mapa[i]; const el=$('#med-'+i); if(el) el.textContent=palabras(m.texto)+' palabras'+(RE_NORMA.test(m.norma)?' · norma ✓':'')+(minValido(m.min)?' · minuto ✓':''); }
 function enlazarMapa(){
   document.querySelectorAll('.nodo textarea,.nodo input').forEach(el=>el.addEventListener('input',()=>{ E.mapa[+el.dataset.i][el.dataset.c]=el.value; guardar(); medir(+el.dataset.i); }));
   NODOS.forEach((_,i)=>medir(i));
@@ -179,7 +187,7 @@ function diagnostico(i){
   const m=E.mapa[i], n=NODOS[i], f=[];
   if(palabras(m.texto)<35) f.push('corto');
   const en=normaDe(i); if(en==='no-existe') f.push('inexistente'); else if(en==='mirar') f.push('ajena'); else if(en!=='corresponde') f.push('norma');
-  if(!RE_MIN.test(m.min)) f.push('minuto');
+  if(!minValido(m.min)) f.push('minuto');
   const falta=n.k.filter(r=>!r.test(m.texto+' '+m.norma)).length; if(falta) f.push('concepto');
   if(/\betc\b|entre otros|\bcosas\b/i.test(m.texto)) f.push('vago');
   return f;
@@ -189,10 +197,10 @@ const PREG={
   norma:'¿Qué artículo exacto, y de qué cuerpo normativo (CRE o LOGJCC), sostiene lo que afirmas?',
   inexistente:'Busca ese artículo en el texto oficial de la norma. ¿Existe? ¿De dónde lo sacaste?',
   ajena:'Abre el artículo que citaste y léelo. ¿Regula lo que dice tu nodo o regula otra cosa?',
-  minuto:'¿En qué minuto de la clase aparece esta idea? Escríbelo como mm:ss.',
+  minuto:'¿En qué minuto de la clase aparece esta idea? Escríbelo como mm:ss. La clase dura '+Math.floor(DURA_CM1/60)+':'+String(DURA_CM1%60).padStart(2,'0')+'.',
   vago:'Usas una expresión vaga («etc.», «entre otros»). ¿Qué cosas concretas quieres decir?'
 };
-function preguntas(i){ const f=diagnostico(i); const q=[]; if(f.includes('concepto')) q.push(NODOS[i].q); f.filter(x=>x!=='concepto').forEach(x=>q.push(PREG[x])); return q; }
+function preguntas(i){ const f=diagnostico(i); const grave=f.filter(x=>x==='inexistente'||x==='ajena'), q=grave.map(x=>PREG[x]); if(f.includes('concepto')) q.push(NODOS[i].q); f.filter(x=>x!=='concepto'&&!grave.includes(x)).forEach(x=>q.push(PREG[x])); return q; }
 const VOZ_CRITICO=`Eres un crítico socrático de Derecho Procesal Constitucional ecuatoriano que revisa el organizador gráfico de un estudiante de octavo ciclo sobre la audiencia de una Acción de Protección.
 Reglas estrictas:
 - Nunca des la respuesta, nunca corrijas ni reescribas el texto del estudiante y nunca menciones un artículo que él no haya escrito.
@@ -271,26 +279,31 @@ function vIA(){
 /* ---------- 5. acta ---------- */
 function indicadores(){
   const pal=E.mapa.map(m=>palabras(m.texto)), pal1=(E.v1||E.mapa).map(m=>palabras(m.texto));
-  const normas=E.mapa.filter(m=>RE_NORMA.test(m.norma)).length, minutos=E.mapa.filter(m=>RE_MIN.test(m.min)).length;
+  const normas=E.mapa.filter(m=>RE_NORMA.test(m.norma)).length, minutos=E.mapa.filter(m=>minValido(m.min)).length;
   const debiles=NODOS.filter((_,i)=>diagnostico(i).length).length;
   const corregidos=E.rondas.reduce((a,r)=>a+r.nodos.length,0);
   const en=NODOS.map((_,i)=>normaDe(i)), exactas=en.filter(x=>x==='corresponde').length, falsas=en.filter(x=>x==='no-existe').length, dudosas=en.filter(x=>x==='mirar').length;
   return {exactas,falsas,dudosas,pal:pal.reduce((a,b)=>a+b,0),pal1:pal1.reduce((a,b)=>a+b,0),normas,minutos,debiles,corregidos,rondas:E.rondas.length};
 }
 function q4(x){ return Math.round(Math.max(0,x)*4)/4; }
+/* Criterio: solo suma lo comprobado. Un artículo que existe pero no corresponde al nodo
+   queda «por revisar» y no suma hasta que el docente lo valide. */
 function sugerida(ind){
-  const completos=E.mapa.filter(m=>palabras(m.texto)>=20).length;
-  const c=[ ['Estructura del proceso',3,q4(3*completos/8)],
-            ['Fundamento normativo',3,q4(3*(ind.exactas+0.5*ind.dudosas)/8)],
+  const estructura=E.mapa.reduce((a,m,i)=>a+(palabras(m.texto)<20?0:NODOS[i].k.every(r=>r.test(m.texto+' '+m.norma))?1:.5),0);
+  const vistos=[...new Set(E.rondas.filter(r=>r.cerrada).flatMap(r=>r.nodos))], resueltos=vistos.filter(i=>!diagnostico(i).length).length;
+  const mejora=vistos.length?Math.min(resueltos/vistos.length,1-ind.debiles/8):(ind.debiles?0:1);
+  const c=[ ['Estructura del proceso',3,q4(3*estructura/8)],
+            ['Fundamento normativo',3,q4(3*ind.exactas/8)],
             ['Anclaje en la clase magistral',2,q4(2*ind.minutos/8)],
-            ['Mejora con el crítico',2,q4((E.rondas.some(r=>r.cerrada)||!ind.debiles?1:0)+(1-ind.debiles/8))] ];
+            ['Mejora con el crítico',2,q4(2*mejora)] ];
   return {c,total:q4(c.reduce((a,x)=>a+x[2],0))};
 }
 async function sha256(t){ const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(t)); return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join(''); }
-function cadena(ind){ return ['PJCA-T1',E.ced,E.nom,new Date(E.fin).toISOString(),E.seg,E.salidas,E.pegados,ind.pal1,ind.pal,ind.normas,ind.minutos,ind.rondas,ind.corregidos,ind.debiles,E.ia.uso,ind.exactas,ind.falsas].join('|'); }
+function cadena(ind){ return ['PJCA-T1',E.ced,E.nom,new Date(E.fin).toISOString(),E.seg,E.salidas,E.pegados,ind.pal1,ind.pal,ind.normas,ind.minutos,ind.rondas,ind.corregidos,ind.debiles,E.ia.uso,ind.exactas,ind.falsas,ind.huella].join('|'); }
 async function vActa(){
   if(!E.fin){ acumular(); E.fin=Date.now(); guardar(); }
-  const ind=indicadores(), cad=cadena(ind), h=(await sha256(cad+'|'+SAL)).slice(0,16).toUpperCase(), sg=sugerida(ind);
+  const ind=indicadores(), cuerpo=lineasActa(ind); ind.huella=(await sha256(huellaTexto(cuerpo.map(x=>x[0])))).slice(0,16).toUpperCase();
+  const cad=cadena(ind), h=(await sha256(cad+'|'+SAL)).slice(0,16).toUpperCase(), sg=sugerida(ind);
   $('#vista').innerHTML=`<div class="panel"><h2>¡Mapa cerrado!</h2>
   <p>Descarga el acta en PDF y súbela a la tarea <b>«Taller 1»</b> del aula virtual. El acta guarda tu primera versión, la final, las preguntas del crítico y tus respuestas.</p>
   <p>Código de verificación: <span class="cod">${h}</span></p>
@@ -302,33 +315,40 @@ async function vActa(){
   <p>Es una nota <b>referencial</b>, calculada con tu mapa. La calificación definitiva la pone el docente al leer tu acta.</p>
   <div class="cuadro"><table class="rubrica"><tr><th>Criterio</th><th>Máximo</th><th>Sugerido</th></tr>
   ${sg.c.map(x=>`<tr><td>${x[0]}</td><td>${x[1]}</td><td>${x[2]}</td></tr>`).join('')}</table></div></div>`;
-  $('#pdf').onclick=()=>descargarPDF(ind,cad,h);
+  $('#pdf').onclick=()=>descargarPDF(cuerpo,cad,h);
 }
 function latin(s){ return String(s).replace(/[“”«»]/g,'"').replace(/[‘’]/g,"'").replace(/[–—]/g,'-').replace(/…/g,'...').replace(/→/g,'->').split('').map(c=>c.charCodeAt(0)<256?c:'?').join(''); }
 function envolver(t,max){ const out=[]; String(t).split('\n').forEach(par=>{ let l=''; par.split(/\s+/).forEach(w=>{ if((l+' '+w).trim().length>max){ if(l) out.push(l); l=w; } else l=(l+' '+w).trim(); }); out.push(l); }); return out; }
-function descargarPDF(ind,cad,h){
+/* Texto del acta sin espacios: la Mesa lo recalcula y detecta cualquier cambio en el contenido. */
+function huellaTexto(L){ return L.join('').replace(/\s+/g,''); }
+function lineasActa(ind){
   const L=[]; const T=(t,s=10,b=false,max=100)=>envolver(latin(t),max).forEach(x=>L.push([x,s,b])); const B=()=>L.push(['',6,false]);
-  T('ACTA DEL TALLER 1 · ORGANIZADOR GRAFICO DE LA CLASE MAGISTRAL #1',13,true,75);
-  T('«Audiencia de una Accion de Proteccion» · Practicas Juridicas en Materia Constitucional y Administrativa · UCACUE');
-  B(); T(`Estudiante: ${E.nom}   Cedula: ${E.ced}`,11,true);
+  T('ACTA DEL TALLER 1 · ORGANIZADOR GRÁFICO DE LA CLASE MAGISTRAL #1',13,true,75);
+  T('«Audiencia de una Acción de Protección» · Prácticas Jurídicas en Materia Constitucional y Administrativa · UCACUE');
+  B(); T(`Estudiante: ${E.nom}   Cédula: ${E.ced}`,11,true);
   T(`Inicio: ${new Date(E.inicio).toLocaleString('es-EC')}   Cierre: ${new Date(E.fin).toLocaleString('es-EC')}`);
-  T(`Codigo de verificacion: ${h}`,12,true); B();
+  B();
   T('INDICADORES',12,true);
-  T(`Tiempo de trabajo: ${mmss(E.seg)}. Salidas de la pagina: ${E.salidas}. Intentos de pegar: ${E.pegados}.`);
-  { const sg=sugerida(ind); T(`Precalificacion del agente (referencial): ${sg.total}/10 · `+sg.c.map(x=>`${x[0]} ${x[2]}/${x[1]}`).join(' · ')+'. La nota definitiva la pone el docente.',10,true); }
+  T(`Tiempo de trabajo: ${mmss(E.seg)}. Salidas de la página: ${E.salidas}. Intentos de pegar: ${E.pegados}.`);
+  { const sg=sugerida(ind); T(`Precalificación del agente (referencial): ${sg.total}/10 · `+sg.c.map(x=>`${x[0]} ${x[2]}/${x[1]}`).join(' · ')+'. La nota definitiva la pone el docente.',10,true); }
   T(`Crítico socrático: preguntas de la IA del aula en ${E.iaOk||0} nodos; reglas en ${E.iaFallo||0}. La IA no califica.`);
-  T(`Palabras: ${ind.pal1} en la primera version y ${ind.pal} en la final. Nodos con norma: ${ind.normas}/8; con la norma que corresponde: ${ind.exactas}; por revisar: ${ind.dudosas}; con articulo inexistente: ${ind.falsas}. Nodos anclados a la clase: ${ind.minutos}/8. Rondas del critico: ${ind.rondas}. Nodos corregidos: ${ind.corregidos}. Nodos que siguen debiles: ${ind.debiles}.`);
+  T(`Palabras: ${ind.pal1} en la primera versión y ${ind.pal} en la final. Nodos con norma: ${ind.normas}/8; con la norma que corresponde: ${ind.exactas}; por revisar: ${ind.dudosas}; con artículo inexistente: ${ind.falsas}. Nodos anclados a la clase: ${ind.minutos}/8. Rondas del crítico: ${ind.rondas}. Nodos corregidos: ${ind.corregidos}. Nodos que siguen débiles: ${ind.debiles}.`);
   B(); T('MAPA FINAL',12,true);
   E.mapa.forEach((m,i)=>{ T(`${i+1}. ${NODOS[i].t}  [${m.norma} · min ${m.min}]`,10,true); T(m.texto); B(); });
-  T('CRITICO SOCRATICO',12,true);
+  T('CRÍTICO SOCRÁTICO',12,true);
   E.rondas.forEach(r=>{ T(`Ronda ${r.n}`,11,true); r.nodos.forEach(i=>{ T(`Nodo ${i+1}: ${NODOS[i].t}`,10,true); r.preg[i].forEach(q=>T('Pregunta: '+q)); T('Antes: '+r.antes[i]); T('Respuesta del estudiante: '+r.resp[i]); B(); }); });
-  if(!E.rondas.length) T('El critico no encontro nodos debiles en el primer mapa.');
-  T('PRIMERA VERSION DEL MAPA',12,true);
-  (E.v1||[]).forEach((m,i)=>{ T(`${i+1}. ${NODOS[i].t}`,9,true); T(m.texto,9); });
+  if(!E.rondas.length) T('El crítico no encontró nodos débiles en el primer mapa.');
+  T('PRIMERA VERSIÓN DEL MAPA',12,true);
+  (E.v1||[]).forEach((m,i)=>{ T(`${i+1}. ${NODOS[i].t}  [${m.norma||'sin norma'} · min ${m.min||'sin minuto'}]`,9,true); T(m.texto,9); });
   B(); T('USO DE IA',12,true);
-  T(E.ia.uso==='si'?`Herramienta: ${E.ia.cual}. ${E.ia.detalle}`:'El estudiante declara que no uso IA externa en este taller.');
-  B(); T('REFLEXION FINAL',12,true); T(E.reflexion);
-  B(); T('Cadena verificable (la Mesa del docente recalcula el codigo con ella):',9,true); T(cad,8,false,120);
+  T(E.ia.uso==='si'?`Herramienta: ${E.ia.cual}. ${E.ia.detalle}`:'El estudiante declara que no usó IA externa en este taller.');
+  B(); T('REFLEXIÓN FINAL',12,true); T(E.reflexion);
+  return L;
+}
+function descargarPDF(cuerpo,cad,h){
+  const L=cuerpo.slice(); L.splice(L.findIndex(x=>/^Inicio: /.test(x[0]))+1,0,[`Código de verificación: ${h}`,12,true]);
+  L.push(['',6,false],['Cadena verificable (la Mesa del docente recalcula el código con ella):',9,true]);
+  envolver(latin(cad),120).forEach(x=>L.push([x,8,false]));
   const pages=[]; let y=800,cur=[];
   L.forEach(([t,s,b])=>{ const lh=s+4; if(y-lh<50){ pages.push(cur); cur=[]; y=800; } cur.push([t,s,b,y]); y-=lh; }); pages.push(cur);
   const objs=[]; const add=o=>{ objs.push(o); return objs.length; };
@@ -337,7 +357,7 @@ function descargarPDF(ind,cad,h){
   const pagesId=objs.length+1; objs.push(null); const kids=[];
   pages.forEach((p,pi)=>{ let s='BT\n';
     p.forEach(([t,sz,b,yy])=>{ const e=t.replace(/\\/g,'\\\\').replace(/\(/g,'\\(').replace(/\)/g,'\\)'); s+=`/${b?'F2':'F1'} ${sz} Tf 1 0 0 1 50 ${yy} Tm (${e}) Tj\n`; });
-    s+=`/F1 8 Tf 1 0 0 1 50 30 Tm (${latin(E.nom).replace(/[()\\]/g,'')} - ${E.ced} - codigo ${h} - pagina ${pi+1} de ${pages.length}) Tj\nET`;
+    s+=`/F1 8 Tf 1 0 0 1 50 30 Tm (${latin(E.nom).replace(/[()\\]/g,'')} - ${E.ced} - codigo ${h} - página ${pi+1} de ${pages.length}) Tj\nET`;
     const c=add(`<< /Length ${s.length} >>\nstream\n${s}\nendstream`);
     kids.push(add(`<< /Type /Page /Parent ${pagesId} 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 ${fR} 0 R /F2 ${fB} 0 R >> >> /Contents ${c} 0 R >>`)); });
   objs[pagesId-1]=`<< /Type /Pages /Kids [${kids.map(k=>k+' 0 R').join(' ')}] /Count ${kids.length} >>`;

@@ -82,9 +82,9 @@ table.hoja3{font-size:18px}#hoja summary{cursor:pointer;font-weight:700;color:va
 <script>
 const TIPOS={
   'PJCA-T1':{act:'Taller 1',sal:'PJCA-T1-organizador-v1',cierra:'2027-01-05',min:15*60,
-    campos:['tipo','ced','nom','fin','seg','salidas','pegados','pal1','pal','normas','minutos','rondas','corregidos','debiles','ia','exactas','falsas'],
+    campos:['tipo','ced','nom','fin','seg','salidas','pegados','pal1','pal','normas','minutos','rondas','corregidos','debiles','ia','exactas','falsas','huella'],
     ind:c=>`${c.pal1}→${c.pal} palabras · norma ${c.exactas===undefined?c.normas+'/8':c.exactas+'/8 que corresponde'} · minuto ${c.minutos}/8 · ${c.rondas} rondas · ${c.corregidos} nodos corregidos · ${c.debiles} débiles al cierre · IA: ${c.ia}`,
-    alertas:c=>[+c.debiles>=3&&'quedan '+c.debiles+' nodos débiles',+c.normas<8&&'faltan normas en el mapa',+c.falsas>0&&c.falsas+' artículos que no existen']},
+    alertas:c=>[+c.debiles>=3&&'quedan '+c.debiles+' nodos débiles',+c.normas<8&&'faltan normas en el mapa',+c.falsas>0&&c.falsas+' artículos que no existen',!c.huella&&'acta de la versión anterior: el código no protege el texto, solo los indicadores']},
   'PJCA-T2':{act:'Taller 2',sal:'PJCA-T2-interrogatorio-v1',cierra:'2027-02-01',min:10*60,
     campos:['tipo','ced','nom','fin','seg','salidas','pegados','preg','vagas','repetidas','vicios','pal','citas'],
     ind:c=>{const v=c.vicios?c.vicios.split(',').length:0; return `${v}/5 vicios · ${c.preg} preguntas (${c.vagas} vagas, ${c.repetidas} repetidas) · alegato ${c.pal} palabras · ${c.citas} artículos`;},
@@ -112,23 +112,27 @@ function lineasPDF(bytes){
   while((m=re.exec(s))) out.push(m[1].replace(/\\([()\\])/g,'$1'));
   return out;
 }
+const RE_PIE=/ - p[áa]gina \d+ de \d+$/;
 async function leerPDF(nombre,bytes){
   const L=lineasPDF(bytes);
   const i=L.findIndex(x=>/^Cadena verificable/.test(x));
   if(i<0&&!/ACTA DEL (TALLER|DESPACHO)/.test(L.join('\n'))){ const t=await textoPDF(bytes); if(!/ACTA DEL (TALLER|DESPACHO)/.test(t)) return leerDocumento(nombre,bytes,t); }
   if(i<0) return {luz:'rojo',act:'?',nom:nombre,ced:'',fecha:'',ind:'',motivos:['no es un acta del aula o el PDF fue rehecho'],archivo:nombre};
-  const partes=[]; for(let j=i+1;j<L.length&&!/ - pagina \d+ de \d+$/.test(L[j]);j++) partes.push(L[j]);
+  const partes=[]; for(let j=i+1;j<L.length&&!RE_PIE.test(L[j]);j++) partes.push(L[j]);
   const cad=partes.join(' ').trim().replace(/\s+/g,' ');
-  const cod=((L.join('\n').match(/codigo ([0-9A-F]{16})/)||[])[1])||((L.join('\n').match(/verificacion:\s*([0-9A-F]{16})/i)||[])[1])||'';
+  const cod=((L.join('\n').match(/codigo ([0-9A-F]{16})/)||[])[1])||((L.join('\n').match(/verificaci[óo]n:\s*([0-9A-F]{16})/i)||[])[1])||'';
   const tipo=cad.split('|')[0], T=TIPOS[tipo];
   if(!T) return {luz:'rojo',act:tipo||'?',nom:nombre,ced:'',fecha:'',ind:'',motivos:['tipo de acta desconocido'],archivo:nombre};
   const h=(await sha256(cad+'|'+T.sal)).slice(0,16).toUpperCase();
   const v=cad.split('|'), c={}; T.campos.forEach((k,n)=>c[k]=v[n]);
   const motivos=[]; let luz='verde';
   if(!cod||h!==cod){ luz='rojo'; motivos.push('el código no coincide: acta alterada'); }
+  if(c.huella&&luz!=='rojo'){ /* el texto del acta, sin la línea del código ni los pies de página */
+    const texto=L.slice(0,i).filter(x=>!RE_PIE.test(x)&&!/^Código de verificación: /.test(x)).join('').replace(/\s+/g,'');
+    if((await sha256(texto)).slice(0,16).toUpperCase()!==c.huella){ luz='rojo'; motivos.push('el texto del acta fue cambiado después de cerrarla'); } }
   const ext=evaluar(T.act,c.ced,c.fin,+c.seg,T.min,T.cierra,+c.salidas,+c.pegados,T.alertas(c));
   if(luz!=='rojo'&&ext.length) luz='ambar'; motivos.push(...ext);
-  return {luz,act:T.act,nom:c.nom,ced:c.ced,fecha:c.fin,ind:T.ind(c)+` · ${mmss(+c.seg)} · salidas ${c.salidas} · pegar ${c.pegados}`,nota:T.nota?T.nota(c):'',motivos,archivo:nombre,firma:tipo+'|'+v.slice(4).join('|'),cod,d:detalleActa(tipo,c,L)};
+  return {luz,act:T.act,nom:c.nom,ced:c.ced,fecha:c.fin,ind:T.ind(c)+` · ${mmss(+c.seg)} · salidas ${c.salidas} · pegar ${c.pegados}`,nota:T.nota?T.nota(c):'',motivos,archivo:nombre,firma:tipo+'|'+v.slice(4,c.huella?-1:undefined).join('|'),cod,d:detalleActa(tipo,c,L)};
 }
 function evaluar(act,ced,fin,seg,min,cierra,salidas,pegados,extra){
   const m=[];
