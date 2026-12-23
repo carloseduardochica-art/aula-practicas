@@ -227,16 +227,17 @@ function vAlegato(){
 async function sha256(t){ const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(t)); return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join(''); }
 function indicadores(){ const v=vicios(); const pal=v.reduce((a,k)=>a+palabras(E.alegato[k]),0)+palabras(E.pretension); const citas=(Object.values(E.alegato).join(' ')+' '+E.pretension).match(/art(?:[íi]culo|\.)?\s*\d+/gi)||[]; return {v,pal,citas:citas.length,preg:E.dialogo.length,precision:E.dialogo.length?Math.round(100*(E.dialogo.length-E.vagas)/E.dialogo.length):0}; }
 function cadena(ind){ return ['PJCA-T2',E.ced,E.nom,new Date(E.fin).toISOString(),E.seg,E.salidas,E.pegados,ind.preg,E.vagas,E.repetidas,ind.v.join(','),ind.pal,ind.citas].join('|'); }
-function q4(x){ return Math.round(Math.max(0,x)*4)/4; }
+/* Las notas cierran en enteros o medios puntos, nunca en cuartos. */
+function medio(x){ return Math.round(Math.max(0,x)*2)/2; }
 function sugerida(ind){
   const nv=ind.v.length;
   /* Cuenta vicios cuyo argumento cita al menos una norma identificada y existente. */
   const validas=ind.v.filter(k=>PJCA_NORMAS.citas(E.alegato[k],PJCA_NORMAS.TEMAS.T2).some(c=>c.estado==='corresponde'||c.estado==='mirar')).length;
-  const c=[ ['Estrategia del interrogatorio',3,q4(3*ind.precision/100-0.25*E.repetidas)],
-            ['Vicios descubiertos',3,q4(3*nv/5)],
-            ['Alegato con norma',3,nv?q4(3*Math.min(1,validas/nv)):0],
+  const c=[ ['Estrategia del interrogatorio',3,medio(3*ind.precision/100-0.25*E.repetidas)],
+            ['Vicios descubiertos',3,medio(3*nv/5)],
+            ['Alegato con norma',3,nv?medio(3*Math.min(1,validas/nv)):0],
             ['Pretensión y vía',1,palabras(E.pretension)>=40?1:0] ];
-  return {c,total:q4(c.reduce((a,x)=>a+x[2],0))};
+  return {c,total:medio(c.reduce((a,x)=>a+x[2],0))};
 }
 async function vActa(){
   if(!E.fin){ acumular(); E.fin=Date.now(); guardar(); }

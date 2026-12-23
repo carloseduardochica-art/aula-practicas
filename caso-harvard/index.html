@@ -333,15 +333,16 @@ function fichaSustentacion(ind){
   q.push(`Al juez le respondiste con ${ind.audPal[corta]} palabras: «${AUDIENCIA[E.rol][corta]}». Amplía la respuesta con la norma exacta.`);
   return q;
 }
-function q4(x){ return Math.round(Math.max(0,x)*4)/4; }
+/* Las notas cierran en enteros o medios puntos, nunca en cuartos. */
+function medio(x){ return Math.round(Math.max(0,x)*2)/2; }
 function sugerida(ind){
   const r=E.recep.intentos||1;
   const validas=PJCA_NORMAS.citas(Object.values(E.red).join(' . '),PJCA_NORMAS.TEMAS.HV).filter(c=>c.estado==='corresponde'||c.estado==='mirar').length;
   const c=[ ['Garantia y via',2,r<=1?2:(r===2?1:0.5)],
-            ['Argumentacion normativa',3,q4(1.5*ind.biblioPrimera/BIBLIO.length+Math.min(1.5,0.25*validas))],
-            ['Prueba y pretension',2,q4(ind.archivoAciertos/3+Math.min(1,ind.palabrasEscrito/400))],
+            ['Argumentacion normativa',3,medio(1.5*ind.biblioPrimera/BIBLIO.length+Math.min(1.5,0.25*validas))],
+            ['Prueba y pretension',2,medio(ind.archivoAciertos/3+Math.min(1,ind.palabrasEscrito/400))],
             ['Declaracion de IA e integridad',1,(E.ia.uso&&!E.pegados)?1:0.5] ];
-  return {c,total:q4(c.reduce((a,x)=>a+x[2],0))};
+  return {c,total:medio(c.reduce((a,x)=>a+x[2],0))};
 }
 async function sha256(t){ const b=await crypto.subtle.digest('SHA-256', new TextEncoder().encode(t)); return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join(''); }
 function cadena(ind){
