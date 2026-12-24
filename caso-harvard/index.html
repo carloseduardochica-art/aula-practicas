@@ -37,6 +37,8 @@ button.sec{background:#7a7a7a}button:disabled{opacity:.45;cursor:not-allowed}
 .oculto{display:none}
 .estado{position:sticky;top:0;background:#fff;border-bottom:1px solid var(--linea);padding:6px 20px;font-size:14px;color:#555;z-index:5}
 blockquote{margin:8px 0;padding:6px 12px;border-left:4px solid #999;background:#f7f7f7}
+#toast{position:fixed;left:50%;bottom:76px;transform:translateX(-50%);max-width:min(560px,92vw);background:#1b1b1b;color:#fff;border:3px solid #f2c230;padding:12px 18px;font-weight:700;z-index:50}
+#toast[hidden]{display:none}
 </style>
 </head>
 <body>
@@ -54,6 +56,7 @@ blockquote{margin:8px 0;padding:6px 12px;border-left:4px solid #999;background:#
 <input type="hidden" id="id-nom"><input type="hidden" id="id-ced">
 
 <script src="../recursos/normas.js"></script>
+<script src="../recursos/acta-visual.js"></script>
 <script>
 'use strict';
 /* =====================================================================
@@ -148,11 +151,21 @@ function nuevo(nom, ced){
     red:{}, ia:{uso:'', detalle:''},
     aud:{resp:['','',''], seg:[0,0,0]}};
 }
-function guardar(){ if(E) localStorage.setItem('despacho-'+E.ced, JSON.stringify(E)); }
+/* El borrador guardado lleva un sello: si alguien lo edita por fuera, el acta lo dice. */
+const sello=t=>{ let h=5381; t=SAL+t; for(let i=0;i<t.length;i++) h=((h*33)^t.charCodeAt(i))>>>0; return h.toString(36); };
+function guardar(){ if(E){ const d=JSON.stringify(E); localStorage.setItem('despacho-'+E.ced,JSON.stringify({d,s:sello(d)})); } }
+function abrir(ced){
+  const g=localStorage.getItem('despacho-'+ced); if(!g) return null;
+  let o; try{ o=JSON.parse(g); }catch(e){ return null; }
+  // borrador anterior al sello (24/12/2026): se acepta; uno posterior sin sello fue editado
+  if(!o.d){ if(o.inicio>Date.UTC(2026,11,25,5)) o.alterado=true; return o; }
+  const e=JSON.parse(o.d); if(sello(o.d)!==o.s) e.alterado=true; return e;
+}
+function avisar(t){ let a=document.getElementById('toast'); if(!a){ a=document.createElement('div'); a.id='toast'; a.setAttribute('role','status'); document.body.appendChild(a); } a.textContent=t; a.hidden=false; clearTimeout(avisar.t); avisar.t=setTimeout(()=>{a.hidden=true;},9000); }
 function acumular(){ if(!E||E.sala>4) return; const now=Date.now(); E.t[E.sala]+=Math.round((now-E.entrada)/1000); E.entrada=now; }
 setInterval(()=>{acumular();guardar();pintarEstado();},5000);
-document.addEventListener('visibilitychange',()=>{ if(E && document.hidden && E.sala<5){E.salidas++;guardar();pintarEstado();} });
-document.addEventListener('paste',e=>{ if(E){ e.preventDefault(); E.pegados++; guardar(); alert('En el despacho se escribe, no se pega. El intento quedó registrado en el acta.'); } });
+document.addEventListener('visibilitychange',()=>{ if(!E||E.sala>4) return; if(document.hidden){E.salidas++;guardar();pintarEstado();} else avisar(`Saliste de la página (${E.salidas}). Queda anotado en el acta.`); });
+['paste','drop'].forEach(ev=>document.addEventListener(ev,e=>{ if(E&&E.sala<5){ e.preventDefault(); E.pegados++; guardar(); avisar('En el despacho se escribe, no se pega ni se arrastra texto. El intento quedó registrado en el acta.'); } }));
 
 /* ---------------- utilidades ---------------- */
 const $ = s=>document.querySelector(s);
@@ -186,14 +199,13 @@ function vInicio(){
   <p id="msg" class="mal"></p>
   <button id="entrar">Entrar al despacho</button></div>`;
   $('#entrar').onclick=()=>{
-    const nom=$('#nom').value.trim().replace(/\s+/g,' '), ced=$('#ced').value.trim();
+    const nom=$('#nom').value.normalize('NFC').trim().replace(/\s+/g,' '), ced=$('#ced').value.trim();
     if(palabras(nom)<2){ $('#msg').textContent='Escribe nombres y apellidos.'; return; }
     if(!cedulaValida(ced)){ $('#msg').textContent='La cédula no es válida.'; return; }
-    const prev=localStorage.getItem('despacho-'+ced);
-    E = prev? JSON.parse(prev) : nuevo(nom,ced);
+    E = abrir(ced)||nuevo(nom,ced);
     E.entrada=Date.now();
     $('#id-nom').value=E.nom; $('#id-ced').value=E.ced;
-    if(window.marcaAgua) try{ window.marcaAgua(); }catch(e){}
+    if(window.marcaAgua) window.marcaAgua(E.nom.replace(/[<>&]/g,'')+' · '+E.ced);
     guardar(); render();
   };
 }
@@ -338,22 +350,21 @@ function medio(x){ return Math.round(Math.max(0,x)*2)/2; }
 function sugerida(ind){
   const r=E.recep.intentos||1;
   const validas=PJCA_NORMAS.citas(Object.values(E.red).join(' . '),PJCA_NORMAS.TEMAS.HV).filter(c=>c.estado==='corresponde'||c.estado==='mirar').length;
-  const c=[ ['Garantia y via',2,r<=1?2:(r===2?1:0.5)],
-            ['Argumentacion normativa',3,medio(1.5*ind.biblioPrimera/BIBLIO.length+Math.min(1.5,0.25*validas))],
-            ['Prueba y pretension',2,medio(ind.archivoAciertos/3+Math.min(1,ind.palabrasEscrito/400))],
-            ['Declaracion de IA e integridad',1,(E.ia.uso&&!E.pegados)?1:0.5] ];
+  const c=[ ['Garantía y vía',2,r<=1?2:(r===2?1:0.5)],
+            ['Argumentación normativa',3,medio(1.5*ind.biblioPrimera/BIBLIO.length+Math.min(1.5,0.25*validas))],
+            ['Prueba y pretensión',2,medio(ind.archivoAciertos/3+Math.min(1,ind.palabrasEscrito/400))],
+            ['Declaración de IA e integridad',1,(E.ia.uso&&!E.pegados)?1:0.5] ];
   return {c,total:medio(c.reduce((a,x)=>a+x[2],0))};
 }
 async function sha256(t){ const b=await crypto.subtle.digest('SHA-256', new TextEncoder().encode(t)); return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join(''); }
 function cadena(ind){
-  return ['PJCA-HV',E.ced,E.nom,E.rol,new Date(E.fin).toISOString(),ind.tiempoTotal,E.salidas,E.pegados,E.recep.intentos,ind.archivoAciertos,ind.biblioPrimera,ind.palabrasEscrito,ind.citas,ind.audPal.join('/'),E.ia.uso].join('|');
+  return ['PJCA-HV',E.ced,E.nom,E.rol,new Date(E.fin).toISOString(),ind.tiempoTotal,E.salidas,E.pegados,E.recep.intentos,ind.archivoAciertos,ind.biblioPrimera,ind.palabrasEscrito,ind.citas,ind.audPal.join('/'),E.ia.uso,ind.huella].join('|');
 }
 
 async function vActa(){
   if(!E.fin){ acumular(); E.fin=Date.now(); guardar(); }
-  const ind=indicadores(); const cad=cadena(ind); const h=(await sha256(cad+'|'+SAL)).slice(0,16).toUpperCase();
-  const ficha=fichaSustentacion(ind);
-  const sg=sugerida(ind);
+  const ind=indicadores(), ficha=fichaSustentacion(ind), sg=sugerida(ind), acta=await armarActa(ind,sg,ficha); ind.huella=await acta.huella();
+  const cad=cadena(ind), h=(await sha256(cad+'|'+SAL)).slice(0,16).toUpperCase(); acta.cerrar(cad,h);
   $('#vista').innerHTML = `<div class="tarjeta"><h2>Acta del despacho</h2>
   <p>Terminaste las cinco salas. Descarga el acta en PDF, súbela a la tarea <b>«EF | Entrega de la resolución del caso»</b> y tráela a la exposición oral.</p>
   <div class="norma">Código de verificación: <b>${h}</b></div>
@@ -365,81 +376,34 @@ async function vActa(){
   <ul>${sg.c.map(x=>`<li>${x[0]}: ${x[2]} de ${x[1]}</li>`).join('')}</ul>
   <h3>Tu ficha para la sustentación</h3><ol>${ficha.map(f=>`<li>${esc(f)}</li>`).join('')}</ol>
   <button id="pdf">Descargar acta en PDF</button></div>`;
-  $('#pdf').onclick=()=>descargarPDF(ind,cad,h,ficha);
+  $('#pdf').onclick=()=>acta.descargar(`Acta_despacho_${E.ced}.pdf`,'Acta del despacho - '+E.nom);
 }
 
-/* -------- PDF mínimo sin librerías (Helvetica, WinAnsi) -------- */
-function latin(s){
-  return String(s).replace(/[“”]/g,'"').replace(/[‘’]/g,"'").replace(/[–—]/g,'-').replace(/⏱/g,'').replace(/…/g,'...')
-    .split('').map(c=>c.charCodeAt(0)<256?c:'?').join('');
-}
-function envolver(t, max){
-  const out=[]; String(t).split('\n').forEach(par=>{ let l=''; par.split(/\s+/).forEach(w=>{ if((l+' '+w).trim().length>max){ if(l) out.push(l); l=w; } else l=(l+' '+w).trim(); }); out.push(l); }); return out;
-}
-function descargarPDF(ind,cad,h,ficha){
-  const L=[]; // [texto, tamaño, negrita]
-  const T=(t,s=10,b=false,max=100)=>envolver(latin(t),max).forEach(x=>L.push([x,s,b]));
-  const B=()=>L.push(['',6,false]);
-  T('ACTA DEL DESPACHO JURIDICO · CASO HARVARD INTEGRADOR',14,true,70);
-  T('«La receta, la sentencia y el sumario» · Practicas Juridicas en Materia Constitucional y Administrativa · UCACUE',10,false);
-  B();
-  T(`Estudiante: ${E.nom}   Cedula: ${E.ced}`,11,true);
-  T(`Rol: ${ROL[E.rol].titulo}`,11);
-  T(`Inicio: ${new Date(E.inicio).toLocaleString('es-EC')}   Fin: ${new Date(E.fin).toLocaleString('es-EC')}`);
-  T(`Codigo de verificacion: ${h}`,12,true);
-  B();
-  T('INDICADORES',12,true);
-  T(`Tiempo total: ${mmss(ind.tiempoTotal)} (recepcion ${mmss(E.t[0])}; archivo ${mmss(E.t[1])}; biblioteca ${mmss(E.t[2])}; redaccion ${mmss(E.t[3])}; audiencia ${mmss(E.t[4])})`);
-  T(`Salidas de la pagina: ${E.salidas}. Intentos de pegar texto: ${E.pegados}. Intentos en recepcion: ${E.recep.intentos}.`);
-  T(`Archivo: ${ind.archivoAciertos} de 3 anexos clave. Biblioteca: ${ind.biblioPrimera} de ${BIBLIO.length} al primer intento. Escrito: ${ind.palabrasEscrito} palabras y ${ind.citas} citas de articulos. Uso de IA declarado: ${E.ia.uso==='si'?'si':'no'}.`);
-  B();
-  { const sg=sugerida(ind); T(`Precalificacion del agente (referencial): ${sg.total}/8 · `+sg.c.map(x=>`${x[0]} ${x[2]}/${x[1]}`).join(' · ')+'. La nota definitiva la pone el docente.',10,true); B(); }
-  T('ARCHIVO · anexos elegidos',12,true);
-  E.archivo.sel.forEach(id=>{ const a=ANEXOS.find(x=>x.id===id); T(`${id} · ${a.t}`,10,true); T(E.archivo.razones[id]); });
-  B();
-  T('BIBLIOTECA · razones del estudiante',12,true);
-  BIBLIO.forEach((q,i)=>{ T(`${i+1}. ${q.o[q.c]} (intentos: ${E.biblio.intentos[i]||1})`,10,true); T(E.biblio.razones[i]||''); });
-  B();
-  T('ESCRITO',12,true);
-  REDACCION[E.rol].forEach(c=>{ T(c.t,11,true); T(E.red[c.k]||''); B(); });
-  T('Declaracion de uso de IA',11,true); T(E.ia.uso==='si'?E.ia.detalle:'El estudiante declara que no uso IA en este escrito.');
-  B();
-  T('AUDIENCIA',12,true);
-  AUDIENCIA[E.rol].forEach((q,i)=>{ T(`Juez: ${q}`,10,true); T(`(${E.aud.seg[i]} s) ${E.aud.resp[i]||'[sin respuesta]'}`); });
-  B();
-  T('FICHA DE SUSTENTACION ORAL · 12/02/2027',12,true);
-  ficha.forEach((f,i)=>T(`${i+1}. ${f}`));
-  B();
-  T('Cadena verificable (la Mesa del docente recalcula el codigo con ella):',9,true);
-  T(cad,8,false,120);
-
-  // paginar
-  const pages=[]; let y=800, cur=[];
-  L.forEach(([t,s,b])=>{ const lh=s+4; if(y-lh<50){ pages.push(cur); cur=[]; y=800; } cur.push([t,s,b,y]); y-=lh; });
-  pages.push(cur);
-  const objs=[]; const add=o=>{ objs.push(o); return objs.length; };
-  const fR=add('<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>');
-  const fB=add('<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding >>');
-  const pagesId=objs.length+1; objs.push(null);
-  const kids=[];
-  pages.forEach((p,pi)=>{
-    let s='BT\n';
-    p.forEach(([t,sz,b,yy])=>{ const e=t.replace(/\\/g,'\\\\').replace(/\(/g,'\\(').replace(/\)/g,'\\)'); s+=`/${b?'F2':'F1'} ${sz} Tf 1 0 0 1 50 ${yy} Tm (${e}) Tj\n`; });
-    s+=`/F1 8 Tf 1 0 0 1 50 30 Tm (${latin(E.nom)} - ${E.ced} - codigo ${h} - pagina ${pi+1} de ${pages.length}) Tj\nET`;
-    const c=add(`<< /Length ${s.length} >>\nstream\n${s}\nendstream`);
-    kids.push(add(`<< /Type /Page /Parent ${pagesId} 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 ${fR} 0 R /F2 ${fB} 0 R >> >> /Contents ${c} 0 R >>`));
-  });
-  objs[pagesId-1]=`<< /Type /Pages /Kids [${kids.map(k=>k+' 0 R').join(' ')}] /Count ${kids.length} >>`;
-  const cat=add(`<< /Type /Catalog /Pages ${pagesId} 0 R >>`);
-  const info=add(`<< /Title (Acta del despacho - ${latin(E.nom)}) /Subject (${h}) /Producer (aula-practicas) >>`);
-  let pdf='%PDF-1.4\n'; const off=[];
-  objs.forEach((o,i)=>{ off.push(pdf.length); pdf+=`${i+1} 0 obj\n${o}\nendobj\n`; });
-  const x=pdf.length;
-  pdf+=`xref\n0 ${objs.length+1}\n0000000000 65535 f \n`+off.map(o=>String(o).padStart(10,'0')+' 00000 n \n').join('');
-  pdf+=`trailer\n<< /Size ${objs.length+1} /Root ${cat} 0 R /Info ${info} 0 R >>\nstartxref\n${x}\n%%EOF`;
-  const bytes=new Uint8Array(pdf.length); for(let i=0;i<pdf.length;i++) bytes[i]=pdf.charCodeAt(i)&255;
-  const a=document.createElement('a'); a.href=URL.createObjectURL(new Blob([bytes],{type:'application/pdf'}));
-  a.download=`Acta_despacho_${E.ced}.pdf`; document.body.appendChild(a); a.click(); a.remove();
+async function armarActa(ind,sg,ficha){
+  const A=await ActaVisual({pie:`${E.nom} - ${E.ced}`,corto:'ACTA DEL DESPACHO · CASO HARVARD'});
+  const hora=t=>new Date(t).toLocaleString('es-EC',{timeZone:'America/Guayaquil',dateStyle:'short',timeStyle:'short'});
+  A.portada({membrete:['Carrera de Derecho · Prácticas Jurídicas en Materia','Constitucional y Administrativa · Evaluación final','Docente: Abg. Carlos Eduardo Chica Villacís, Mgs.'],
+    titulo:'ACTA DEL DESPACHO JURÍDICO · CASO HARVARD',subtitulo:'«La receta, la sentencia y el sumario» · '+ROL[E.rol].titulo,nota:String(sg.total),sobre:8,
+    datos:[['ESTUDIANTE',E.nom],['CÉDULA',E.ced],['INICIO',hora(E.inicio)],['CIERRE',hora(E.fin)],['TRABAJO',mmss(ind.tiempoTotal)]]});
+  A.rubrica(sg.c);
+  A.titulo('INDICADORES');
+  if(E.alterado) A.parrafo('AVISO DE INTEGRIDAD: el borrador guardado fue modificado por fuera de la actividad.',10,{b:1});
+  A.parrafo(`Nota previa del agente (referencial): ${sg.total}/8. Se calcula con reglas. La definitiva la pone el docente con el acta y la exposición.`);
+  A.parrafo(`Tiempo por sala: recepción ${mmss(E.t[0])}; archivo ${mmss(E.t[1])}; biblioteca ${mmss(E.t[2])}; redacción ${mmss(E.t[3])}; audiencia ${mmss(E.t[4])}.`);
+  A.parrafo(`Salidas de la página: ${E.salidas}. Intentos de pegar: ${E.pegados}. Intentos en recepción: ${E.recep.intentos}.`);
+  A.parrafo(`Archivo: ${ind.archivoAciertos} de 3 anexos clave. Biblioteca: ${ind.biblioPrimera} de ${BIBLIO.length} al primer intento. Escrito: ${ind.palabrasEscrito} palabras y ${ind.citas} citas de artículos. Uso de IA declarado: ${E.ia.uso==='si'?'sí':'no'}.`);
+  A.nueva(); A.titulo('ARCHIVO · anexos elegidos');
+  E.archivo.sel.forEach(id=>{ const a=ANEXOS.find(x=>x.id===id); A.sub(`${id} · ${a.t}`); A.parrafo(E.archivo.razones[id]||''); });
+  A.titulo('BIBLIOTECA · razones del estudiante');
+  BIBLIO.forEach((q,i)=>{ A.sub(`${i+1}. ${q.o[q.c]} (intentos: ${E.biblio.intentos[i]||1})`); A.parrafo(E.biblio.razones[i]||''); });
+  A.titulo('ESCRITO');
+  REDACCION[E.rol].forEach(c=>{ A.sub(c.t); A.parrafo(E.red[c.k]||''); });
+  A.sub('Declaración de uso de IA'); A.parrafo(E.ia.uso==='si'?E.ia.detalle:'El estudiante declara que no usó IA en este escrito.');
+  A.titulo('AUDIENCIA');
+  AUDIENCIA[E.rol].forEach((q,i)=>{ A.sub(`Juez: ${q}`); A.parrafo(`(${E.aud.seg[i]} s) ${E.aud.resp[i]||'[sin respuesta]'}`); });
+  A.titulo('FICHA DE SUSTENTACIÓN ORAL · 12/02/2027');
+  ficha.forEach((f,i)=>A.parrafo(`${i+1}. ${f}`));
+  A.reservar(48); return A;
 }
 
 /* ---------------- verificación (Mesa del docente) ---------------- */

@@ -3,14 +3,14 @@
    El texto va sin comprimir para que la Mesa del docente lo pueda leer.
    Uso:
      const A = await ActaVisual({pie:'Nombre - cédula'});
-     A.portada({...}); A.organizador({...}); A.titulo('...'); A.parrafo('...');
+     A.portada({...}); A.rubrica([...]); A.organizador({...}); A.titulo('...'); A.parrafo('...');
      A.reservar(60);                      // deja sitio para la cadena
      const huella = await A.huella();     // resumen de todo el texto anterior
      A.cerrar(cadena, codigo);  A.descargar('archivo.pdf','título');
    ===================================================================== */
 (function(){
 const ANCHOS={"r":[278,278,355,556,556,889,667,191,333,333,389,584,278,333,278,278,556,556,556,556,556,556,556,556,556,556,278,278,584,584,584,556,1015,667,667,722,722,667,611,778,722,278,500,667,556,833,722,778,667,778,722,667,611,722,667,944,667,667,611,278,278,278,469,556,333,556,556,500,556,556,278,556,556,222,222,500,222,833,556,556,556,556,333,500,278,556,500,722,500,500,500,334,260,334,584,350,556,350,222,556,333,1000,556,556,333,1000,667,333,1000,350,611,350,350,222,222,333,333,350,556,1000,333,1000,500,333,944,350,500,667,278,333,556,556,556,556,260,556,333,737,370,556,584,333,737,333,400,584,333,333,333,556,537,278,333,333,365,556,834,834,834,611,667,667,667,667,667,667,1000,722,667,667,667,667,278,278,278,278,722,722,778,778,778,778,778,584,778,722,722,722,722,667,667,611,556,556,556,556,556,556,889,500,556,556,556,556,278,278,278,278,556,556,556,556,556,556,556,584,611,556,556,556,556,500,556,500],"b":[278,333,474,556,556,889,722,238,333,333,389,584,278,333,278,278,556,556,556,556,556,556,556,556,556,556,333,333,584,584,584,611,975,722,722,722,722,667,611,778,722,278,556,722,611,833,722,778,667,778,722,667,611,722,667,944,667,667,611,333,278,333,584,556,333,556,611,556,611,556,333,611,611,278,278,556,278,889,611,611,611,611,389,556,333,611,556,778,556,556,500,389,280,389,584,350,556,350,278,556,500,1000,556,556,333,1000,667,333,1000,350,611,350,350,278,278,500,500,350,556,1000,333,1000,556,333,944,350,500,667,278,333,556,556,556,556,280,556,333,737,370,556,584,333,737,333,400,584,333,333,333,611,556,278,333,333,365,556,834,834,834,611,722,722,722,722,722,722,1000,722,667,667,667,667,278,278,278,278,722,722,778,778,778,778,778,584,778,722,722,722,722,667,667,611,556,556,556,556,556,556,889,556,556,556,556,556,278,278,278,278,611,611,611,611,611,611,611,584,611,611,611,611,611,556,611,556]};
-const GUINDA='.545 .102 .169', TINTA='.1 .1 .12', GRIS='.42 .42 .45', CREMA='.985 .97 .945', AMAR='1 .82 .25', BLANCO='1 1 1', LINEA='.82 .78 .74';
+const TINTA='.1 .1 .12', GRIS='.42 .42 .45', CREMA='.985 .97 .945', AMAR='1 .82 .25', BLANCO='1 1 1', LINEA='.82 .78 .74';
 const BASE=document.currentScript.src.replace(/[^\/]*$/,'')+'institucional/';
 function latin(s){ return String(s).normalize('NFC').replace(/[“”«»]/g,'"').replace(/[‘’]/g,"'").replace(/[–—]/g,'-').replace(/…/g,'...').replace(/→/g,'->').replace(/[\u0000-\u001f\u007f-\u009f\u00a0\u202f]/g,' ').split('').map(c=>c.charCodeAt(0)<256?c:'?').join(''); }
 function ancho(t,s,b){ const w=b?ANCHOS.b:ANCHOS.r; let n=0; for(let i=0;i<t.length;i++) n+=w[t.charCodeAt(i)-32]||278; return n*s/1000; }
@@ -30,6 +30,7 @@ async function sha(t){ const b=await crypto.subtle.digest('SHA-256',new TextEnco
 
 window.ActaVisual=async function(cfg){
   const [logo,sello]=await Promise.all([jpg('logo-ucacue.jpg'),jpg('sello-aula.jpg')]);
+  const GUINDA=cfg.verde?'.114 .341 .322':'.545 .102 .169';   // guinda en el Bloque 1, verde en el Bloque 2
   const pags=[], textos=[]; let P=null, y=0, codigo='';
   const M=46;
   const op=s=>P.ops.push(s);
@@ -64,7 +65,7 @@ window.ActaVisual=async function(cfg){
       y-=12; const h=104, wn=138, wd=W-wn-10; caja(M,y-h,wd,h,CREMA,LINEA,.8);
       d.datos.forEach(([k,v],i)=>{ const yy=y-17-i*17; txt(k,M+12,yy,8,{b:1,c:GUINDA}); partir(v,wd-104,i?9:10.5,!i).slice(0,1).forEach(t=>txt(t,M+92,yy,i?9:10.5,{b:!i})); });
       const nx=M+wd+10; caja(nx,y-h,wn,h,BLANCO,GUINDA,2); caja(nx,y-20,wn,20,GUINDA); txt('NOTA PREVIA',nx+wn/2,y-14,10.5,{b:1,al:'c',c:BLANCO});
-      txt(d.nota,nx+wn/2,y-60,34,{b:1,al:'c',c:GUINDA}); txt('sobre 10 puntos',nx+wn/2,y-74,8.5,{al:'c'}); txt('Referencial. La nota definitiva',nx+wn/2,y-88,7.5,{al:'c',c:GRIS}); txt('la pone el docente.',nx+wn/2,y-97,7.5,{al:'c',c:GRIS});
+      txt(d.nota,nx+wn/2,y-60,34,{b:1,al:'c',c:GUINDA}); txt(`sobre ${d.sobre||10} puntos`,nx+wn/2,y-74,8.5,{al:'c'}); txt('Referencial. La nota definitiva',nx+wn/2,y-88,7.5,{al:'c',c:GRIS}); txt('la pone el docente.',nx+wn/2,y-97,7.5,{al:'c',c:GRIS});
       y-=h+22; caja(M,y-8,W,22,'.1 .1 .12'); P.codigo={x:M+12,y:y-1}; y-=26;
     },
     rubrica(c){

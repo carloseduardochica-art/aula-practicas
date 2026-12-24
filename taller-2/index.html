@@ -40,6 +40,8 @@ button.sec{background:#fff;color:var(--verde);border:1px solid var(--verde)}
 .ok{color:var(--verde);font-weight:700} .mal{color:var(--rojo);font-weight:700}
 @media (max-width:860px){.sala{grid-template-columns:minmax(0,1fr)}}
 .timbre{top:150px;width:150px;height:150px}@media(max-width:760px){.timbre{display:none}}
+#toast{position:fixed;left:50%;bottom:76px;transform:translateX(-50%);max-width:min(560px,92vw);background:#1b1b1b;color:#fff;border:3px solid #f2c230;padding:12px 18px;font-weight:700;z-index:50}
+#toast[hidden]{display:none}
 </style>
 </head>
 <body class="b2">
@@ -62,7 +64,7 @@ button.sec{background:#fff;color:var(--verde);border:1px solid var(--verde)}
   <div class="pasos" id="pasos"></div>
   <div id="vista"></div>
 </div>
-<script src="../recursos/acta-pdf.js"></script>
+<script src="../recursos/acta-visual.js"></script>
 <script src="../recursos/ia.js"></script>
 <script src="../recursos/normas.js"></script>
 <script>
@@ -79,29 +81,32 @@ const SAL='PJCA-T2-interrogatorio-v1';
 const TOPE=18;   // preguntas disponibles: obliga a preguntar con estrategia
 const PASOS=['Identificación','El expediente','El interrogatorio','Tu alegato','Acta'];
 const VICIOS={
-  V1:{t:'Prescripción de la acción disciplinaria',ayuda:'Compara cuándo supo la UATH y cuándo actuó.'},
-  V2:{t:'Notificación defectuosa del auto de inicio',ayuda:'¿Dónde y cuándo se notificó?'},
-  V3:{t:'Indefensión: prueba negada y documentos no trasladados',ayuda:'¿Qué pidió la sumariada y qué se le dio?'},
-  V4:{t:'Caducidad del sumario',ayuda:'Cuenta desde la notificación del inicio hasta la resolución.'},
+  V1:{t:'Prescripción de la acción disciplinaria',ayuda:'Compara cuándo conoció la falta la entidad y cuándo se impuso la sanción.'},
+  V2:{t:'Notificación defectuosa de los indicios',ayuda:'¿Por qué medio, cuántas veces y a qué dirección se notificó?'},
+  V3:{t:'Indefensión: prueba negada, documentos ocultos y sin audiencia',ayuda:'¿Qué pidió la sumariada, qué se le entregó y dónde se la escuchó?'},
+  V4:{t:'Caducidad de la potestad sancionadora',ayuda:'¿Cuánto tardó la UATH en comunicar los indicios desde que conoció la falta?'},
   V5:{t:'Falta de motivación de la resolución',ayuda:'¿La resolución analiza lo que alegó la sumariada?'}
 };
 /* Intenciones: [patrón, respuesta, hecho que revela] */
 const INT=[
- [/qui[eé]n es usted|su nombre|su cargo|qu[eé] funci[oó]n/, 'Soy Rosa Peralta, analista de la Unidad de Administración del Talento Humano del hospital. Sustancié el sumario de la tecnóloga Guamán.', null],
+ [/qui[eé]n es usted|su nombre|su cargo|qu[eé] funci[oó]n/, 'Soy Rosa Peralta, analista de la Unidad de Administración del Talento Humano del hospital. Hice las actuaciones previas y el dictamen en el caso de la tecnóloga Guamán. La sanción la impuso el Ministerio del Trabajo.', null],
  [/qu[eé] (hizo|se le imputa|se le acusa)|cu[aá]l (fue|es) la falta|hecho imputado|de qu[eé] se le acusa/, 'Se le imputa haber entregado un medicamento que no está en el cuadro básico a una paciente de consulta externa, el 3 de marzo de 2026. Ella dice que había una orden médica, pero eso no me corresponde a mí valorarlo.', 'h0'],
  [/(cu[aá]ndo|fecha).*(denuncia|conocimiento|supo|conoci[oó]|lleg[oó])|(denuncia|conocimiento).*(cu[aá]ndo|fecha)/, 'La denuncia del jefe de servicio llegó a la UATH el 10 de marzo de 2026. Está con sello de recepción.', 'd1'],
  [/denuncia/, 'Hubo una denuncia escrita del jefe de servicio, sí. Si quiere la fecha, pregúntemela.', null],
- [/(cu[aá]ndo|fecha).*(informe)|informe.*(cu[aá]ndo|fecha|firm)/, 'El informe técnico motivado lo firmé el 28 de abril de 2026. Teníamos mucho trabajo.', 'd2'],
- [/informe/, 'Hice el informe técnico motivado que recomendaba abrir el sumario.', null],
- [/(cu[aá]ndo|fecha).*(auto|inicio|abri)|auto de inicio.*(cu[aá]ndo|fecha)/, 'El auto de inicio lo firmó la autoridad nominadora el 5 de mayo de 2026.', 'd3'],
- [/(c[oó]mo|d[oó]nde|a qu[eé]|por qu[eé] medio|cu[aá]ndo).*(notific|cit[oó]|citaci)|notific.*(c[oó]mo|d[oó]nde|correo|direcci|cu[aá]ndo|fecha)/, 'Se le notificó el 12 de mayo de 2026 al correo institucional que constaba en su ficha… Bueno, ahora que lo pregunta, ese correo se dio de baja en enero, cuando cambió el sistema. Ella se enteró por un compañero, ya tarde.', 'V2'],
+ [/(cu[aá]ndo|fecha).*(informe)|informe.*(cu[aá]ndo|fecha|firm)/, 'El informe con los indicios lo firmé el 28 de abril de 2026. Teníamos mucho trabajo.', null],
+ [/informe/, 'Hice el informe con los indicios y, más tarde, el dictamen. ¿Qué fecha o qué documento necesita?', null],
+ [/(cu[aá]ndo|fecha).*dictam|dictam.*(cu[aá]ndo|fecha|firm)/, 'Firmé el dictamen el 9 de junio de 2026 y el hospital remitió el expediente al Ministerio del Trabajo.', null],
+ [/dictam/, 'El dictamen es mío: recomendé la destitución. No decide nada; decide el Ministerio del Trabajo.', null],
+ [/(cu[aá]ndo|fecha).*(auto|inicio|abri|llamamiento)|auto de (inicio|llamamiento).*(cu[aá]ndo|fecha)|qui[eé]n.*(auto|llamamiento)/, 'El auto de llamamiento a sumario lo dictó el Experto de Sumarios del Ministerio del Trabajo el 28 de julio de 2026.', 'd3'],
+ [/(c[oó]mo|d[oó]nde|a qu[eé]|por qu[eé] medio|cu[aá]ndo).*(notific|cit[oó]|citaci)|notific.*(c[oó]mo|d[oó]nde|correo|direcci|cu[aá]ndo|fecha)/, 'Los indicios se le notificaron el 12 de mayo de 2026, una sola vez, al correo institucional que constaba en su ficha… Bueno, ahora que lo pregunta, ese correo se dio de baja en enero, cuando cambió el sistema. No se le buscó en persona ni se dejaron boletas. Ella se enteró por un compañero, ya tarde.', 'V2'],
  [/notific/, 'Sí, se le notificó. ¿Qué quiere saber exactamente: cuándo o cómo?', null],
- [/(pidi[oó]|solicit[oó]|anunci[oó]).*(prueba|testig|declar|m[eé]dico)|(prueba|testig|m[eé]dico).*(neg|rechaz|admiti|practic)/, 'Pidió que declarara el médico que firmó la receta. La autoridad lo consideró impertinente y no se practicó.', 'p1'],
- [/(copia|traslado|acceso|entreg).*(expediente|informe|documento|denuncia)|(expediente|informe|documento).*(copia|traslado|acceso|entreg)/, 'El informe del jefe de servicio no se le entregó: lo manejamos como reservado. Ella tuvo el auto y nada más.', 'p2'],
+ [/(pidi[oó]|solicit[oó]|anunci[oó]).*(prueba|testig|declar|m[eé]dico)|(prueba|testig|m[eé]dico).*(neg|rechaz|admiti|practic)/, 'Pidió que declarara el médico que firmó la receta. En mi dictamen puse que era impertinente y nunca se practicó.', 'p1'],
+ [/(copia|traslado|acceso|entreg).*(expediente|informe|documento|denuncia)|(expediente|informe|documento).*(copia|traslado|acceso|entreg)/, 'El informe del jefe de servicio no se le entregó: lo manejamos como reservado. Ella tuvo el correo con los indicios y nada más.', 'p2'],
  [/prueba|descargo|testig|defensa/, 'Presentó un escrito de descargos. Sobre la prueba, sea más concreto, abogado.', null],
- [/audiencia/, 'No hubo audiencia oral. Se resolvió con lo que había en el expediente.', 'p3'],
- [/(cu[aá]ndo|fecha).*(resoluci|destitu|sanci|resolvi)|(resoluci|destituci).*(cu[aá]ndo|fecha|firm)/, 'La resolución de destitución se firmó y se notificó el 25 de agosto de 2026.', 'd5'],
+ [/audiencia/, 'No hubo audiencia, ni por videoconferencia. El Ministerio resolvió con lo que había en el expediente.', 'p3'],
+ [/(cu[aá]ndo|fecha).*(resoluci|destitu|sanci|resolvi)|(resoluci|destituci).*(cu[aá]ndo|fecha|firm)/, 'La resolución de destitución la firmó el Experto de Sumarios del Ministerio del Trabajo y se notificó el 25 de agosto de 2026.', 'd5'],
  [/(motiv|fundament|analiz|consider|raz[oó]n).*(resoluci|receta|orden|descargo|alegat)|(resoluci).*(motiv|analiz|receta|orden)/, 'La resolución sigue el formato institucional. Cita la LOSEP y el reglamento… No recuerdo que diga algo de la receta ni de los descargos.', 'V5'],
+ [/qui[eé]n.*(resolvi|resoluci|destitu|sancion|firm)/, 'Resolvió el Experto de Sumarios del Ministerio del Trabajo. El hospital solo envió el expediente con mi dictamen.', null],
  [/resoluci|destitu|sanci/, 'Se le destituyó. Si necesita la fecha o el contenido, pregúnteme eso.', null],
  [/plazo|caduc|prescri|t[eé]rmino|noventa|90|venci/, 'Eso de plazos pregúnteselo a Jurídico, abogado. Yo le doy fechas, no opiniones.', null],
  [/orden m[eé]dica|receta|m[eé]dico/, 'Sí, en el expediente hay una receta firmada por el médico tratante. Nadie la analizó.', 'p4'],
@@ -122,19 +127,30 @@ function cedulaValida(c){
   return ((10-(s%10))%10)===+c[9];
 }
 function nuevo(nom,ced){ return {v:1,nom,ced,paso:1,inicio:Date.now(),fin:null,seg:0,entrada:Date.now(),salidas:0,pegados:0,dialogo:[],hechos:{},vagas:0,repetidas:0,alegato:{},pretension:''}; }
-function guardar(){ if(E) localStorage.setItem('taller2-'+E.ced,JSON.stringify(E)); }
+/* El borrador guardado lleva un sello: si alguien lo edita por fuera, el acta lo dice. */
+const sello=t=>{ let h=5381; t=SAL+t; for(let i=0;i<t.length;i++) h=((h*33)^t.charCodeAt(i))>>>0; return h.toString(36); };
+function guardar(){ if(E){ const d=JSON.stringify(E); localStorage.setItem('taller2-'+E.ced,JSON.stringify({d,s:sello(d)})); } }
+function abrir(ced){
+  const g=localStorage.getItem('taller2-'+ced); if(!g) return null;
+  let o; try{ o=JSON.parse(g); }catch(e){ return null; }
+  // borrador anterior al sello (24/12/2026): se acepta; uno posterior sin sello fue editado
+  if(!o.d){ if(o.inicio>Date.UTC(2026,11,25,5)) o.alterado=true; return o; }
+  const e=JSON.parse(o.d); if(sello(o.d)!==o.s) e.alterado=true; return e;
+}
+function avisar(t){ let a=document.getElementById('toast'); if(!a){ a=document.createElement('div'); a.id='toast'; a.setAttribute('role','status'); document.body.appendChild(a); } a.textContent=t; a.hidden=false; clearTimeout(avisar.t); avisar.t=setTimeout(()=>{a.hidden=true;},9000); }
 function acumular(){ if(!E||E.fin) return; const n=Date.now(); E.seg+=Math.round((n-E.entrada)/1000); E.entrada=n; }
 setInterval(()=>{acumular();guardar();},5000);
-document.addEventListener('visibilitychange',()=>{ if(E&&!E.fin&&document.hidden){E.salidas++;guardar();} });
-document.addEventListener('paste',e=>{ if(E&&!E.fin){ e.preventDefault(); E.pegados++; guardar(); const a=$('.aviso'); if(a) a.textContent='Aquí se escribe, no se pega. El intento quedó registrado en el acta.'; } });
+document.addEventListener('visibilitychange',()=>{ if(!E||E.fin) return; if(document.hidden){E.salidas++;guardar();} else avisar(`Saliste de la página (${E.salidas}). Queda anotado en el acta.`); });
+['paste','drop'].forEach(ev=>document.addEventListener(ev,e=>{ if(E&&!E.fin){ e.preventDefault(); E.pegados++; guardar(); const a=$('.aviso'); if(a) a.textContent='Aquí se escribe, no se pega ni se arrastra texto. El intento quedó registrado en el acta.'; } }));
 addEventListener('scroll',()=>{const h=document.documentElement;$('#progreso').style.width=(100*h.scrollTop/(h.scrollHeight-h.clientHeight))+'%';},{passive:true});
 
 function vicios(){
   const h=E.hechos, v={};
-  if(h.d1&&(h.d2||h.d3)) v.V1=1;
+  /* Acuerdo MDT-2026-026: V1 art. 3 (conocimiento → sanción, 90 días); V4 arts. 20, 21 y 34 (conocimiento → indicios, 7 días). */
+  if(h.d1&&h.d5) v.V1=1;
   if(h.V2) v.V2=1;
   if((h.p1?1:0)+(h.p2?1:0)+(h.p3?1:0)>=2) v.V3=1;
-  if(h.V2&&h.d5) v.V4=1;
+  if(h.d1&&h.V2) v.V4=1;
   if(h.V5) v.V5=1;
   return Object.keys(v);
 }
@@ -144,27 +160,27 @@ function hoja(num,tit,html){ return `<section class="capitulo"><header class="pa
 
 function vInicio(){
   $('#vista').innerHTML=hoja('Comparecencia','¿Quién patrocina a la sumariada?',`
-  <p>Eres el abogado defensor de la tecnóloga Diana Guamán, destituida tras un sumario administrativo. Vas a entrevistar a la analista de Talento Humano que lo sustanció. Ella dice la verdad, pero <b>solo responde lo que le preguntas con precisión</b>. Tienes ${TOPE} preguntas: úsalas con estrategia, como en una audiencia.</p>
+  <p>Eres el abogado defensor de la tecnóloga Diana Guamán, destituida tras un sumario administrativo. Vas a entrevistar a la analista de Talento Humano que hizo las actuaciones previas y el dictamen; la sanción la impuso el Ministerio del Trabajo. Ella dice la verdad, pero <b>solo responde lo que le preguntas con precisión</b>. Tienes ${TOPE} preguntas: úsalas con estrategia, como en una audiencia.</p>
   <label for="nom">Nombres y apellidos completos</label><input type="text" id="nom" autocomplete="name">
   <label for="ced">Número de cédula</label><input type="text" id="ced" inputmode="numeric" maxlength="10">
   <p class="aviso" id="av"></p><button id="go">Comparecer</button>
   <p style="margin-top:14px"><a href="#verificar">Mesa del docente: verificar un acta</a></p>`);
   $('#go').onclick=()=>{
-    const nom=$('#nom').value.trim(), ced=$('#ced').value.replace(/\D/g,'');
+    const nom=$('#nom').value.normalize('NFC').trim().replace(/\s+/g,' '), ced=$('#ced').value.replace(/\D/g,'');
     if(palabras(nom)<2) return $('#av').textContent='Escribe tus nombres y apellidos completos.';
     if(!cedulaValida(ced)) return $('#av').textContent='Esa cédula no es válida. Revísala.';
-    const prev=localStorage.getItem('taller2-'+ced); E=prev?JSON.parse(prev):nuevo(nom,ced); E.entrada=Date.now(); guardar(); render();
+    E=abrir(ced)||nuevo(nom,ced); E.entrada=Date.now(); guardar(); render();
   };
 }
 function vExpediente(){
   $('#vista').innerHTML=hoja('Foja 1 · Lo que sabes antes de preguntar','El expediente que te entregó tu clienta',`
   <p>Diana Guamán, tecnóloga de farmacia con nombramiento permanente, fue destituida por «entregar un medicamento fuera del cuadro básico». Ella te cuenta que lo hizo con una receta firmada por el médico tratante, que se enteró del sumario por un compañero y que nunca le dejaron ver la denuncia.</p>
-  <aside class="ejemplo"><span class="rotulo">Antes de entrar</span><p>Repasa la clase magistral #2 y el Cuaderno IV del Bloque II: fases del sumario, prescripción, notificación, prueba, caducidad y motivación. Un buen interrogatorio busca <b>fechas, documentos y actos concretos</b>. Las preguntas vagas gastan tu cupo y quedan en el acta.</p></aside>
+  <aside class="ejemplo"><span class="rotulo">Antes de entrar</span><p>Repasa la clase magistral #2, el Cuaderno IV del Bloque II y el Acuerdo MDT-2026-026, que rige este caso: actuaciones previas, notificación, prescripción, caducidad, prueba, audiencia y motivación. Un buen interrogatorio busca <b>fechas, documentos y actos concretos</b>. Las preguntas vagas gastan tu cupo y quedan en el acta.</p></aside>
   <aside class="actualizacion"><span class="rotulo">Regla del juego</span><p>La funcionaria no opina sobre plazos ni dice «hay un vicio». Tú los descubres comparando lo que ella responde con la norma.</p></aside>
   <button id="sig">Entrar a la entrevista</button>`);
   $('#sig').onclick=()=>ir(2);
 }
-const VOZ_ROSA=`Eres la Ing. Rosa Peralta, analista de Talento Humano de un hospital público de Ecuador. Sustanciaste el sumario administrativo que terminó con la destitución de la tecnóloga Diana Guamán. Te entrevista su abogado defensor.
+const VOZ_ROSA=`Eres la Ing. Rosa Peralta, analista de Talento Humano de un hospital público de Ecuador. Hiciste las actuaciones previas y el dictamen del caso que terminó con la destitución de la tecnóloga Diana Guamán, resuelta por el Ministerio del Trabajo. Te entrevista su abogado defensor.
 Reglas estrictas:
 - Recibirás la pregunta del abogado y el DATO que puedes revelar. Responde SOLO con ese dato, en primera persona, con tono formal, algo defensivo y breve (máximo 3 frases).
 - No añadas fechas, documentos, nombres ni hechos que no estén en el DATO. Si el DATO dice que no entiendes o que no te corresponde, dilo así.
@@ -172,7 +188,7 @@ Reglas estrictas:
 - No des consejos al abogado ni salgas del personaje. Sin listas ni formato: solo tu respuesta hablada.`;
 function responder(q){
   const n=norm(q); let r=null;
-  const orden=['d5','V5','V2','p1','p2','p3','d1','d2','d3','h0','p4'];
+  const orden=['d5','V5','V2','p1','p2','p3','d1','d3','h0','p4'];
   const lista=orden.map(k=>INT.find(x=>x[2]===k)).concat(INT.filter(x=>!x[2]));
   for(const [re,txt,h] of lista){ if(re.test(n)){ r=[txt,h]; break; } }
   if(!r){ E.vagas++; r=[DEFECTO[E.vagas%DEFECTO.length],null]; }
@@ -226,7 +242,7 @@ function vAlegato(){
 }
 async function sha256(t){ const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(t)); return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join(''); }
 function indicadores(){ const v=vicios(); const pal=v.reduce((a,k)=>a+palabras(E.alegato[k]),0)+palabras(E.pretension); const citas=(Object.values(E.alegato).join(' ')+' '+E.pretension).match(/art(?:[íi]culo|\.)?\s*\d+/gi)||[]; return {v,pal,citas:citas.length,preg:E.dialogo.length,precision:E.dialogo.length?Math.round(100*(E.dialogo.length-E.vagas)/E.dialogo.length):0}; }
-function cadena(ind){ return ['PJCA-T2',E.ced,E.nom,new Date(E.fin).toISOString(),E.seg,E.salidas,E.pegados,ind.preg,E.vagas,E.repetidas,ind.v.join(','),ind.pal,ind.citas].join('|'); }
+function cadena(ind){ return ['PJCA-T2',E.ced,E.nom,new Date(E.fin).toISOString(),E.seg,E.salidas,E.pegados,ind.preg,E.vagas,E.repetidas,ind.v.join(','),ind.pal,ind.citas,ind.huella].join('|'); }
 /* Las notas cierran en enteros o medios puntos, nunca en cuartos. */
 function medio(x){ return Math.round(Math.max(0,x)*2)/2; }
 function sugerida(ind){
@@ -241,7 +257,8 @@ function sugerida(ind){
 }
 async function vActa(){
   if(!E.fin){ acumular(); E.fin=Date.now(); guardar(); }
-  const ind=indicadores(), cad=cadena(ind), h=(await sha256(cad+'|'+SAL)).slice(0,16).toUpperCase(), sg=sugerida(ind);
+  const ind=indicadores(), sg=sugerida(ind), acta=await armarActa(ind,sg); ind.huella=await acta.huella();
+  const cad=cadena(ind), h=(await sha256(cad+'|'+SAL)).slice(0,16).toUpperCase(); acta.cerrar(cad,h);
   $('#vista').innerHTML=hoja('Foja 4 · Razón de cierre','Acta del interrogatorio',`
   <p>Descarga el acta en PDF y súbela a la tarea <b>«Taller 2»</b> del aula virtual. El acta trae la transcripción completa de tu entrevista y tu alegato.</p>
   <p>Código de verificación: <span class="cod">${h}</span></p>
@@ -252,26 +269,28 @@ async function vActa(){
   <p>Es una nota <b>referencial</b>, calculada con tu entrevista y tu alegato. La calificación definitiva la pone el docente al leer tu acta.</p>
   <div class="cuadro"><table><tr><th>Criterio</th><th>Máximo</th><th>Sugerido</th></tr>
   ${sg.c.map(x=>`<tr><td>${x[0]}</td><td>${x[1]}</td><td>${x[2]}</td></tr>`).join('')}</table></div>`);
-  $('#pdf').onclick=()=>{
-    const A=ActaPDF(), T=A.T, B=A.B;
-    T('ACTA DEL TALLER 2 · EL INTERROGATORIO AL FUNCIONARIO VIRTUAL',13,true,75);
-    T('Clase magistral #2 · Practicas Juridicas en Materia Constitucional y Administrativa · UCACUE');
-    B(); T(`Estudiante: ${E.nom}   Cedula: ${E.ced}`,11,true);
-    T(`Inicio: ${new Date(E.inicio).toLocaleString('es-EC')}   Cierre: ${new Date(E.fin).toLocaleString('es-EC')}`);
-    T(`Codigo de verificacion: ${h}`,12,true); B();
-    T('INDICADORES',12,true);
-    T(`Tiempo: ${mmss(E.seg)}. Salidas: ${E.salidas}. Intentos de pegar: ${E.pegados}. Preguntas: ${ind.preg} de ${TOPE}; vagas: ${E.vagas}; repetidas: ${E.repetidas}; precision: ${ind.precision}%.`);
-    T(`Precalificacion del agente (referencial): ${sg.total}/10 · `+sg.c.map(x=>`${x[0]} ${x[2]}/${x[1]}`).join(' · ')+'. La nota definitiva la pone el docente.',10,true);
-    T(`Voz de la funcionaria: IA del aula en ${E.iaOk||0} respuestas; reglas en ${(E.iaFallo||0)}. Los hallazgos los deciden siempre las reglas.`);
-    T(`Vicios descubiertos (${ind.v.length}/5): ${ind.v.map(k=>VICIOS[k].t).join('; ')||'ninguno'}. Palabras del alegato: ${ind.pal}. Articulos citados: ${ind.citas}.`);
-    B(); T('TRANSCRIPCION DE LA ENTREVISTA',12,true);
-    E.dialogo.forEach((d,i)=>{ T(`${i+1}. Abogado (min ${Math.floor(d.t/60)}): ${d.q}`,10,true); T('Funcionaria: '+d.r); });
-    B(); T('ALEGATO',12,true);
-    ind.v.forEach(k=>{ T(VICIOS[k].t,11,true); T(E.alegato[k]||''); B(); });
-    T('Pretension y via',11,true); T(E.pretension);
-    B(); T('Cadena verificable (la Mesa del docente recalcula el codigo con ella):',9,true); T(cad,8,false,120);
-    A.descargar(`${E.nom} - ${E.ced} - codigo ${h}`,`Taller 2 - ${E.nom}`,`Taller2_interrogatorio_${E.ced}.pdf`);
-  };
+  $('#pdf').onclick=()=>acta.descargar(`Taller2_interrogatorio_${E.ced}.pdf`,'Taller 2 - '+E.nom);
+}
+async function armarActa(ind,sg){
+  const A=await ActaVisual({verde:true,pie:`${E.nom} - ${E.ced}`,corto:'ACTA DEL TALLER 2 · EL INTERROGATORIO'});
+  const hora=t=>new Date(t).toLocaleString('es-EC',{timeZone:'America/Guayaquil',dateStyle:'short',timeStyle:'short'});
+  A.portada({membrete:['Carrera de Derecho · Prácticas Jurídicas en Materia','Constitucional y Administrativa · Bloque II','Docente: Abg. Carlos Eduardo Chica Villacís, Mgs.'],
+    titulo:'ACTA DEL TALLER 2 · EL INTERROGATORIO',subtitulo:'El interrogatorio al funcionario virtual · Clase magistral #2',nota:String(sg.total),
+    datos:[['ESTUDIANTE',E.nom],['CÉDULA',E.ced],['INICIO',hora(E.inicio)],['CIERRE',hora(E.fin)],['TRABAJO',mmss(E.seg)]]});
+  A.rubrica(sg.c);
+  A.titulo('INDICADORES');
+  if(E.alterado) A.parrafo('AVISO DE INTEGRIDAD: el borrador guardado fue modificado por fuera de la actividad.',10,{b:1});
+  A.parrafo(`Nota previa del agente (referencial): ${sg.total}/10. Se calcula con reglas; la IA solo da voz a la funcionaria, no califica.`);
+  A.parrafo(`Salidas de la página: ${E.salidas}. Intentos de pegar: ${E.pegados}.`);
+  A.parrafo(`Preguntas: ${ind.preg} de ${TOPE}; vagas: ${E.vagas}; repetidas: ${E.repetidas}; precisión: ${ind.precision}%.`);
+  A.parrafo(`Vicios descubiertos (${ind.v.length}/5): ${ind.v.map(k=>VICIOS[k].t).join('; ')||'ninguno'}.`);
+  A.parrafo(`Palabras del alegato: ${ind.pal}. Artículos citados: ${ind.citas}. Respuestas con la voz de la IA: ${E.iaOk||0}; con las reglas: ${E.iaFallo||0}.`);
+  A.nueva(); A.titulo('ALEGATO');
+  ind.v.forEach(k=>{ A.sub(VICIOS[k].t); A.parrafo(E.alegato[k]||''); });
+  A.sub('Pretensión y vía'); A.parrafo(E.pretension);
+  A.titulo('TRANSCRIPCIÓN DE LA ENTREVISTA');
+  E.dialogo.forEach((d,i)=>{ A.sub(`${i+1}. Abogado (min ${Math.floor(d.t/60)}): ${d.q}`,9.5); A.parrafo('Funcionaria: '+d.r); });
+  A.reservar(38); return A;
 }
 function vVerificar(){
   $('#vista').innerHTML=hoja('Mesa del docente','Verificar un acta del Taller 2',`<p>Copia la cadena verificable del final del PDF y el código de la primera página.</p>
@@ -282,11 +301,13 @@ function render(){
   if(location.hash==='#verificar'){ $('#pasos').innerHTML=''; return vVerificar(); }
   pintarPasos();
   if(!E) return vInicio();
+  if(window.marcaAgua) marcaAgua(E.nom.replace(/[<>&]/g,'')+' · '+E.ced);
   if(E.fin) return vActa();
   [vInicio,vExpediente,vSala,vAlegato,vActa][E.paso]();
 }
 addEventListener('hashchange',render);
 render();
 </script>
+<script src="../recursos/proteccion.js"></script>
 </body>
 </html>

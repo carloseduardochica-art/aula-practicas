@@ -29,7 +29,7 @@ async function detalleAC(b,letras,ced){
 function textoAlumno(tipo,L){
   const t=L.join('\n'), tramo=(a,b)=>{ const i=t.indexOf(a); if(i<0) return ''; const j=t.indexOf(b,i+a.length); return t.slice(i,j<0?undefined:j); };
   if(tipo==='PJCA-T1') return tramo('MAPA FINAL',L.includes('CRÍTICO SOCRÁTICO')?'CRÍTICO SOCRÁTICO':'CRITICO SOCRATICO');
-  if(tipo==='PJCA-T2') return tramo('\nALEGATO','Cadena verificable');
+  if(tipo==='PJCA-T2') return tramo('\nALEGATO',L.includes('TRANSCRIPCIÓN DE LA ENTREVISTA')?'TRANSCRIPCIÓN DE LA ENTREVISTA':'Cadena verificable');
   return tramo('\nESCRITO','\nAUDIENCIA');
 }
 function detalleCitas(texto,tema){

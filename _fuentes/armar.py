@@ -47,7 +47,7 @@ ERRATAS = [
 
 # Apartados largos que el autocontrol parte en dos: texto donde empieza el segundo.
 PARTIR = {'2.2.1': ('**Cuadro Teórico-Práctico', 'La estructura y quién comparece', 'Implicaciones procesales: el caso de la Dirección Zonal'),
-          '2.4.1': ('**B. Caducidad', 'Fases del sumario disciplinario', 'Caducidad del sumario')}
+          '2.4.1': ('**B. Caducidad', 'Fases del sumario disciplinario', 'Caducidad y prescripción')}
 
 ACTUALIZACION_B1 = ('<aside class="actualizacion"><span class="rotulo">Nota de actualización jurisprudencial</span>'
   '<p>La 055-10-SEP-CC y la 001-13-SCN-CC son hoy antecedentes. En la <strong>11-18-CN/19</strong> la Corte reconoció '

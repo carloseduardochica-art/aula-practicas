@@ -84,14 +84,14 @@ const TIPOS={
   'PJCA-T1':{act:'Taller 1',sal:'PJCA-T1-organizador-v1',cierra:'2027-01-05',min:15*60,
     campos:['tipo','ced','nom','fin','seg','salidas','pegados','pal1','pal','normas','minutos','rondas','corregidos','debiles','ia','exactas','falsas','huella'],
     ind:c=>`${c.pal1}→${c.pal} palabras · norma ${c.exactas===undefined?c.normas+'/8':c.exactas+'/8 que corresponde'} · minuto ${c.minutos}/8 · ${c.rondas} rondas · ${c.corregidos} nodos corregidos · ${c.debiles} débiles al cierre · IA: ${c.ia}`,
-    alertas:c=>[+c.debiles>=3&&'quedan '+c.debiles+' nodos débiles',+c.normas<8&&'faltan normas en el mapa',+c.falsas>0&&c.falsas+' artículos que no existen',!c.huella&&'acta de la versión anterior: el código no protege el texto, solo los indicadores']},
+    alertas:c=>[+c.debiles>=3&&'quedan '+c.debiles+' nodos débiles',+c.normas<8&&'faltan normas en el mapa',+c.falsas>0&&c.falsas+' artículos que no existen']},
   'PJCA-T2':{act:'Taller 2',sal:'PJCA-T2-interrogatorio-v1',cierra:'2027-02-01',min:10*60,
-    campos:['tipo','ced','nom','fin','seg','salidas','pegados','preg','vagas','repetidas','vicios','pal','citas'],
+    campos:['tipo','ced','nom','fin','seg','salidas','pegados','preg','vagas','repetidas','vicios','pal','citas','huella'],
     ind:c=>{const v=c.vicios?c.vicios.split(',').length:0; return `${v}/5 vicios · ${c.preg} preguntas (${c.vagas} vagas, ${c.repetidas} repetidas) · alegato ${c.pal} palabras · ${c.citas} artículos`;},
     nota:c=>{const v=c.vicios?c.vicios.split(',').length:0; return Math.round(3*v/5*2)/2+' / 3 (vicios)';},
     alertas:c=>[+c.preg&&(+c.vagas/+c.preg)>.4&&'muchas preguntas vagas']},
   'PJCA-HV':{act:'Despacho · caso Harvard',sal:'PJCA-2026C2-despacho',cierra:'2027-02-07',min:30*60,
-    campos:['tipo','ced','nom','rol','fin','seg','salidas','pegados','recep','archivo','biblio','pal','citas','aud','ia'],
+    campos:['tipo','ced','nom','rol','fin','seg','salidas','pegados','recep','archivo','biblio','pal','citas','aud','ia','huella'],
     ind:c=>`rol ${c.rol} · archivo ${c.archivo} aciertos · biblioteca ${c.biblio} a la primera · escrito ${c.pal} palabras, ${c.citas} artículos · audiencia ${c.aud} palabras · IA: ${c.ia}`,
     alertas:c=>[]}
 };
@@ -131,9 +131,10 @@ async function leerPDF(nombre,bytes){
     const texto=L.slice(0,i).filter(x=>!RE_PIE.test(x)&&!/^Código de verificación: /.test(x)).join('').replace(/\s+/g,'');
     if((await sha256(texto)).slice(0,16).toUpperCase()!==c.huella){ luz='rojo'; motivos.push('el texto del acta fue cambiado después de cerrarla'); } }
   if(L.some(x=>/^AVISO DE INTEGRIDAD/.test(x))) motivos.push('el borrador fue modificado por fuera del taller');
+  if(!c.huella&&luz!=='rojo') motivos.push('acta de la versión anterior: el código no protege el texto, solo los indicadores');
   const ext=motivos.splice(0).concat(evaluar(T.act,c.ced,c.fin,+c.seg,T.min,T.cierra,+c.salidas,+c.pegados,T.alertas(c)));
   if(luz!=='rojo'&&ext.length) luz='ambar'; motivos.push(...ext);
-  return {luz,act:T.act,nom:c.nom,ced:c.ced,fecha:c.fin,ind:T.ind(c)+(L.some(x=>/^Comodín: (?!no lo)/.test(x))?' · usó el comodín':'')+` · ${mmss(+c.seg)} · salidas ${c.salidas} · pegar ${c.pegados}`,nota:T.nota?T.nota(c):c.huella?(L.join('\n').match(/Nota previa del agente \(referencial\): ([\d.]+\/10)/)||[])[1]||'':'',motivos,archivo:nombre,firma:tipo+'|'+v.slice(4,c.huella?-1:undefined).join('|'),cod,d:detalleActa(tipo,c,L)};
+  return {luz,act:T.act,nom:c.nom,ced:c.ced,fecha:c.fin,ind:T.ind(c)+(L.some(x=>/^Comodín: (?!no lo)/.test(x))?' · usó el comodín':'')+` · ${mmss(+c.seg)} · salidas ${c.salidas} · pegar ${c.pegados}`,nota:c.huella?(L.join('\n').match(/Nota previa del agente \(referencial\): ([\d.]+\/\d+)/)||[])[1]||'':T.nota?T.nota(c):'',motivos,archivo:nombre,firma:tipo+'|'+v.slice(4,c.huella?-1:undefined).join('|'),cod,d:detalleActa(tipo,c,L)};
 }
 function evaluar(act,ced,fin,seg,min,cierra,salidas,pegados,extra){
   const m=[];
